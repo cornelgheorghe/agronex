@@ -5,10 +5,16 @@ parameters:
     env(OAUTH_GOOGLE_CLIENT_SECRET): ''
     env(OAUTH_FACEBOOK_CLIENT_ID): ''
     env(OAUTH_FACEBOOK_CLIENT_SECRET): ''
-    # Account emails (confirmation, password reset). "mail" uses PHP mail();
-    # "log" writes them to var/log/mail.log instead (local development).
+    # Account emails (confirmation, password reset). "smtp" sends through the
+    # MAILER_HOST mailbox (the hosting disables PHP mail()); "mail" uses PHP
+    # mail(); "log" writes them to var/log/mail.log (local development).
+    # The mailbox password goes only in the server's .env.local.
     env(MAILER_FROM): 'AgroNex <noreply@agronex.ro>'
-    env(MAILER_TRANSPORT): 'mail'
+    env(MAILER_TRANSPORT): 'smtp'
+    env(MAILER_HOST): ''
+    env(MAILER_PORT): '465'
+    env(MAILER_USER): ''
+    env(MAILER_PASSWORD): ''
 
 services:
     _defaults:

@@ -59,9 +59,11 @@ class AccountController extends AbstractController
                 $errors = PasswordPolicy::check($password, $request->request->getString('password_confirm'), $email);
             }
 
+            if ($errors === [] && !$this->startRegistration($email, $password)) {
+                // Both branches send an email, so this says nothing about the address.
+                $errors[] = 'Nu am putut trimite emailul de confirmare. Te rugăm să încerci din nou peste câteva minute.';
+            }
             if ($errors === []) {
-                $this->startRegistration($email, $password);
-
                 return $this->render('account/check_email.html.twig', ['email' => $email, 'purpose' => 'register']);
             }
         }
@@ -174,28 +176,35 @@ class AccountController extends AbstractController
      * New address: a confirmation link that carries the chosen password.
      * Address that already has an account: an email telling its owner how to
      * get in, so the sign-up page reveals nothing.
+     *
+     * @return bool false when the email could not be sent
      */
-    private function startRegistration(string $email, string $password): void
+    private function startRegistration(string $email, string $password): bool
     {
         if ($this->tokens->countRecent($email) >= self::MAX_EMAILS_PER_HOUR) {
-            return;
+            return true;
         }
 
         if ($this->users->findByEmail($email) !== null) {
             $this->tokens->create(EmailTokenRepository::NOTICE, $email, 0);
-            $this->mailer->send($email, 'Ai deja un cont AgroNex', 'email/account_exists.txt.twig', [
+
+            return $this->mailer->send($email, 'Ai deja un cont AgroNex', 'email/account_exists.txt.twig', [
                 'login' => $this->generateUrl('login', [], UrlGeneratorInterface::ABSOLUTE_URL),
                 'forgot' => $this->generateUrl('forgot_password', [], UrlGeneratorInterface::ABSOLUTE_URL),
             ]);
-
-            return;
         }
 
         $hash = $this->hashers->getPasswordHasher(User::class)->hash($password);
         $token = $this->tokens->create(EmailTokenRepository::REGISTER, $email, self::REGISTER_TTL, null, $hash);
-        $this->mailer->send($email, 'Confirmă adresa de email pentru AgroNex', 'email/confirm_email.txt.twig', [
+        $sent = $this->mailer->send($email, 'Confirmă adresa de email pentru AgroNex', 'email/confirm_email.txt.twig', [
             'link' => $this->generateUrl('verify_email', ['token' => $token], UrlGeneratorInterface::ABSOLUTE_URL),
         ]);
+        if (!$sent) {
+            // A link nobody received should not stay usable.
+            $this->tokens->consume(EmailTokenRepository::REGISTER, $token);
+        }
+
+        return $sent;
     }
 
     private static function validEmail(string $email): bool

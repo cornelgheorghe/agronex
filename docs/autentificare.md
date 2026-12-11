@@ -52,15 +52,24 @@ OAUTH_FACEBOOK_CLIENT_ID=...
 OAUTH_FACEBOOK_CLIENT_SECRET=...
 ```
 
-Pentru emailurile de cont (confirmare, resetare parolă), opțional:
+Pentru emailurile de cont (confirmare, resetare parolă). Hostico dezactivează funcția PHP `mail()`, așa că
+emailurile pleacă prin SMTP, din căsuța `noreply@agronex.ro` (creată în cPanel → Email Accounts):
 
 ```
-MAILER_FROM="AgroNex <noreply@agronex.ro>"
+MAILER_HOST=127.0.0.1
+MAILER_PORT=587
+MAILER_USER=noreply@agronex.ro
+MAILER_PASSWORD=parola-casutei-noreply
 ```
 
-Valoarea de mai sus e cea implicită. Adresa trebuie să fie pe domeniul `agronex.ro`. Creeaz-o în cPanel → Email Accounts
-(sau un forwarder), ca serverul să aibă voie să trimită în numele ei. Verifică în cPanel → Email Deliverability că
-SPF și DKIM sunt valide pentru `agronex.ro`, altfel emailurile pot ajunge în Spam.
+- `127.0.0.1` = serverul de mail de pe aceeași mașină; conexiunea nu iese din server. Dacă nu merge, varianta a doua
+  este `MAILER_HOST=mail.agronex.ro` cu `MAILER_PORT=465` (SSL).
+- Dacă parola conține `#`, `$`, `"` sau spații, pune valoarea între apostrofuri: `MAILER_PASSWORD='...'`.
+- `MAILER_FROM` (implicit `AgroNex <noreply@agronex.ro>`) trebuie să fie aceeași adresă ca `MAILER_USER`.
+- Dacă un email nu pleacă, motivul apare în `error_log` ca „Account email could not be sent: …”.
+
+Verifică în cPanel → Email Deliverability că SPF și DKIM sunt valide pentru `agronex.ro`, altfel emailurile pot
+ajunge în Spam.
 
 Dacă pe server există `.env.local.php` (generat cu `composer dump-env`), acesta are prioritate și trebuie regenerat
 sau completat cu aceleași chei. După modificare, golește cache-ul (`var/cache/prod`), ca la deploy.
