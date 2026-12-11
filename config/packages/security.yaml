@@ -1,16 +1,15 @@
 security:
-  password_hashers:
-    Symfony\Component\Security\Core\User\InMemoryUser: auto
+  # Accounts exist only through SSO (Google, Facebook); there are no passwords.
   providers:
-    demo:
-      memory:
-        users:
-          demo@agronex.ro: { password: '$2y$12$ZHmp6KWuCSL1Lmz9c1VOYOO0Ou/GyrqKLVzKaFIuF03cTqR2U20IG', roles: [ROLE_USER] }
+    app_users:
+      id: App\Security\UserProvider
   firewalls:
     main:
       lazy: true
-      provider: demo
-      form_login: { login_path: login, check_path: login, enable_csrf: true, default_target_path: dashboard }
+      provider: app_users
+      custom_authenticators:
+        - App\Security\OAuthAuthenticator
+      entry_point: App\Security\OAuthAuthenticator
       logout: { path: logout, target: home, enable_csrf: true }
   access_control:
     - { path: '^/dashboard', roles: ROLE_USER }
