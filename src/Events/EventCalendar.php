@@ -65,6 +65,33 @@ class EventCalendar implements ResetInterface
     }
 
     /**
+     * Upcoming and recent events with every word in the title, summary, place
+     * or organiser; upcoming ones first.
+     *
+     * @param list<string> $words
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function search(array $words, int $limit = 20): array
+    {
+        $fold = static fn (?string $s) => strtr(mb_strtolower((string) $s), ['ă' => 'a', 'â' => 'a', 'î' => 'i', 'ș' => 's', 'ş' => 's', 'ț' => 't', 'ţ' => 't']);
+        $words = array_map($fold, $words);
+        $page = $this->page('');
+        $found = array_filter([...$page['upcoming'], ...$page['recent']], static function (array $e) use ($fold, $words) {
+            $text = $fold($e['title'].' '.($e['summary'] ?? '').' '.($e['place'] ?? '').' '.($e['organizer'] ?? ''));
+            foreach ($words as $word) {
+                if (!str_contains($text, $word)) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
+
+        return \array_slice(array_values($found), 0, $limit);
+    }
+
+    /**
      * Upcoming events under month headings ("Martie 2027"), by the month they start.
      *
      * @param list<array<string, mixed>> $events

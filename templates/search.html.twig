@@ -1,0 +1,103 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ query ? 'Căutare: ' ~ query ~ ' — AgroNex' : 'Căutare — AgroNex' }}{% endblock %}
+{% block description %}Caută în știrile oficiale, apelurile de finanțare, programele și evenimentele agricole de pe AgroNex.{% endblock %}
+{% block head %}<meta name="robots" content="noindex, follow">{% endblock %}
+
+{% macro short_date(value) %}
+  {%- set months = ['ian.', 'feb.', 'mar.', 'apr.', 'mai', 'iun.', 'iul.', 'aug.', 'sept.', 'oct.', 'nov.', 'dec.'] -%}
+  {{- value|date('j') }} {{ months[value|date('n') - 1] }} {{ value|date('Y') -}}
+{% endmacro %}
+
+{% block body %}
+{% import _self as fmt %}
+{# Calls are stored in the server's time (as FundingRepository compares them), events in Romanian time. #}
+{% set now = 'now'|date('Y-m-d H:i:s') %}
+{% set now_ro = 'now'|date('Y-m-d H:i:s', 'Europe/Bucharest') %}
+<section class="page-hero">
+  <div class="eyebrow">AgroNex / Căutare</div>
+  <h1>Căutare</h1>
+  <form class="search-big" action="{{ path('search') }}" method="get" role="search">
+    <label class="visually-hidden" for="search-q">Ce cauți?</label>
+    <input id="search-q" type="search" name="q" value="{{ query }}" maxlength="100" placeholder="de exemplu: irigații, apicultori, INDAGRA">
+    <button type="submit">Caută</button>
+  </form>
+  {% if results is not null %}
+    <p class="page-lead" role="status">{{ total == 0 ? 'Niciun rezultat' : (total == 1 ? 'Un rezultat' : total ~ ' rezultate') }} pentru „{{ query }}”.</p>
+  {% elseif too_short %}
+    <p class="page-lead" role="status">Scrie cel puțin un cuvânt mai lung, de exemplu „subvenții” sau „porumb”.</p>
+  {% else %}
+    <p class="page-lead">Caută în știrile oficiale, apelurile de finanțare, programele și evenimentele agricole.</p>
+  {% endif %}
+</section>
+
+{% if failed %}
+  <p class="notice" role="status">O parte din rezultate nu se pot încărca momentan. Te rugăm să încerci din nou în câteva minute.</p>
+{% endif %}
+
+{% if results is not null %}
+  {% if total == 0 and not failed %}
+    <p class="notice">Încearcă alte cuvinte sau mai puține, ori vezi direct <a href="{{ path('funding') }}">finanțările</a> și <a href="{{ path('events') }}">evenimentele</a>.</p>
+  {% endif %}
+
+  {% if results.calls is not empty %}
+    <section class="panel search-group" aria-labelledby="r-apeluri">
+      <div class="panel__head"><h2 id="r-apeluri">Apeluri de finanțare <span class="count">{{ results.calls|length }}</span></h2></div>
+      <ul class="result-list">
+        {% for call in results.calls %}
+          {% set state = call.opens_at and call.opens_at > now ? 'upcoming' : (call.closes_at and call.closes_at >= now ? 'open' : 'closed') %}
+          <li>
+            <span class="call-status call-status--{{ state }}">{{ {open: 'Deschis', upcoming: 'În curând', closed: 'Închis'}[state] }}</span>
+            <a href="{{ call.url }}" target="_blank" rel="noopener">{{ call.title }}</a>
+            <small>{% if call.program %}{{ call.program }} · {% endif %}{% if call.closes_at %}termen {{ fmt.short_date(call.closes_at) }}{% endif %}{% if call.budget %} · {{ call.budget }}{% endif %}</small>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% if results.news is not empty %}
+    <section class="panel search-group" aria-labelledby="r-stiri">
+      <div class="panel__head"><h2 id="r-stiri">Știri oficiale <span class="count">{{ results.news|length }}</span></h2></div>
+      <ul class="result-list">
+        {% for item in results.news %}
+          <li>
+            <span class="pill pill--{{ item.source }}">{{ labels[item.source] ?? item.source }}</span>
+            <a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title }}</a>
+            <small>{{ fmt.short_date(item.published_at) }}</small>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% if results.events is not empty %}
+    <section class="panel search-group" aria-labelledby="r-evenimente">
+      <div class="panel__head"><h2 id="r-evenimente">Evenimente <span class="count">{{ results.events|length }}</span></h2></div>
+      <ul class="result-list">
+        {% for e in results.events %}
+          <li>
+            <span class="call-status call-status--{{ e.ends_at >= now_ro ? 'upcoming' : 'closed' }}">{{ e.ends_at >= now_ro ? 'Urmează' : 'A avut loc' }}</span>
+            <a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.title }}</a>
+            <small>{{ fmt.short_date(e.starts_at) }}{% if e.place %} · {{ e.place }}{% endif %}</small>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% if results.programs is not empty %}
+    <section class="panel search-group" aria-labelledby="r-programe">
+      <div class="panel__head"><h2 id="r-programe">Programe de finanțare <span class="count">{{ results.programs|length }}</span></h2></div>
+      <ul class="result-list">
+        {% for p in results.programs %}
+          <li>
+            <a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.title }}</a>
+            {% if p.institution %}<small>{{ p.institution }}</small>{% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endif %}
+{% endblock %}

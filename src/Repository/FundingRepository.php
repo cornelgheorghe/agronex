@@ -156,6 +156,39 @@ class FundingRepository
         );
     }
 
+    /**
+     * Calls with every word in the title, programme or beneficiaries: open ones
+     * first (by deadline), then the rest, newest deadline first.
+     *
+     * @param list<string> $words
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function searchCalls(array $words, int $limit = 20): array
+    {
+        [$where, $params] = Like::allWords(['title', 'program', 'beneficiaries'], $words);
+        $now = date('Y-m-d H:i:s');
+
+        return $this->db->fetchAllAssociative(
+            "SELECT * FROM funding_calls WHERE $where
+             ORDER BY (closes_at >= ?) DESC, CASE WHEN closes_at >= ? THEN closes_at END ASC, closes_at DESC
+             LIMIT ".(int) $limit,
+            [...$params, $now, $now]
+        );
+    }
+
+    /**
+     * @param list<string> $words
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function searchPrograms(array $words, int $limit = 10): array
+    {
+        [$where, $params] = Like::allWords(['title', 'summary', 'beneficiaries'], $words);
+
+        return $this->db->fetchAllAssociative("SELECT * FROM funding_programs WHERE $where ORDER BY title LIMIT ".(int) $limit, $params);
+    }
+
     public function lastFetchedAt(): ?string
     {
         $value = $this->db->fetchOne('SELECT MAX(fetched_at) FROM funding_calls');

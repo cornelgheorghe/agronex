@@ -25,39 +25,38 @@
 </head>
 <body>
   {% set route = app.request.attributes.get('_route') %}
-  {% set base_days = ['luni', 'marți', 'miercuri', 'joi', 'vineri', 'sâmbătă', 'duminică'] %}
-  {% set base_months = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'] %}
-  {% set base_today = 'now'|date('N j n Y', 'Europe/Bucharest')|split(' ') %}
   <a class="skip-link" href="#continut">Sari la conținut</a>
-  <div class="topbar">
-    <div class="wrap">
-      <span class="topbar__date">{{ base_days[base_today[0] - 1]|capitalize }}, {{ base_today[1] }} {{ base_months[base_today[2] - 1] }} {{ base_today[3] }}</span>
-      <nav class="topbar__links" aria-label="Cont">
-        {% if app.user %}
-          <a href="{{ path('dashboard') }}">Contul meu</a>
-        {% else %}
-          <a href="{{ path('register') }}" class="topbar__secondary">Creează cont</a>
-          <a href="{{ path('login') }}" class="topbar__strong">Autentificare</a>
-        {% endif %}
-      </nav>
+  <header class="site-head">
+    <div class="site-head__bar">
+      <div class="wrap">
+        <a class="site-head__logo" href="{{ path('home') }}" aria-label="AgroNex — Acasă">{% include '_logo.html.twig' with {mono: true, uid: 'h'} %}</a>
+        <form class="site-search" action="{{ path('search') }}" method="get" role="search">
+          <label class="visually-hidden" for="site-q">Caută pe AgroNex</label>
+          <input id="site-q" type="search" name="q" placeholder="Caută știri, apeluri, evenimente…" maxlength="100" value="{{ route == 'search' ? app.request.query.get('q') }}">
+          <button type="submit" aria-label="Caută"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button>
+        </form>
+        <a class="site-head__account" href="{{ path(app.user ? 'dashboard' : 'login') }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>{{ app.user ? 'Contul meu' : 'Intră în cont' }}</span></a>
+        <button type="button" class="nav-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Deschide meniul">
+          <span class="nav-toggle__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span class="nav-toggle__text">Meniu</span>
+        </button>
+      </div>
     </div>
-  </div>
-  <header>
-    <div class="wrap">
-      <a href="{{ path('home') }}" aria-label="AgroNex — Acasă">{% include '_logo.html.twig' %}</a>
-      <button type="button" class="nav-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Deschide meniul">
-        <span class="nav-toggle__bars" aria-hidden="true"><span></span><span></span><span></span></span>
-        <span class="nav-toggle__text">Meniu</span>
-      </button>
-      <nav class="nav-links" id="main-nav" aria-label="Navigare principală">
-        <a href="{{ path('funding') }}#stiri">Știri</a>
-        <a href="{{ path('funding') }}"{% if route == 'funding' %} class="is-active" aria-current="page"{% endif %}>Finanțări</a>
-        <a href="{{ path('events') }}"{% if route == 'events' %} class="is-active" aria-current="page"{% endif %}>Evenimente</a>
-        <a href="{{ path('organizations') }}"{% if route == 'organizations' %} class="is-active" aria-current="page"{% endif %}>Organizații</a>
-        <a href="{{ path('forum') }}"{% if route == 'forum' %} class="is-active" aria-current="page"{% endif %}>Comunitate</a>
-        <a class="button nav-account" href="{{ path(app.user ? 'dashboard' : 'login') }}">{{ app.user ? 'Contul meu' : 'Autentificare' }}</a>
-      </nav>
-    </div>
+    <nav class="site-nav" id="main-nav" aria-label="Navigare principală">
+      <div class="wrap">
+        {% for item in [
+          {route: 'home', label: 'Acasă', href: path('home')},
+          {route: 'news', label: 'Știri', href: path('funding') ~ '#stiri'},
+          {route: 'funding', label: 'Finanțări', href: path('funding')},
+          {route: 'events', label: 'Evenimente', href: path('events')},
+          {route: 'organizations', label: 'Organizații', href: path('organizations')},
+          {route: 'forum', label: 'Comunitate', href: path('forum')}
+        ] %}
+          <a href="{{ item.href }}"{% if route == item.route %} class="is-active" aria-current="page"{% endif %}>{{ item.label }}</a>
+        {% endfor %}
+        {% if not app.user %}<a class="site-nav__register" href="{{ path('register') }}">Creează cont gratuit</a>{% endif %}
+      </div>
+    </nav>
   </header>
 
   <main class="wrap" id="continut">

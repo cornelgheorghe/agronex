@@ -4,7 +4,7 @@ twig:
         # standard sizes (to show advertisers the layout). Set in .env.local.
         ads_mode: '%env(ADS_MODE)%'
         # Bump when public/style.css changes, so browsers fetch the new file.
-        assets_version: '2026-12-12b'
+        assets_version: '2026-12-12c'
         # Who is responsible for the personal data, shown in the privacy policy (docs/gdpr.md).
         operator:
             name: '%env(OPERATOR_NAME)%'

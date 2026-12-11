@@ -16,14 +16,25 @@ class PortalController extends AbstractController {
  public function __construct(private CatalogService $catalog,private EntryRepository $repo,private CommunityService $community,private ?LoggerInterface $logger=null) {}
  #[Route('/',name:'home')] public function home(NewsRepository $news,NewsFetcher $fetcher,FundingRepository $funding,EventCalendar $calendar): Response {
   $labels=$fetcher->labels();
-  try { $latest=$news->latest(array_keys($labels),7); } catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('News unavailable: {reason}',['reason'=>$e->getMessage()]); $latest=[]; }
-  try { $open=$funding->calls(FundingRepository::OPEN,8); $programs=\array_slice($funding->programs(),0,4); } catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('Funding calls unavailable: {reason}',['reason'=>$e->getMessage()]); $open=[]; $programs=[]; }
-  // Calls closing within 30 days go in the deadline strip, the others in the sidebar.
+  try { $latest=$news->latest(array_keys($labels),7); $newsWeek=$news->countSince(new \DateTimeImmutable('-7 days')); }
+  catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('News unavailable: {reason}',['reason'=>$e->getMessage()]); $latest=[]; $newsWeek=null; }
+  try { $open=$funding->calls(FundingRepository::OPEN,200); $programs=\array_slice($funding->programs(),0,4); }
+  catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('Funding calls unavailable: {reason}',['reason'=>$e->getMessage()]); $open=null; $programs=[]; }
+  // Deadlines within 30 days go in the farming calendar, next to the events.
   $soonLimit=date('Y-m-d H:i:s',strtotime('+30 days'));
-  $closingSoon=\array_slice(array_values(array_filter($open,static fn(array $c)=>$c['closes_at']!==null&&$c['closes_at']<=$soonLimit)),0,3);
-  $otherOpen=\array_slice(array_values(array_filter($open,static fn(array $c)=>!\in_array($c,$closingSoon,true))),0,4);
-  if($latest!==[]){$latest[0]['illustration']=\App\News\Illustration::forTitle($latest[0]['title']);}
-  return $this->render('home.html.twig',['news'=>$latest,'labels'=>$labels,'closing_soon'=>$closingSoon,'open_calls'=>$otherOpen,'programs'=>$programs,'events'=>\array_slice($calendar->page('')['upcoming'],0,4),'items'=>\array_slice($this->catalog->list('organizations'),0,3),'catalog_down'=>$this->catalog->isUnavailable()]);
+  $closingSoon=array_values(array_filter($open??[],static fn(array $c)=>$c['closes_at']!==null&&$c['closes_at']<=$soonLimit));
+  $events=$calendar->page('');
+  $agenda=[];
+  foreach($closingSoon as $c){ $agenda[]=['kind'=>'deadline','date'=>$c['closes_at'],'title'=>$c['title'],'note'=>$c['program'],'url'=>$this->generateUrl('funding').'#apeluri','external'=>false]; }
+  foreach(\array_slice($events['upcoming'],0,6) as $e){ $agenda[]=['kind'=>'event','date'=>$e['starts_at'],'end'=>$e['ends_at'],'title'=>$e['title'],'note'=>$e['place'],'url'=>$e['url'],'external'=>true]; }
+  usort($agenda,static fn(array $a,array $b)=>$a['date']<=>$b['date']);
+  foreach(\array_slice($latest,0,3,true) as $i=>$item){ $latest[$i]['illustration']=\App\News\Illustration::forTitle($item['title']); }
+  return $this->render('home.html.twig',[
+   'news'=>$latest,'labels'=>$labels,'programs'=>$programs,
+   'agenda'=>\array_slice($agenda,0,5),
+   'open_calls'=>\array_slice($open??[],0,5),
+   'stats'=>['open'=>$open===null?null:\count($open),'soon'=>$open===null?null:\count($closingSoon),'events'=>$events['counts'][''],'news'=>$newsWeek],
+  ]);
  }
  #[Route('/organizatii',name:'organizations')] public function organizations(Request $r): Response { return $this->render('listing.html.twig',['heading'=>'Descoperă organizații','kind'=>'organizations','items'=>$this->catalog->list('organizations',$r->query->getString('q'),$r->query->getString('region')),'catalog_down'=>$this->catalog->isUnavailable()]); }
  #[Route('/finantari',name:'funding')] public function funding(Request $r,NewsRepository $news,NewsFetcher $fetcher,FundingRepository $funding): Response {
@@ -33,9 +44,11 @@ class PortalController extends AbstractController {
   catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('News unavailable: {reason}',['reason'=>$e->getMessage()]); $items=null; $updated=null; }
   $states=['deschise'=>FundingRepository::OPEN,'curand'=>FundingRepository::UPCOMING,'inchise'=>FundingRepository::CLOSED];
   $tab=$r->query->getString('apeluri'); if(!isset($states[$tab]))$tab='deschise';
-  try { $counts=$funding->counts(); $calls=$funding->calls($states[$tab]); $programs=$funding->programs(); $fundingUpdated=$funding->lastFetchedAt(); }
-  catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('Funding calls unavailable: {reason}',['reason'=>$e->getMessage()]); $counts=null; $calls=null; $programs=[]; $fundingUpdated=null; }
-  return $this->render('funding.html.twig',['news'=>$items===null?null:array_slice($items,0,$allNews?40:10),'more_news'=>!$allNews&&$items!==null&&count($items)>10,'labels'=>$labels,'source'=>$source,'updated'=>$updated,'tab'=>$tab,'tabs'=>array_keys($states),'counts'=>$counts?array_combine(array_keys($states),array_values($counts)):null,'calls'=>$calls,'programs'=>$programs,'funding_updated'=>$fundingUpdated]);
+  try { $counts=$funding->counts(); $calls=$funding->calls($states[$tab]); $programs=$funding->programs(); $fundingUpdated=$funding->lastFetchedAt(); $open=$funding->calls(FundingRepository::OPEN,200); }
+  catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('Funding calls unavailable: {reason}',['reason'=>$e->getMessage()]); $counts=null; $calls=null; $programs=[]; $fundingUpdated=null; $open=[]; }
+  $soonLimit=date('Y-m-d H:i:s',strtotime('+30 days'));
+  $deadlines=array_values(array_filter($open,static fn(array $c)=>$c['closes_at']!==null&&$c['closes_at']<=$soonLimit));
+  return $this->render('funding.html.twig',['news'=>$items===null?null:array_slice($items,0,$allNews?40:10),'more_news'=>!$allNews&&$items!==null&&count($items)>10,'labels'=>$labels,'source'=>$source,'updated'=>$updated,'tab'=>$tab,'tabs'=>array_keys($states),'counts'=>$counts?array_combine(array_keys($states),array_values($counts)):null,'calls'=>$calls,'programs'=>$programs,'funding_updated'=>$fundingUpdated,'deadlines'=>\array_slice($deadlines,0,5),'soon_count'=>$counts===null?null:\count($deadlines)]);
  }
  #[Route('/evenimente',name:'events')] public function events(Request $r,EventCalendar $calendar): Response {
   $filter=$r->query->getString('tip'); if(!isset(EventCalendar::FILTERS[$filter]))$filter='';

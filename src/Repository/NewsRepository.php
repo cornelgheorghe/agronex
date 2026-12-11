@@ -82,6 +82,35 @@ class NewsRepository
         return $list;
     }
 
+    /**
+     * Stories with every word in the title or summary, newest first.
+     *
+     * @param list<string> $words
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function search(array $words, int $limit = 20): array
+    {
+        [$where, $params] = Like::allWords(['title', 'summary'], $words);
+        $rows = $this->db->fetchAllAssociative(
+            "SELECT source, url, title, summary, published_at FROM news_items WHERE $where ORDER BY published_at DESC, id DESC LIMIT ".(int) ($limit * 2),
+            $params
+        );
+
+        return self::withoutDuplicates($rows, $limit);
+    }
+
+    /** How many stories were published since the given moment (copies of the same announcement counted once). */
+    public function countSince(\DateTimeImmutable $since): int
+    {
+        $rows = $this->db->fetchAllAssociative(
+            'SELECT title FROM news_items WHERE published_at >= ? ORDER BY published_at DESC LIMIT 500',
+            [$since->format('Y-m-d H:i:s')]
+        );
+
+        return \count(self::withoutDuplicates($rows, 500));
+    }
+
     public function lastFetchedAt(): ?string
     {
         $value = $this->db->fetchOne('SELECT MAX(fetched_at) FROM news_items');
