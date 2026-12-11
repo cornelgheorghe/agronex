@@ -2,13 +2,16 @@
 
 namespace App\Security;
 
+use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 /**
- * AgroNex account. Accounts are created and accessed only through SSO
- * providers (see user_identities), so there is no password.
+ * AgroNex account. People sign in with Google/Facebook (user_identities) or
+ * with email + password; an account may have both. The email stored on an
+ * account is always one its owner has proven, by a provider or by the
+ * confirmation link.
  */
-final class User implements UserInterface
+final class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     /** @param list<string> $roles */
     public function __construct(
@@ -17,6 +20,7 @@ final class User implements UserInterface
         private ?string $name,
         private ?string $avatarUrl,
         private array $roles = [],
+        private ?string $passwordHash = null,
     ) {
     }
 
@@ -56,7 +60,13 @@ final class User implements UserInterface
         return (string) $this->id;
     }
 
-    /** Kept for Symfony 7.x compatibility; there are no credentials to erase. */
+    /** The password hash, or null for accounts that only use Google/Facebook. */
+    public function getPassword(): ?string
+    {
+        return $this->passwordHash;
+    }
+
+    /** Kept for Symfony 7.x compatibility; only the hash is held, nothing to erase. */
     public function eraseCredentials(): void
     {
     }

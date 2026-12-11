@@ -1,10 +1,14 @@
 parameters:
     # SSO credentials. Empty values hide that provider's button; set the real
-    # values on the server in .env.local (never committed). See docs/sso.md.
+    # values on the server in .env.local (never committed). See docs/autentificare.md.
     env(OAUTH_GOOGLE_CLIENT_ID): ''
     env(OAUTH_GOOGLE_CLIENT_SECRET): ''
     env(OAUTH_FACEBOOK_CLIENT_ID): ''
     env(OAUTH_FACEBOOK_CLIENT_SECRET): ''
+    # Account emails (confirmation, password reset). "mail" uses PHP mail();
+    # "log" writes them to var/log/mail.log instead (local development).
+    env(MAILER_FROM): 'AgroNex <noreply@agronex.ro>'
+    env(MAILER_TRANSPORT): 'mail'
 
 services:
     _defaults:

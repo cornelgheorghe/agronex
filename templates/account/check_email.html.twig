@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Verifică emailul — AgroNex{% endblock %}
+
+{% block body %}
+<section class="auth">
+  <div class="auth-card card">
+    <div class="eyebrow">Aproape gata</div>
+    <h1>Verifică-ți emailul</h1>
+    {% if purpose == 'register' %}
+      <p class="auth-lead">Am trimis un mesaj la <strong>{{ email }}</strong>. Apasă pe linkul din el ca să-ți activezi contul. Linkul e valabil 48 de ore.</p>
+    {% else %}
+      <p class="auth-lead">Dacă există un cont AgroNex pentru <strong>{{ email }}</strong>, ți-am trimis un link pentru o parolă nouă. Linkul e valabil o oră.</p>
+    {% endif %}
+    <p class="auth-note">Nu găsești mesajul? Uită-te și în dosarul Spam sau Promoții. Poți cere un mesaj nou peste câteva minute.</p>
+    <p class="auth-switch"><a href="{{ path('login') }}">← Înapoi la autentificare</a></p>
+  </div>
+</section>
+{% endblock %}

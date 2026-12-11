@@ -1,5 +1,7 @@
 security:
-  # Accounts exist only through SSO (Google, Facebook); there are no passwords.
+  # Sign-in with Google/Facebook (OAuthAuthenticator) or email + password (PasswordAuthenticator).
+  password_hashers:
+    App\Security\User: auto
   providers:
     app_users:
       id: App\Security\UserProvider
@@ -9,6 +11,7 @@ security:
       provider: app_users
       custom_authenticators:
         - App\Security\OAuthAuthenticator
+        - App\Security\PasswordAuthenticator
       entry_point: App\Security\OAuthAuthenticator
       logout: { path: logout, target: home, enable_csrf: true }
   access_control:

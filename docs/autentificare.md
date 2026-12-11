@@ -1,12 +1,17 @@
-# Autentificare SSO — configurare
+# Autentificare — configurare
 
-AgroNex nu are parole: conturile se creează și se accesează prin Google sau Facebook.
-Un furnizor apare pe pagina `/login` doar după ce are cheile setate. Îi poți activa pe rând.
+Pe AgroNex intri în două feluri, iar un cont le poate avea pe amândouă:
+- **Google sau Facebook** (SSO): contul se creează automat la prima logare. Un buton apare pe `/login` și
+  pe `/inregistrare` doar după ce furnizorul are cheile setate, deci îi poți activa pe rând.
+- **Email + parolă**: pe `/inregistrare`, cu confirmarea adresei printr-un link trimis pe email. Pentru parola uitată
+  există `/parola-uitata`.
 
 ## 1. Baza de date (o singură dată)
 
-În cPanel → phpMyAdmin → baza de date AgroNex → tabul **SQL**, rulează conținutul fișierului
-`infra/migrations/2026-12-11_sso_users.sql`. Poate fi rulat de mai multe ori fără efecte.
+În cPanel → phpMyAdmin → baza de date AgroNex → tabul **SQL**, rulează în ordine conținutul fișierelor:
+1. `infra/migrations/2026-12-11_sso_users.sql`, care poate fi rulat de mai multe ori fără efecte;
+2. `infra/migrations/2026-12-11b_password_accounts.sql`, care se rulează **o singură dată**. Dacă îl rulezi a doua oară,
+   apare eroarea „Duplicate column name 'password_hash'”, care e inofensivă.
 
 ## 2. Adrese de întoarcere (redirect URI)
 
@@ -47,10 +52,33 @@ OAUTH_FACEBOOK_CLIENT_ID=...
 OAUTH_FACEBOOK_CLIENT_SECRET=...
 ```
 
+Pentru emailurile de cont (confirmare, resetare parolă), opțional:
+
+```
+MAILER_FROM="AgroNex <noreply@agronex.ro>"
+```
+
+Valoarea de mai sus e cea implicită. Adresa trebuie să fie pe domeniul `agronex.ro`. Creeaz-o în cPanel → Email Accounts
+(sau un forwarder), ca serverul să aibă voie să trimită în numele ei. Verifică în cPanel → Email Deliverability că
+SPF și DKIM sunt valide pentru `agronex.ro`, altfel emailurile pot ajunge în Spam.
+
 Dacă pe server există `.env.local.php` (generat cu `composer dump-env`), acesta are prioritate și trebuie regenerat
 sau completat cu aceleași chei. După modificare, golește cache-ul (`var/cache/prod`), ca la deploy.
 
 ## 5. Cum funcționează
+
+### Email + parolă
+- La înregistrare **nu se creează încă niciun cont**. Parola aleasă (doar hash-ul ei) stă lângă linkul de confirmare,
+  în `email_tokens`. Contul apare abia când proprietarul adresei deschide linkul (valabil 48 h, o singură dată). Astfel
+  nimeni nu poate ocupa adresa altcuiva.
+- Paginile nu dezvăluie dacă o adresă are deja cont. Mesajul de pe ecran e mereu „verifică-ți emailul”, iar emailul
+  îi spune proprietarului ce să facă.
+- Se trimit cel mult 3 emailuri pe oră către aceeași adresă. După 5 parole greșite în 15 minute, contul se blochează
+  temporar (tabela `login_attempts`); resetarea parolei deblochează.
+- Cine a intrat până acum doar cu Google sau Facebook își poate seta o parolă din „Ai uitat parola?”.
+- Linkurile sunt stocate doar ca hash SHA-256. Parolele sunt salvate cu algoritmul implicit al Symfony (bcrypt sau argon2).
+
+### Google / Facebook
 
 - `/connect/{furnizor}` trimite utilizatorul la furnizor, cu `state`, plus `nonce` și PKCE la Google, păstrate
   într-un cookie semnat, valabil 10 minute.

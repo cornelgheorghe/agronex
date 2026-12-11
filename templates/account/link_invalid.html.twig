@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Link expirat — AgroNex{% endblock %}
+
+{% block body %}
+<section class="auth">
+  <div class="auth-card card">
+    <div class="eyebrow">Link indisponibil</div>
+    <h1>Linkul a expirat sau a fost deja folosit</h1>
+    {% if purpose == 'register' %}
+      <p class="auth-lead">Dacă ți-ai confirmat deja adresa, contul este activ și te poți autentifica. Altfel, completează din nou formularul de înregistrare.</p>
+      <div class="auth-actions"><a class="button" href="{{ path('login') }}">Intră în cont</a><a class="button button--ghost" href="{{ path('register') }}">Creează cont</a></div>
+    {% else %}
+      <p class="auth-lead">Linkurile de resetare sunt valabile o oră și se pot folosi o singură dată. Cere un link nou.</p>
+      <div class="auth-actions"><a class="button" href="{{ path('forgot_password') }}">Cere un link nou</a></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

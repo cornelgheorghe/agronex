@@ -6,6 +6,7 @@ CREATE TABLE users (
   email VARCHAR(190) NULL COMMENT 'only provider-verified addresses',
   name VARCHAR(190) NULL,
   avatar_url VARCHAR(500) NULL,
+  password_hash VARCHAR(255) NULL,
   roles VARCHAR(255) NOT NULL DEFAULT 'ROLE_USER',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   last_login_at DATETIME NULL,
@@ -22,4 +23,27 @@ CREATE TABLE user_identities (
   UNIQUE KEY uniq_identity (provider, subject),
   KEY idx_identity_user (user_id),
   CONSTRAINT fk_identity_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE email_tokens (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  purpose VARCHAR(20) NOT NULL COMMENT 'register | reset | notice',
+  token_hash CHAR(64) NOT NULL COMMENT 'SHA-256 of the emailed token; the token itself is never stored',
+  email VARCHAR(190) NOT NULL,
+  user_id INT UNSIGNED NULL,
+  password_hash VARCHAR(255) NULL COMMENT 'pending sign-up: becomes the account password once confirmed',
+  expires_at DATETIME NOT NULL,
+  used_at DATETIME NULL,
+  created_at DATETIME NOT NULL,
+  UNIQUE KEY uniq_email_token (token_hash),
+  KEY idx_email_tokens_email (email, created_at),
+  CONSTRAINT fk_email_token_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE login_attempts (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  email VARCHAR(190) NOT NULL,
+  ip VARCHAR(45) NULL,
+  created_at DATETIME NOT NULL,
+  KEY idx_login_attempts_email (email, created_at),
+  KEY idx_login_attempts_ip (ip, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

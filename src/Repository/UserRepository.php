@@ -58,6 +58,23 @@ class UserRepository
         });
     }
 
+    /** Creates an email + password account, once its owner has confirmed the address. */
+    public function createWithPassword(string $email, string $passwordHash): int
+    {
+        $this->db->insert('users', [
+            'email' => $email,
+            'password_hash' => $passwordHash,
+            'roles' => 'ROLE_USER',
+        ]);
+
+        return (int) $this->db->lastInsertId();
+    }
+
+    public function setPassword(int $userId, string $passwordHash): void
+    {
+        $this->db->update('users', ['password_hash' => $passwordHash], ['id' => $userId]);
+    }
+
     public function addIdentity(int $userId, OAuthProfile $profile): void
     {
         $this->insertIdentity($this->db, $userId, $profile);
@@ -98,6 +115,6 @@ class UserRepository
     {
         $roles = array_values(array_filter(array_map('trim', explode(',', (string) $row['roles']))));
 
-        return new User((int) $row['id'], $row['email'], $row['name'], $row['avatar_url'], $roles);
+        return new User((int) $row['id'], $row['email'], $row['name'], $row['avatar_url'], $roles, $row['password_hash'] ?? null);
     }
 }

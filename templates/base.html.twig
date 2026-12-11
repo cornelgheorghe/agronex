@@ -29,7 +29,8 @@
   </header>
 
   <main class="wrap">
-    {% for message in app.flashes('error') %}<p class="error">{{ message }}</p>{% endfor %}
+    {% for message in app.flashes('error') %}<p class="error" role="alert">{{ message }}</p>{% endfor %}
+    {% for message in app.flashes('success') %}<p class="success" role="status">{{ message }}</p>{% endfor %}
     {% block body %}{% endblock %}
   </main>
 

@@ -9,6 +9,7 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 use Symfony\Component\Security\Http\Util\TargetPathTrait;
 
 class AuthController extends AbstractController
@@ -21,14 +22,18 @@ class AuthController extends AbstractController
     {
     }
 
-    #[Route('/login', name: 'login', methods: ['GET'])]
-    public function login(): Response
+    /** GET shows the page; the POSTed email + password form is handled by PasswordAuthenticator. */
+    #[Route('/login', name: 'login', methods: ['GET', 'POST'])]
+    public function login(AuthenticationUtils $auth): Response
     {
         if ($this->getUser() !== null) {
             return $this->redirectToRoute('dashboard');
         }
 
-        return $this->render('login.html.twig', ['providers' => $this->providers->enabled()]);
+        return $this->render('login.html.twig', [
+            'providers' => $this->providers->enabled(),
+            'last_username' => $auth->getLastUsername(),
+        ]);
     }
 
     /** Sends the visitor to the provider's sign-in page. */

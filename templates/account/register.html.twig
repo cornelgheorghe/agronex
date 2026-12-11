@@ -1,0 +1,38 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Creează cont — AgroNex{% endblock %}
+
+{% block body %}
+<section class="auth">
+  <div class="auth-card card">
+    <div class="eyebrow">Cont nou AgroNex</div>
+    <h1>Creează-ți contul</h1>
+    <p class="auth-lead">Gratuit. Primești acces la comunitate, alerte pentru finanțări și termene.</p>
+
+    {% if providers is not empty %}
+      {% include '_sso_buttons.html.twig' %}
+      <div class="auth-divider"><span>sau cu email și parolă</span></div>
+    {% endif %}
+
+    {% include 'account/_errors.html.twig' %}
+
+    <form method="post" action="{{ path('register') }}" class="auth-form" novalidate>
+      <label for="reg-email">Email</label>
+      <input id="reg-email" type="email" name="email" value="{{ email }}" autocomplete="email" maxlength="190" required>
+
+      <label for="reg-password">Parolă</label>
+      <input id="reg-password" type="password" name="password" autocomplete="new-password" minlength="{{ min_length }}" required aria-describedby="reg-password-hint">
+      <small id="reg-password-hint" class="auth-hint">Cel puțin {{ min_length }} caractere. O frază ușor de reținut e cea mai bună parolă.</small>
+
+      <label for="reg-password-confirm">Confirmă parola</label>
+      <input id="reg-password-confirm" type="password" name="password_confirm" autocomplete="new-password" minlength="{{ min_length }}" required>
+
+      <input type="hidden" name="_token" value="{{ csrf_token('register') }}">
+      <button type="submit">Creează contul</button>
+    </form>
+
+    <p class="auth-note">După ce trimiți formularul, primești un email cu un link de confirmare. Contul devine activ după ce apeși pe link.</p>
+    <p class="auth-switch">Ai deja cont? <a href="{{ path('login') }}">Intră în cont</a></p>
+  </div>
+</section>
+{% endblock %}
