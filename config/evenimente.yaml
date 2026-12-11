@@ -1,0 +1,84 @@
+# Târguri și conferințe agricole afișate pe pagina /evenimente.
+# Adaugă doar evenimente cu data verificată pe site-ul organizatorului: cum, în docs/evenimente.md.
+#
+#   titlu:        numele evenimentului (obligatoriu)
+#   tip:          targ | conferinta | sesiune (obligatoriu)
+#   inceput:      2027-03-04 (obligatoriu)
+#   sfarsit:      2027-03-06 (dacă ține mai multe zile)
+#   ora:          "09:00" (dacă e anunțată; între ghilimele)
+#   loc:          locul și orașul
+#   participare:  online | hybrid (lipsă = cu prezență fizică)
+#   organizator:  cine îl organizează
+#   link:         pagina oficială a evenimentului, https (obligatoriu)
+#   descriere:    1-2 propoziții
+#   confirmat:    false dacă organizatorul n-a anunțat încă data exactă (apare „Dată neconfirmată”)
+#
+# Data verificată: în comentariul de deasupra fiecărui eveniment.
+
+# Romexpo, calendarul expozițional 2026 (romexpo.ro)
+- titlu: INDAGRA 2026
+  tip: targ
+  inceput: 2026-10-28
+  sfarsit: 2026-11-01
+  loc: Romexpo, București
+  organizator: Romexpo
+  link: https://indagra.ro/
+  descriere: Târgul internațional de produse și echipamente pentru agricultură, horticultură, viticultură și zootehnie.
+
+# Romexpo, calendarul expozițional 2026 (romexpo.ro)
+- titlu: INDAGRA FOOD 2026
+  tip: targ
+  inceput: 2026-10-28
+  sfarsit: 2026-11-01
+  loc: Romexpo, București
+  organizator: Romexpo
+  link: https://indagra-food.ro/
+  descriere: Târgul internațional pentru industria alimentară, organizat împreună cu INDAGRA.
+
+# revistabiz.ro, 2026: „Pe 4 martie 2027 Romexpo găzduiește ediția aniversară Agri Trade Summit”
+- titlu: Agri Trade Summit 2027
+  tip: conferinta
+  inceput: 2027-03-04
+  loc: Romexpo, București
+  organizator: AGRIColumn
+  link: https://www.revistabiz.ro/pe-4-martie-2027-romexpo-gazduieste-editia-aniversara-agri-trade-summit/
+  descriere: Conferința anuală despre piețele agricole, comerțul cu cereale și costurile de producție, la a cincea ediție.
+
+# Romexpo, calendarul expozițional 2027 (actualizat la 1 octombrie 2026)
+- titlu: Expo Flowers & Garden 2027
+  tip: targ
+  inceput: 2027-04-15
+  sfarsit: 2027-04-18
+  loc: Romexpo, București
+  organizator: Romexpo
+  link: https://expoflowers.ro/
+  descriere: Expoziție internațională de flori, amenajări peisagistice, horticultură și grădinărit.
+
+# agriplanta.ro: „AgriPlanta Show 2027 – 4-6 Iunie 2027, Fundulea, Jud. Călărași”
+- titlu: AgriPlanta Show 2027
+  tip: targ
+  inceput: 2027-06-04
+  sfarsit: 2027-06-06
+  loc: Fundulea, județul Călărași
+  link: https://www.agriplanta.ro/
+  descriere: Târg agricol în câmp, cu loturi demonstrative de culturi și prezentări de utilaje agricole.
+
+# Romexpo, calendarul expozițional 2027 (actualizat la 1 octombrie 2026)
+- titlu: INDAGRA 2027
+  tip: targ
+  inceput: 2027-10-27
+  sfarsit: 2027-10-31
+  loc: Romexpo, București
+  organizator: Romexpo
+  link: https://indagra.ro/
+  descriere: Târgul internațional de produse și echipamente pentru agricultură, horticultură, viticultură și zootehnie.
+
+# Romexpo, calendarul expozițional 2027 (actualizat la 1 octombrie 2026)
+- titlu: INDAGRA FOOD 2027
+  tip: targ
+  inceput: 2027-10-27
+  sfarsit: 2027-10-31
+  loc: Romexpo, București
+  organizator: Romexpo
+  link: https://indagra-food.ro/
+  descriere: Târgul internațional pentru industria alimentară, organizat împreună cu INDAGRA.

@@ -42,6 +42,10 @@ services:
     App\Funding\:
         resource: '../src/Funding/'
 
+    # Events page: fairs from config/evenimente.yaml and the oportunitati-ue.gov.ro calendar (cron)
+    App\Events\:
+        resource: '../src/Events/'
+
     App\Command\:
         resource: '../src/Command/'
 

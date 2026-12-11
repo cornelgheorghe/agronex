@@ -1,0 +1,98 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Evenimente agricole — AgroNex{% endblock %}
+
+{# "4 mar. 2027, 10:00–13:00", "27–31 oct. 2027", "28 oct. – 1 nov. 2026" #}
+{% macro when(e) %}
+  {%- set months = ['ian.', 'feb.', 'mar.', 'apr.', 'mai', 'iun.', 'iul.', 'aug.', 'sept.', 'oct.', 'nov.', 'dec.'] -%}
+  {%- set s = e.starts_at -%}
+  {%- set en = e.ends_at -%}
+  {%- if s|date('Y-m-d') == en|date('Y-m-d') -%}
+    {{ s|date('j') }} {{ months[s|date('n') - 1] }} {{ s|date('Y') }}
+    {%- if not e.all_day %}, {{ s|date('H:i') }}{% if en|date('H:i') != s|date('H:i') %}–{{ en|date('H:i') }}{% endif %}{% endif -%}
+  {%- elseif s|date('Y-m') == en|date('Y-m') -%}
+    {{ s|date('j') }}–{{ en|date('j') }} {{ months[s|date('n') - 1] }} {{ s|date('Y') }}
+  {%- elseif s|date('Y') == en|date('Y') -%}
+    {{ s|date('j') }} {{ months[s|date('n') - 1] }} – {{ en|date('j') }} {{ months[en|date('n') - 1] }} {{ en|date('Y') }}
+  {%- else -%}
+    {{ s|date('j') }} {{ months[s|date('n') - 1] }} {{ s|date('Y') }} – {{ en|date('j') }} {{ months[en|date('n') - 1] }} {{ en|date('Y') }}
+  {%- endif -%}
+{% endmacro %}
+
+{% block body %}
+{% import _self as fmt %}
+{% set kinds = {targ: 'Târg', conferinta: 'Conferință', sesiune: 'Sesiune de informare'} %}
+{% set short_months = ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'nov', 'dec'] %}
+<section class="events-intro">
+  <div class="eyebrow">AgroNex / Evenimente</div>
+  <h1>Evenimente agricole</h1>
+  <p class="page-lead">Târgurile și conferințele agricole importante din țară și sesiunile oficiale de informare despre finanțări pentru agricultură, alimentație și dezvoltare rurală.</p>
+</section>
+
+<section id="calendar">
+  <nav class="segmented" aria-label="Tipul evenimentelor">
+    {% for key, label in {'': ['Toate', 'Toate'], targuri: ['Târguri și conferințe', 'Târguri'], sesiuni: ['Sesiuni de informare', 'Sesiuni']} %}
+      <a href="{{ path('events', {tip: key ?: null}) }}"{% if filter == key %} class="is-active" aria-current="page"{% endif %}><span class="label-long">{{ label[0] }}</span><span class="label-short" aria-hidden="true">{{ label[1] }}</span> <span class="count">{{ counts[key] }}</span></a>
+    {% endfor %}
+  </nav>
+
+  {% if portal_down %}
+    <p class="notice events-notice" role="status">Sesiunile de informare nu se pot încărca momentan. Te rugăm să revii în câteva minute.</p>
+  {% endif %}
+
+  {% if months is empty %}
+    <p class="notice events-notice" role="status">
+      {% if filter == 'sesiuni' %}Nu este anunțată nicio sesiune de informare despre finanțări agricole deocamdată. Lista se actualizează automat în fiecare oră.
+      {% else %}Nu avem evenimente anunțate deocamdată.{% endif %}
+    </p>
+  {% endif %}
+
+  {% for month in months %}
+    <h2 class="event-month">{{ month.label }}</h2>
+    <ol class="event-list">
+      {% for e in month.events %}
+        <li class="event">
+          <div class="event__date" aria-hidden="true">
+            <span class="event__day">{{ e.starts_at|date('j') }}{% if e.ends_at|date('Y-m') == e.starts_at|date('Y-m') and e.ends_at|date('j') != e.starts_at|date('j') %}–{{ e.ends_at|date('j') }}{% endif %}</span>
+            <span class="event__mon">{{ short_months[e.starts_at|date('n') - 1] }}</span>
+          </div>
+          <div class="event__body">
+            <div class="event__tags">
+              <span class="event-kind event-kind--{{ e.kind }}">{{ kinds[e.kind] }}</span>
+              {% if e.live %}<span class="badge badge--live">În desfășurare</span>{% endif %}
+              {% if e.attendance == 'online' %}<span class="event-tag">Online</span>{% elseif e.attendance == 'hybrid' %}<span class="event-tag">Online și fizic</span>{% endif %}
+              {% if not e.confirmed %}<span class="event-tag event-tag--warn">Dată neconfirmată</span>{% endif %}
+            </div>
+            <h3><a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.title }}</a></h3>
+            <p class="event__meta">
+              <span>{{ fmt.when(e) }}</span>
+              {% if e.place %}<span>{{ e.place }}</span>{% endif %}
+              {% if e.organizer %}<span>{{ e.organizer }}</span>{% endif %}
+            </p>
+            {% if e.summary %}<p class="event__summary">{{ e.summary }}</p>{% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  {% endfor %}
+
+  {% if recent is not empty %}
+    <h2 class="event-month event-month--past">Au avut loc recent</h2>
+    <ul class="event-past">
+      {% for e in recent %}
+        <li>
+          <span class="event-past__date">{{ fmt.when(e) }}</span>
+          <a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.title }}</a>
+          <span class="event-past__kind">{{ kinds[e.kind] }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <p class="news-foot">
+    Târgurile și conferințele sunt adăugate de echipa AgroNex, cu datele verificate pe site-urile organizatorilor.
+    Sesiunile de informare vin din calendarul <a href="https://oportunitati-ue.gov.ro/evenimente/" target="_blank" rel="noopener">oportunitati-ue.gov.ro</a> (Ministerul Investițiilor și Proiectelor Europene){% if updated %}, actualizat la {{ updated|date('d.m.Y, H:i') }}{% endif %}.
+    Verifică întotdeauna detaliile pe pagina evenimentului.
+  </p>
+</section>
+{% endblock %}

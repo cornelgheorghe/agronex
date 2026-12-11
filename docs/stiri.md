@@ -26,17 +26,18 @@ totuși, prin portalul oportunitati-ue.gov.ro, cu link la pagina AFIR a fiecăru
 
 ## Instalare pe server (o singură dată)
 
-1. **phpMyAdmin → SQL:** rulează `infra/migrations/2026-12-12_news.sql` (tabelul `news_items`) și
-   `infra/migrations/2026-12-12b_funding.sql` (tabelele `funding_programs` și `funding_calls`).
+1. **phpMyAdmin → SQL:** rulează `infra/migrations/2026-12-12_news.sql` (tabelul `news_items`),
+   `infra/migrations/2026-12-12b_funding.sql` (tabelele `funding_programs` și `funding_calls`) și
+   `infra/migrations/2026-12-12c_events.sql` (tabelul `portal_events`, pentru pagina /evenimente).
 2. **Deploy** din cPanel → Git Version Control (Update from Remote, apoi Deploy HEAD Commit).
 3. **Prima încărcare, de probă:** în cPanel → Cron Jobs adaugă temporar comanda de mai jos la „Once Per Minute”,
-   așteaptă un minut, verifică pagina /finantari, apoi schimbă frecvența la „Once Per Hour” (minutul 17, de exemplu):
+   așteaptă un minut, verifică paginile /finantari și /evenimente, apoi schimbă frecvența la „Once Per Hour” (minutul 17, de exemplu):
 
    ```
-   /usr/local/bin/php /home/fdjucanz/agronex/bin/console app:news:fetch --no-debug -v >> /home/fdjucanz/agronex/var/news-cron.log 2>&1; /usr/local/bin/php /home/fdjucanz/agronex/bin/console app:funding:fetch --no-debug -v >> /home/fdjucanz/agronex/var/news-cron.log 2>&1
+   /usr/local/bin/php /home/fdjucanz/agronex/bin/console app:news:fetch --no-debug -v >> /home/fdjucanz/agronex/var/news-cron.log 2>&1; /usr/local/bin/php /home/fdjucanz/agronex/bin/console app:funding:fetch --no-debug -v >> /home/fdjucanz/agronex/var/news-cron.log 2>&1; /usr/local/bin/php /home/fdjucanz/agronex/bin/console app:events:fetch --no-debug -v >> /home/fdjucanz/agronex/var/news-cron.log 2>&1
    ```
 
-   (O singură linie de cron, cu cele două comenzi despărțite de `;`, ca a doua să ruleze și dacă prima dă eroare.)
+   (O singură linie de cron, cu cele trei comenzi despărțite de `;`, ca fiecare să ruleze și dacă una dă eroare.)
 
    Dacă celelalte cron-uri folosesc altă cale de PHP (de exemplu `/opt/cpanel/ea-php83/root/usr/bin/php`), folosește-o
    pe aceea: trebuie să fie PHP 8.3. Mediul (`APP_ENV=prod`) vine din `.env.local`, ca pentru site.

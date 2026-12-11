@@ -6,6 +6,7 @@ use App\Repository\EntryRepository;
 use App\Repository\NewsRepository;
 use App\Repository\FundingRepository;
 use App\News\NewsFetcher;
+use App\Events\EventCalendar;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\{Request,Response};
@@ -26,7 +27,11 @@ class PortalController extends AbstractController {
   catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('Funding calls unavailable: {reason}',['reason'=>$e->getMessage()]); $counts=null; $calls=null; $programs=[]; $fundingUpdated=null; }
   return $this->render('funding.html.twig',['news'=>$items===null?null:array_slice($items,0,$allNews?40:10),'more_news'=>!$allNews&&$items!==null&&count($items)>10,'labels'=>$labels,'source'=>$source,'updated'=>$updated,'tab'=>$tab,'tabs'=>array_keys($states),'counts'=>$counts?array_combine(array_keys($states),array_values($counts)):null,'calls'=>$calls,'programs'=>$programs,'funding_updated'=>$fundingUpdated]);
  }
- #[Route('/evenimente',name:'events')] public function events(): Response { return $this->render('listing.html.twig',['heading'=>'Calendar de evenimente','kind'=>'events','items'=>$this->catalog->list('events'),'catalog_down'=>$this->catalog->isUnavailable()]); }
+ #[Route('/evenimente',name:'events')] public function events(Request $r,EventCalendar $calendar): Response {
+  $filter=$r->query->getString('tip'); if(!isset(EventCalendar::FILTERS[$filter]))$filter='';
+  $page=$calendar->page($filter);
+  return $this->render('events.html.twig',['filter'=>$filter,'months'=>EventCalendar::byMonth($page['upcoming']),'recent'=>\array_slice($page['recent'],0,12),'counts'=>$page['counts'],'portal_down'=>$calendar->isPortalUnavailable(),'updated'=>$calendar->lastFetchedAt()]);
+ }
  #[Route('/detalii/{kind}/{id}',name:'detail',requirements:['kind'=>'organizations|funding|events','id'=>'\d+'])] public function detail(string $kind,int $id,Request $r): Response { $item=$this->catalog->find($kind,$id)??throw $this->missing(); if($kind==='organizations')$this->repo->view($id); return $this->render('detail.html.twig',compact('item','kind')); }
  #[Route('/forum',name:'forum',methods:['GET','POST'])] public function forum(Request $r): Response { if($r->isMethod('POST')) { $this->denyAccessUnlessGranted('ROLE_USER'); $this->save($r,'forum'); return $this->redirectToRoute('forum'); } $topic=$r->query->getString('topic'); $entries=$this->repo->all('forum'); if($topic!=='')$entries=array_filter($entries,fn($e)=>$e['title']===$topic); return $this->render('forum.html.twig',['topics'=>CommunityService::TOPICS,'entries'=>$entries]); }
  #[Route('/dashboard/{section}',name:'dashboard',defaults:['section'=>'profile'],requirements:['section'=>'profile|messages|projects|services|events|stats'],methods:['GET','POST'])] public function dashboard(string $section,Request $r): Response { $owner=$this->getUser()->getUserIdentifier(); if($r->isMethod('POST')&&$section!=='stats'){ $this->save($r,$section); return $this->redirectToRoute('dashboard',['section'=>$section]); } return $this->render('dashboard.html.twig',['section'=>$section,'entries'=>$this->repo->all($section,$owner),'views'=>$this->repo->views(1)]); }
