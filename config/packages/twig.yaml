@@ -6,6 +6,7 @@ twig:
         # Bump when public/style.css changes, so browsers fetch the new file.
         assets_version: '2026-12-12c'
         # Who is responsible for the personal data, shown in the privacy policy (docs/gdpr.md).
+        # A private person needs only the name and email; cui and address are for a company or PFA.
         operator:
             name: '%env(OPERATOR_NAME)%'
             cui: '%env(OPERATOR_CUI)%'

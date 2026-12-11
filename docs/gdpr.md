@@ -2,17 +2,19 @@
 
 ## Ce trebuie făcut pe server
 
-1. **Datele operatorului** (apar în Politica de confidențialitate; până le completezi, pagina arată „[de completat]”
-   cu roșu). În `.env.local`, lângă celelalte setări:
+1. **Datele operatorului**, adică ale celui care răspunde de datele personale. Apar în Politica de confidențialitate;
+   până le completezi, pagina arată „[de completat]” cu roșu. Site-ul e administrat de o persoană fizică, deci sunt
+   obligatorii doar numele și un email de contact (GDPR art. 13 cere identitatea și datele de contact, nu adresa
+   de domiciliu). În `.env.local`, lângă celelalte setări:
 
    ```
-   OPERATOR_NAME="Nume Prenume PFA"
-   OPERATOR_CUI="12345678"
-   OPERATOR_ADDRESS="Str. …, nr. …, localitatea, județul"
+   OPERATOR_NAME="Prenume Nume"
    OPERATOR_EMAIL="date@agronex.ro"
    ```
 
    Pentru email e bine o adresă separată (de exemplu `date@agronex.ro` sau `contact@agronex.ro`), pe care o citești.
+   Dacă înființezi mai târziu un PFA sau o firmă, adaugi și `OPERATOR_CUI="…"` și `OPERATOR_ADDRESS="sediul …"`,
+   iar `OPERATOR_NAME` devine numele PFA-ului sau al firmei; politica le afișează automat.
    După modificare: `php bin/console cache:clear --env=prod` (sau șterge `var/cache/prod`).
 
 2. **Curățenia zilnică**: un cron nou în cPanel, o dată pe zi (de exemplu la 3:30):
@@ -31,7 +33,7 @@
   și că datele nu ies din Spațiul Economic European, în afară de autentificarea Google/Facebook.
 - Dacă emailurile pleacă prin alt furnizor decât Hostico, el e tot „furnizor de găzduire și de email”, dar trebuie
   să fie în UE sau cu garanții de transfer.
-- Ca PFA cu un site mic, nu ai nevoie de responsabil cu protecția datelor (DPO) și nici de registrul complet al
+- Ca persoană fizică cu un site mic, nu ai nevoie de responsabil cu protecția datelor (DPO) și nici de registrul complet al
   prelucrărilor, cât timp nu prelucrezi date sensibile și nu monitorizezi oameni pe scară largă. Când pornesc
   reclamele personalizate, merită revăzut.
 

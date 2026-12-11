@@ -13,7 +13,7 @@
   <p class="page-lead">Pe scurt: păstrăm doar datele de care avem nevoie ca să-ți ținem contul și să protejăm site-ul. Nu le vindem, nu facem profiluri de reclamă fără acordul tău și le ștergem când nu mai sunt necesare.</p>
 
   <h2 id="operator">Cine răspunde de datele tale</h2>
-  <p>Operatorul datelor este {% include 'legal/_operator.html.twig' with {value: operator.name, what: 'numele PFA'} %}, CUI {% include 'legal/_operator.html.twig' with {value: operator.cui, what: 'CUI'} %}, cu sediul în {% include 'legal/_operator.html.twig' with {value: operator.address, what: 'adresa'} %}. Pentru orice întrebare sau cerere despre datele tale ne scrii la {% if operator.email %}<a href="mailto:{{ operator.email }}">{{ operator.email }}</a>{% else %}{{ op_email }}{% endif %}.</p>
+  <p>Operatorul datelor, adică cel care răspunde de ele, este {% include 'legal/_operator.html.twig' with {value: operator.name, what: 'nume și prenume'} %}{% if operator.cui %}, CUI {{ operator.cui }}{% endif %}{% if operator.address %}, {{ operator.address }}{% endif %}, care administrează AgroNex. Pentru orice întrebare sau cerere despre datele tale ne scrii la {% if operator.email %}<a href="mailto:{{ operator.email }}">{{ operator.email }}</a>{% else %}{{ op_email }}{% endif %}.</p>
 
   <h2 id="date">Ce date prelucrăm și de ce</h2>
   <div class="legal__table">
