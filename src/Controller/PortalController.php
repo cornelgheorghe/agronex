@@ -1,0 +1,24 @@
+<?php
+namespace App\Controller;
+use App\Service\CatalogService;
+use App\Service\CommunityService;
+use App\Repository\EntryRepository;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\{Request,Response};
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
+class PortalController extends AbstractController {
+ public function __construct(private CatalogService $catalog,private EntryRepository $repo,private CommunityService $community) {}
+ #[Route('/',name:'home')] public function home(): Response { return $this->render('home.html.twig',['items'=>$this->catalog->list('organizations')]); }
+ #[Route('/organizatii',name:'organizations')] public function organizations(Request $r): Response { return $this->render('listing.html.twig',['heading'=>'Descoperă organizații','kind'=>'organizations','items'=>$this->catalog->list('organizations',$r->query->getString('q'),$r->query->getString('region'))]); }
+ #[Route('/finantari',name:'funding')] public function funding(): Response { return $this->render('listing.html.twig',['heading'=>'Subvenții & finanțări','kind'=>'funding','items'=>$this->catalog->list('funding')]); }
+ #[Route('/evenimente',name:'events')] public function events(): Response { return $this->render('listing.html.twig',['heading'=>'Calendar de evenimente','kind'=>'events','items'=>$this->catalog->list('events')]); }
+ #[Route('/detalii/{kind}/{id}',name:'detail',requirements:['kind'=>'organizations|funding|events','id'=>'\d+'])] public function detail(string $kind,int $id,Request $r): Response { $item=$this->catalog->find($kind,$id)??throw $this->createNotFoundException(); if($kind==='organizations')$this->repo->view($id); return $this->render('detail.html.twig',compact('item','kind')); }
+ #[Route('/forum',name:'forum',methods:['GET','POST'])] public function forum(Request $r): Response { if($r->isMethod('POST')) { $this->denyAccessUnlessGranted('ROLE_USER'); $this->save($r,'forum'); return $this->redirectToRoute('forum'); } $topic=$r->query->getString('topic'); $entries=$this->repo->all('forum'); if($topic!=='')$entries=array_filter($entries,fn($e)=>$e['title']===$topic); return $this->render('forum.html.twig',['topics'=>CommunityService::TOPICS,'entries'=>$entries]); }
+ #[Route('/login',name:'login')] public function login(AuthenticationUtils $auth): Response { return $this->render('login.html.twig',['error'=>$auth->getLastAuthenticationError(),'username'=>$auth->getLastUsername()]); }
+ #[Route('/logout',name:'logout')] public function logout(): never { throw new \LogicException(); }
+ #[Route('/dashboard/{section}',name:'dashboard',defaults:['section'=>'profile'],requirements:['section'=>'profile|messages|projects|services|events|stats'],methods:['GET','POST'])] public function dashboard(string $section,Request $r): Response { $owner=$this->getUser()->getUserIdentifier(); if($r->isMethod('POST')&&$section!=='stats'){ $this->save($r,$section); return $this->redirectToRoute('dashboard',['section'=>$section]); } return $this->render('dashboard.html.twig',['section'=>$section,'entries'=>$this->repo->all($section,$owner),'views'=>$this->repo->views(1)]); }
+ #[Route('/inscriere/{id}',name:'enroll',methods:['POST'])] public function enroll(int $id,Request $r): Response { $this->denyAccessUnlessGranted('ROLE_USER'); if(!$this->isCsrfTokenValid('enroll'.$id,$r->request->getString('_token')))throw $this->createAccessDeniedException(); $item=$this->catalog->find('events',$id)??throw $this->createNotFoundException(); $this->community->add('events',$this->getUser()->getUserIdentifier(),$item['name'],'Înscriere demonstrativă'); return $this->redirectToRoute('dashboard',['section'=>'events']); }
+ #[Route('/api/v1/{kind}',name:'api_catalog',requirements:['kind'=>'organizations|funding|events'],methods:['GET'])] public function api(string $kind): Response { return $this->json(['data'=>$this->catalog->list($kind)]); }
+ private function save(Request $r,string $kind): void { if(!$this->isCsrfTokenValid('entry',$r->request->getString('_token')))throw $this->createAccessDeniedException(); try { $this->community->add($kind,$this->getUser()->getUserIdentifier(),$r->request->getString('title'),$r->request->getString('body')); } catch(\InvalidArgumentException $e){$this->addFlash('error',$e->getMessage());} }
+}

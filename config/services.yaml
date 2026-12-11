@@ -1,0 +1,14 @@
+services:
+  _defaults: { autowire: true, autoconfigure: true }
+  App\Controller\: { resource: '../src/Controller/' }
+  App\Service\: { resource: '../src/Service/' }
+  App\Repository\: { resource: '../src/Repository/' }
+  App\Microservice\: { resource: '../src/Microservice/' }
+  Doctrine\DBAL\Connection:
+    factory: ['App\Repository\ConnectionFactory', 'create']
+    arguments: ['%env(DATABASE_URL)%']
+  App\Microservice\CatalogClient:
+    arguments: { $url: '%env(CATALOG_URL)%' }
+
+  App\Controller\PortalController:
+    tags: [controller.service_arguments]

@@ -1,0 +1,30 @@
+services:
+  app:
+    build: .
+    depends_on:
+      db: {condition: service_healthy}
+      catalog: {condition: service_started}
+  nginx:
+    image: nginx:alpine
+    ports: ['8080:80']
+    volumes: ['./public:/app/public:ro','./infra/nginx.conf:/etc/nginx/conf.d/default.conf:ro']
+    depends_on: [app]
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: agrohub
+      MYSQL_USER: agrohub
+      MYSQL_PASSWORD: agrohub
+      MYSQL_ROOT_PASSWORD: localroot
+    volumes: ['dbdata:/var/lib/mysql','./infra/init.sql:/docker-entrypoint-initdb.d/init.sql:ro']
+    healthcheck:
+      test: ['CMD-SHELL','mysqladmin ping -h localhost -uroot -plocalroot']
+      interval: 5s
+      retries: 30
+  catalog:
+    image: php:8.3-cli
+    working_dir: /service
+    volumes: ['./microservices/catalog:/service:ro']
+    command: ['php','-S','0.0.0.0:8080','index.php']
+volumes:
+  dbdata:

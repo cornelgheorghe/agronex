@@ -1,0 +1,4 @@
+framework:
+  secret: '%env(APP_SECRET)%'
+  session: true
+  csrf_protection: true

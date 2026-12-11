@@ -1,0 +1,16 @@
+security:
+  password_hashers:
+    Symfony\Component\Security\Core\User\InMemoryUser: auto
+  providers:
+    demo:
+      memory:
+        users:
+          demo@agrohub.ro: { password: '$2y$12$ZHmp6KWuCSL1Lmz9c1VOYOO0Ou/GyrqKLVzKaFIuF03cTqR2U20IG', roles: [ROLE_USER] }
+  firewalls:
+    main:
+      lazy: true
+      provider: demo
+      form_login: { login_path: login, check_path: login, enable_csrf: true, default_target_path: dashboard }
+      logout: { path: logout, target: home, enable_csrf: true }
+  access_control:
+    - { path: '^/dashboard', roles: ROLE_USER }
