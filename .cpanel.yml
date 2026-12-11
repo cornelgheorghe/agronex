@@ -2,4 +2,5 @@
 deployment:
   tasks:
     - /bin/cp -f /home/fdjucanz/agronex/public/style.css /home/fdjucanz/public_html/style.css
+    - /bin/cp -f /home/fdjucanz/agronex/public/favicon.svg /home/fdjucanz/public_html/favicon.svg
     - /bin/rm -rf /home/fdjucanz/agronex/var/cache/prod
