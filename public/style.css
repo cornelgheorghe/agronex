@@ -282,3 +282,40 @@ footer .wrap{padding-top:44px;padding-bottom:36px}
 .news-item p{color:var(--muted);margin:0;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .news-foot{color:var(--muted);font-size:13px;margin:18px 0 0}
 @media(max-width:650px){.news-item{padding:16px}.news-item h3{font-size:16.5px}}
+
+/* ---------- Finanțări: apeluri și programe ---------- */
+.funding-intro{padding-bottom:0}
+.funding-intro + section{padding-top:36px}
+.page-jump{display:flex;gap:18px;flex-wrap:wrap;font-weight:700;font-size:15px}
+.page-jump a{color:var(--green-700)}
+.news-filter .count{display:inline-block;min-width:1.6em;margin-left:4px;padding:0 6px;border-radius:999px;background:rgba(12,84,58,.12);font-size:12.5px;text-align:center}
+.news-filter a.active .count{background:rgba(255,255,255,.22)}
+.call-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.call{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow-sm)}
+.call__head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.call__program{font-size:13px;color:var(--muted);font-weight:600}
+.call-status{font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.call-status--open{background:#E7F7EE;color:#0C543A}
+.call-status--soon{background:#FDE8E1;color:#9A3412}
+.call-status--upcoming{background:#E3EEFB;color:#1D4E89}
+.call-status--closed{background:#EEF1EC;color:#55615A}
+.call h3{font-size:18px;line-height:1.35;margin:0 0 12px}
+.call h3 a{color:var(--ink);text-decoration:none}
+.call h3 a:hover{color:var(--green-700);text-decoration:underline}
+.call__facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 22px;margin:0 0 14px}
+.call__facts div{min-width:0}
+.call__facts dt,.program__facts dt{font-size:11.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0 0 2px}
+.call__facts dd,.program__facts dd{margin:0;font-weight:600;color:var(--ink)}
+.call__facts .call__wide{grid-column:1/-1}
+.call__facts .call__wide dd{font-weight:400;color:var(--muted)}
+.call__links{display:flex;align-items:center;gap:18px;flex-wrap:wrap;font-weight:700;font-size:15px}
+.button--small{padding:9px 16px;font-size:14px}
+.program-grid{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.program{display:flex;flex-direction:column;gap:10px}
+.program h3{margin:0}
+.program__meta{min-height:22px}
+.program__summary{margin:0!important;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.program__facts{margin:0;display:grid;gap:10px}
+.program__facts dd{font-weight:400;color:var(--muted);font-size:14.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.program__link{margin-top:auto;font-weight:700}
+@media(max-width:650px){.call{padding:16px}.call h3{font-size:16.5px}.program-grid{grid-template-columns:1fr}}

@@ -1,6 +1,13 @@
-# Știri Finanțări & APIA
+# Finanțări: apeluri, știri și programe
 
-Pagina **/finantari** afișează ultimele comunicate oficiale de la trei surse, adunate automat o dată pe oră:
+Pagina **/finantari** are trei secțiuni, toate actualizate automat o dată pe oră din surse oficiale:
+
+1. **Apeluri de finanțare pentru agricultură**, cu stare (deschis / în curând / închis), termen, buget, beneficiari
+   și link la ghidul solicitantului, plus **programele** din care se lansează (PS PAC 2023-2027, PNDR, PAP,
+   INVESTALIM, Programul Apicol, Programul Vitivinicol, AGRIP). Sursa: portalul guvernamental
+   [oportunitati-ue.gov.ro](https://oportunitati-ue.gov.ro) (MIPE), prin API-ul său public și paginile fiecărui
+   apel/program. Comanda: `app:funding:fetch`.
+2. **Știri**, de la trei surse (comanda `app:news:fetch`):
 
 | Sursă | De unde | Cum |
 |---|---|---|
@@ -11,29 +18,39 @@ Pagina **/finantari** afișează ultimele comunicate oficiale de la trei surse, 
 Păstrăm doar titlul, un rezumat scurt și linkul. Textul complet se deschide pe site-ul sursei. Același anunț publicat
 și de MADR, și de APIA apare o singură dată. Știrile mai vechi de ~13 luni se șterg automat.
 
-AFIR (afir.ro) nu poate fi inclus: site-ul are protecție Cloudflare care blochează orice acces automat.
+Apelurile gestionate direct de Comisia Europeană (de exemplu AGRIP) nu apar în listă: pe portal ele trimit doar spre
+site-ul Comisiei, fără termene. Apelurile regionale pentru primării (Programe Regionale) sunt omise intenționat.
+
+AFIR (afir.ro) nu poate fi citit direct: site-ul are protecție Cloudflare care blochează orice acces automat. Apelurile AFIR (DR-uri) apar
+totuși, prin portalul oportunitati-ue.gov.ro, cu link la pagina AFIR a fiecărui ghid.
 
 ## Instalare pe server (o singură dată)
 
-1. **phpMyAdmin → SQL:** rulează `infra/migrations/2026-12-12_news.sql` (creează tabelul `news_items`).
+1. **phpMyAdmin → SQL:** rulează `infra/migrations/2026-12-12_news.sql` (tabelul `news_items`) și
+   `infra/migrations/2026-12-12b_funding.sql` (tabelele `funding_programs` și `funding_calls`).
 2. **Deploy** din cPanel → Git Version Control (Update from Remote, apoi Deploy HEAD Commit).
 3. **Prima încărcare, de probă:** în cPanel → Cron Jobs adaugă temporar comanda de mai jos la „Once Per Minute”,
    așteaptă un minut, verifică pagina /finantari, apoi schimbă frecvența la „Once Per Hour” (minutul 17, de exemplu):
 
    ```
-   /usr/local/bin/php /home/fdjucanz/agronex/bin/console app:news:fetch --no-debug >/dev/null 2>>/home/fdjucanz/agronex/var/log/news-cron.log
+   /usr/local/bin/php /home/fdjucanz/agronex/bin/console app:news:fetch --no-debug -v >> /home/fdjucanz/agronex/var/news-cron.log 2>&1; /usr/local/bin/php /home/fdjucanz/agronex/bin/console app:funding:fetch --no-debug -v >> /home/fdjucanz/agronex/var/news-cron.log 2>&1
    ```
+
+   (O singură linie de cron, cu cele două comenzi despărțite de `;`, ca a doua să ruleze și dacă prima dă eroare.)
 
    Dacă celelalte cron-uri folosesc altă cale de PHP (de exemplu `/opt/cpanel/ea-php83/root/usr/bin/php`), folosește-o
    pe aceea: trebuie să fie PHP 8.3. Mediul (`APP_ENV=prod`) vine din `.env.local`, ca pentru site.
+   Logul e scris direct în `var/` (folderul `var/log` nu există pe server; dacă folderul din redirecționare lipsește,
+   comanda nici nu pornește).
 
-La prima rulare APIA aduce 10 comunicate; restul (până la ultimele 12 comunicate și 12 noutăți) vin la rulările
+La prima rulare portalul de finanțări aduce programele și primele 30 de apeluri, restul la rularea următoare; fiecare
+pagină de apel e recitită doar când portalul o modifică. APIA aduce la prima rulare 10 comunicate; restul (până la ultimele 12 comunicate și 12 noutăți) vin la rulările
 următoare, ca să nu încărcăm site-ul APIA cu multe cereri deodată.
 
 ## Dacă o sursă nu mai merge
 
-- Pagina rămâne funcțională: arată ultimele știri salvate. Eroarea apare în `var/log/news-cron.log`
-  (o linie „apia: …” / „madr: …” / „mipe: …”).
+- Pagina rămâne funcțională: arată ultimele știri salvate. Fiecare rulare scrie în `var/news-cron.log`
+  câte o linie pe sursă („apia: 3 new” sau mesajul de eroare).
 - **Eroare de certificat SSL la APIA sau MADR:** cele două site-uri nu trimit certificatul intermediar, așa că acesta
   este inclus în `config/certs/news-ca.pem`. Dacă își schimbă emitentul certificatului, fișierul trebuie actualizat
   cu noul certificat intermediar (adresa lui apare în certificatul site-ului, la „CA Issuers”).

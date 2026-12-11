@@ -38,6 +38,10 @@ services:
         resource: '../src/News/'
         exclude: '../src/News/NewsItem.php'
 
+    # Funding programmes and calls (oportunitati-ue.gov.ro), fetched by cron
+    App\Funding\:
+        resource: '../src/Funding/'
+
     App\Command\:
         resource: '../src/Command/'
 
