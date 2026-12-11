@@ -29,7 +29,7 @@ class MipeSource implements NewsSource
 
     public function label(): string
     {
-        return 'Fonduri UE (MIPE)';
+        return 'Fonduri UE';
     }
 
     public function fetch(callable $isKnown): array

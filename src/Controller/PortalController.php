@@ -17,13 +17,14 @@ class PortalController extends AbstractController {
  #[Route('/organizatii',name:'organizations')] public function organizations(Request $r): Response { return $this->render('listing.html.twig',['heading'=>'Descoperă organizații','kind'=>'organizations','items'=>$this->catalog->list('organizations',$r->query->getString('q'),$r->query->getString('region')),'catalog_down'=>$this->catalog->isUnavailable()]); }
  #[Route('/finantari',name:'funding')] public function funding(Request $r,NewsRepository $news,NewsFetcher $fetcher,FundingRepository $funding): Response {
   $labels=$fetcher->labels(); $source=$r->query->getString('sursa'); if(!isset($labels[$source]))$source='';
-  try { $items=$news->latest($source!==''?[$source]:array_keys($labels),40); $updated=$news->lastFetchedAt(); }
+  $allNews=$r->query->getString('stiri')==='toate';
+  try { $items=$news->latest($source!==''?[$source]:array_keys($labels),$allNews?40:11); $updated=$news->lastFetchedAt(); }
   catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('News unavailable: {reason}',['reason'=>$e->getMessage()]); $items=null; $updated=null; }
   $states=['deschise'=>FundingRepository::OPEN,'curand'=>FundingRepository::UPCOMING,'inchise'=>FundingRepository::CLOSED];
   $tab=$r->query->getString('apeluri'); if(!isset($states[$tab]))$tab='deschise';
   try { $counts=$funding->counts(); $calls=$funding->calls($states[$tab]); $programs=$funding->programs(); $fundingUpdated=$funding->lastFetchedAt(); }
   catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('Funding calls unavailable: {reason}',['reason'=>$e->getMessage()]); $counts=null; $calls=null; $programs=[]; $fundingUpdated=null; }
-  return $this->render('funding.html.twig',['news'=>$items,'labels'=>$labels,'source'=>$source,'updated'=>$updated,'tab'=>$tab,'tabs'=>array_keys($states),'counts'=>$counts?array_combine(array_keys($states),array_values($counts)):null,'calls'=>$calls,'programs'=>$programs,'funding_updated'=>$fundingUpdated]);
+  return $this->render('funding.html.twig',['news'=>$items===null?null:array_slice($items,0,$allNews?40:10),'more_news'=>!$allNews&&$items!==null&&count($items)>10,'labels'=>$labels,'source'=>$source,'updated'=>$updated,'tab'=>$tab,'tabs'=>array_keys($states),'counts'=>$counts?array_combine(array_keys($states),array_values($counts)):null,'calls'=>$calls,'programs'=>$programs,'funding_updated'=>$fundingUpdated]);
  }
  #[Route('/evenimente',name:'events')] public function events(): Response { return $this->render('listing.html.twig',['heading'=>'Calendar de evenimente','kind'=>'events','items'=>$this->catalog->list('events'),'catalog_down'=>$this->catalog->isUnavailable()]); }
  #[Route('/detalii/{kind}/{id}',name:'detail',requirements:['kind'=>'organizations|funding|events','id'=>'\d+'])] public function detail(string $kind,int $id,Request $r): Response { $item=$this->catalog->find($kind,$id)??throw $this->missing(); if($kind==='organizations')$this->repo->view($id); return $this->render('detail.html.twig',compact('item','kind')); }

@@ -265,8 +265,6 @@ footer .wrap{padding-top:44px;padding-bottom:36px}
 /* ---------- Finanțări: știri din surse oficiale ---------- */
 .visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .page-lead{color:var(--muted);max-width:70ch;margin:.2em 0 1.4em;font-size:17px}
-.news-filter{margin:0 0 22px}
-.news-filter a.active{background:var(--green-800)!important;color:#fff!important}
 .news-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
 .news-item{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 22px;box-shadow:var(--shadow-sm);transition:border-color .14s ease,box-shadow .14s ease}
 .news-item:hover{border-color:#d4e2c9;box-shadow:var(--shadow)}
@@ -284,12 +282,10 @@ footer .wrap{padding-top:44px;padding-bottom:36px}
 @media(max-width:650px){.news-item{padding:16px}.news-item h3{font-size:16.5px}}
 
 /* ---------- Finanțări: apeluri și programe ---------- */
-.funding-intro{padding-bottom:0}
-.funding-intro + section{padding-top:36px}
-.page-jump{display:flex;gap:18px;flex-wrap:wrap;font-weight:700;font-size:15px}
+.funding-intro{margin-bottom:36px}
+.page-jump{display:flex;gap:8px 20px;flex-wrap:wrap;font-weight:700;font-size:15px}
+@media(max-width:650px){.funding-intro{margin-bottom:28px}section#apeluri,section#stiri,section#programe{margin-bottom:48px}}
 .page-jump a{color:var(--green-700)}
-.news-filter .count{display:inline-block;min-width:1.6em;margin-left:4px;padding:0 6px;border-radius:999px;background:rgba(12,84,58,.12);font-size:12.5px;text-align:center}
-.news-filter a.active .count{background:rgba(255,255,255,.22)}
 .call-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
 .call{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px;box-shadow:var(--shadow-sm)}
 .call__head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
@@ -319,3 +315,19 @@ footer .wrap{padding-top:44px;padding-bottom:36px}
 .program__facts dd{font-weight:400;color:var(--muted);font-size:14.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .program__link{margin-top:auto;font-weight:700}
 @media(max-width:650px){.call{padding:16px}.call h3{font-size:16.5px}.program-grid{grid-template-columns:1fr}}
+
+/* Filtre: control segmentat, un singur rând și pe mobil */
+.segmented{display:flex;gap:4px;padding:4px;margin:0 0 22px;max-width:560px;background:#E4ECDD;border-radius:14px}
+.segmented a{flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 8px;border-radius:10px;font-weight:700;font-size:14.5px;line-height:1.2;text-align:center;color:var(--green-800);text-decoration:none;transition:background .14s ease}
+.segmented a:hover{background:rgba(255,255,255,.6)}
+.segmented a.is-active{background:#fff;color:var(--green-900);box-shadow:0 1px 4px rgba(16,48,32,.16)}
+.segmented .count{flex:none;min-width:1.7em;padding:1px 6px;border-radius:999px;background:rgba(12,84,58,.12);font-size:12px;font-weight:800}
+.segmented a.is-active .count{background:var(--green-800);color:#fff}
+.segmented a:focus-visible{outline:2px solid var(--green-600);outline-offset:1px}
+@media(max-width:420px){.segmented a{font-size:13.5px;padding:9px 4px;gap:4px;white-space:nowrap}}
+@media(max-width:350px){.segmented{gap:2px;padding:3px}.segmented a{font-size:12.5px;padding:8px 2px;gap:3px}.segmented .count{padding:1px 4px;min-width:1.4em}}
+
+/* Textele lungi fără spații (numere de ordin, coduri) se rup, nu lățesc pagina */
+.news-list>li,.call-list>li,.grid>*{min-width:0}
+.news-item h3,.news-item p,.call h3,.call dd,.program h3,.program dd,.program__summary{overflow-wrap:anywhere}
+.news-more{margin:16px 0 0}

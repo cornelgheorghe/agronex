@@ -12,13 +12,13 @@
 
 {% block body %}
 {% import _self as fmt %}
-{% set tab_labels = {deschise: 'Deschise acum', curand: 'În curând', inchise: 'Închise recent'} %}
+{% set tab_labels = {deschise: 'Deschise', curand: 'În curând', inchise: 'Închise'} %}
 <section class="funding-intro">
   <div class="eyebrow">AgroNex / Finanțări</div>
   <h1>Finanțări și subvenții APIA</h1>
   <p class="page-lead">Apelurile de finanțare pentru agricultură, cu termene și bugete, ultimele comunicate de la APIA, MADR și fondurile europene, și programele din care se finanțează. Actualizate automat din surse oficiale.</p>
   <nav class="page-jump" aria-label="Secțiuni">
-    <a href="#apeluri">Apeluri de finanțare</a>
+    <a href="#apeluri">Apeluri</a>
     <a href="#stiri">Știri</a>
     <a href="#programe">Programe</a>
   </nav>
@@ -36,9 +36,9 @@
   {% if counts is null %}
     <p class="notice" role="status">Apelurile nu se pot încărca momentan. Te rugăm să revii în câteva minute.</p>
   {% else %}
-    <nav class="chips news-filter" aria-label="Starea apelurilor">
+    <nav class="segmented" aria-label="Starea apelurilor">
       {% for key in tabs %}
-        <a href="{{ path('funding', {apeluri: key, sursa: source ?: null}) }}#apeluri"{% if tab == key %} class="active" aria-current="page"{% endif %}>{{ tab_labels[key] }} <span class="count">{{ counts[key] }}</span></a>
+        <a href="{{ path('funding', {apeluri: key, sursa: source ?: null}) }}#apeluri"{% if tab == key %} class="is-active" aria-current="page"{% endif %}>{{ tab_labels[key] }} <span class="count">{{ counts[key] }}</span></a>
       {% endfor %}
     </nav>
 
@@ -91,10 +91,10 @@
     </div>
   </div>
 
-  <nav class="chips news-filter" aria-label="Filtrează după sursă">
-    <a href="{{ path('funding', {apeluri: tab != 'deschise' ? tab : null}) }}#stiri"{% if source == '' %} class="active" aria-current="page"{% endif %}>Toate</a>
+  <nav class="segmented" aria-label="Filtrează după sursă">
+    <a href="{{ path('funding', {apeluri: tab != 'deschise' ? tab : null}) }}#stiri"{% if source == '' %} class="is-active" aria-current="page"{% endif %}>Toate</a>
     {% for key, label in labels %}
-      <a href="{{ path('funding', {sursa: key, apeluri: tab != 'deschise' ? tab : null}) }}#stiri"{% if source == key %} class="active" aria-current="page"{% endif %}>{{ label }}</a>
+      <a href="{{ path('funding', {sursa: key, apeluri: tab != 'deschise' ? tab : null}) }}#stiri"{% if source == key %} class="is-active" aria-current="page"{% endif %}>{{ label }}</a>
     {% endfor %}
   </nav>
 
@@ -115,6 +115,9 @@
         </li>
       {% endfor %}
     </ol>
+    {% if more_news %}
+      <p class="news-more"><a class="button button--ghost" href="{{ path('funding', {stiri: 'toate', sursa: source ?: null, apeluri: tab != 'deschise' ? tab : null}) }}#stiri">Vezi mai multe știri</a></p>
+    {% endif %}
     <p class="news-foot">Titlurile și rezumatele provin de pe site-urile oficiale; textul complet se deschide la sursă.{% if updated %} Actualizat: {{ updated|date('d.m.Y, H:i') }}.{% endif %}</p>
   {% endif %}
 </section>
