@@ -13,11 +13,16 @@
   <header>
     <div class="wrap">
       <a href="{{ path('home') }}" aria-label="AgroNex — Acasă">{% include '_logo.html.twig' %}</a>
-      <nav class="nav-links">
-        <a href="{{ path('organizations') }}">Organizații</a>
-        <a href="{{ path('funding') }}">Finanțări</a>
-        <a href="{{ path('events') }}">Evenimente</a>
-        <a href="{{ path('forum') }}">Comunitate</a>
+      <button type="button" class="nav-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Deschide meniul">
+        <span class="nav-toggle__bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="nav-toggle__text">Meniu</span>
+      </button>
+      {% set route = app.request.attributes.get('_route') %}
+      <nav class="nav-links" id="main-nav" aria-label="Navigare principală">
+        <a href="{{ path('organizations') }}"{% if route == 'organizations' %} class="is-active" aria-current="page"{% endif %}>Organizații</a>
+        <a href="{{ path('funding') }}"{% if route == 'funding' %} class="is-active" aria-current="page"{% endif %}>Finanțări</a>
+        <a href="{{ path('events') }}"{% if route == 'events' %} class="is-active" aria-current="page"{% endif %}>Evenimente</a>
+        <a href="{{ path('forum') }}"{% if route == 'forum' %} class="is-active" aria-current="page"{% endif %}>Comunitate</a>
         <a class="button" href="{{ path(app.user ? 'dashboard' : 'login') }}">{{ app.user ? 'Contul meu' : 'Autentificare' }}</a>
       </nav>
     </div>
@@ -55,5 +60,21 @@
       </div>
     </div>
   </footer>
+  <script>
+    (function () {
+      var header = document.querySelector('header');
+      var toggle = header && header.querySelector('.nav-toggle');
+      if (!toggle) return;
+      function setOpen(open) {
+        header.classList.toggle('nav-open', open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggle.setAttribute('aria-label', open ? 'Închide meniul' : 'Deschide meniul');
+      }
+      toggle.addEventListener('click', function () { setOpen(!header.classList.contains('nav-open')); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+      document.addEventListener('click', function (e) { if (!header.contains(e.target)) setOpen(false); });
+      window.matchMedia('(min-width: 861px)').addEventListener('change', function (e) { if (e.matches) setOpen(false); });
+    })();
+  </script>
 </body>
 </html>
