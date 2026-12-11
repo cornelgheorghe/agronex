@@ -1,0 +1,15 @@
+/vendor/
+/var/
+/node_modules/
+
+/.env.local
+/.env.local.php
+/.env.*.local
+
+/vendor.tar.gz
+
+/.idea/
+/.vscode/
+
+*.log
+.DS_Store
