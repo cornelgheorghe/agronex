@@ -3,14 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}AgroNex — Portalul agricol al României{% endblock %}</title>
-  <meta name="description" content="AgroNex — portalul agricol al României: finanțări APIA și fonduri europene, știri, calendar agricol, prețuri la cereale și o comunitate de producători și organizații.">
-  <meta name="theme-color" content="#0A3B29">
+  {% set page_title %}{% block title %}AgroNex — Portalul agricol al României{% endblock %}{% endset %}
+  {% set page_description %}{% block description %}Știri oficiale, apeluri de finanțare cu termene și bugete, evenimente agricole și organizații din toată țara, pentru fermierii din România.{% endblock %}{% endset %}
+  {% set canonical = 'https://agronex.ro' ~ app.request.pathInfo %}
+  <title>{{ page_title|trim }}</title>
+  <meta name="description" content="{{ page_description|trim }}">
+  <link rel="canonical" href="{{ canonical }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="AgroNex">
+  <meta property="og:locale" content="ro_RO">
+  <meta property="og:title" content="{{ page_title|trim }}">
+  <meta property="og:description" content="{{ page_description|trim }}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta name="theme-color" content="#0B2F22">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/style.css">
+  <link rel="preload" href="/fonts/source-serif-4-ro.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css?v={{ assets_version }}">
+  {% block head %}{% endblock %}
 </head>
 <body>
+  {% set route = app.request.attributes.get('_route') %}
+  {% set base_days = ['luni', 'marți', 'miercuri', 'joi', 'vineri', 'sâmbătă', 'duminică'] %}
+  {% set base_months = ['ianuarie', 'februarie', 'martie', 'aprilie', 'mai', 'iunie', 'iulie', 'august', 'septembrie', 'octombrie', 'noiembrie', 'decembrie'] %}
+  {% set base_today = 'now'|date('N j n Y', 'Europe/Bucharest')|split(' ') %}
+  <a class="skip-link" href="#continut">Sari la conținut</a>
+  <div class="topbar">
+    <div class="wrap">
+      <span class="topbar__date">{{ base_days[base_today[0] - 1]|capitalize }}, {{ base_today[1] }} {{ base_months[base_today[2] - 1] }} {{ base_today[3] }}</span>
+      <nav class="topbar__links" aria-label="Cont">
+        {% if app.user %}
+          <a href="{{ path('dashboard') }}">Contul meu</a>
+        {% else %}
+          <a href="{{ path('register') }}" class="topbar__secondary">Creează cont</a>
+          <a href="{{ path('login') }}" class="topbar__strong">Autentificare</a>
+        {% endif %}
+      </nav>
+    </div>
+  </div>
   <header>
     <div class="wrap">
       <a href="{{ path('home') }}" aria-label="AgroNex — Acasă">{% include '_logo.html.twig' %}</a>
@@ -18,18 +48,18 @@
         <span class="nav-toggle__bars" aria-hidden="true"><span></span><span></span><span></span></span>
         <span class="nav-toggle__text">Meniu</span>
       </button>
-      {% set route = app.request.attributes.get('_route') %}
       <nav class="nav-links" id="main-nav" aria-label="Navigare principală">
-        <a href="{{ path('organizations') }}"{% if route == 'organizations' %} class="is-active" aria-current="page"{% endif %}>Organizații</a>
+        <a href="{{ path('funding') }}#stiri">Știri</a>
         <a href="{{ path('funding') }}"{% if route == 'funding' %} class="is-active" aria-current="page"{% endif %}>Finanțări</a>
         <a href="{{ path('events') }}"{% if route == 'events' %} class="is-active" aria-current="page"{% endif %}>Evenimente</a>
+        <a href="{{ path('organizations') }}"{% if route == 'organizations' %} class="is-active" aria-current="page"{% endif %}>Organizații</a>
         <a href="{{ path('forum') }}"{% if route == 'forum' %} class="is-active" aria-current="page"{% endif %}>Comunitate</a>
-        <a class="button" href="{{ path(app.user ? 'dashboard' : 'login') }}">{{ app.user ? 'Contul meu' : 'Autentificare' }}</a>
+        <a class="button nav-account" href="{{ path(app.user ? 'dashboard' : 'login') }}">{{ app.user ? 'Contul meu' : 'Autentificare' }}</a>
       </nav>
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap" id="continut">
     {% for message in app.flashes('error') %}<p class="error" role="alert">{{ message }}</p>{% endfor %}
     {% for message in app.flashes('success') %}<p class="success" role="status">{{ message }}</p>{% endfor %}
     {% block body %}{% endblock %}
@@ -38,27 +68,40 @@
   <footer>
     <div class="wrap">
       <div class="footer-top">
-        <div>
+        <div class="footer-brand">
           {% include '_logo.html.twig' with {mono:true, uid:'f'} %}
-          <p>Portalul agricol al României. Cultivăm conexiuni, construim viitorul agriculturii.</p>
+          <p>Portalul fermierilor din România: știri și finanțări din surse oficiale, evenimente și organizații agricole.</p>
         </div>
         <div class="footer-cols">
           <div>
-            <h4>Platformă</h4>
+            <h2>Secțiuni</h2>
+            <a href="{{ path('funding') }}#stiri">Știri agricole</a>
+            <a href="{{ path('funding') }}">Finanțări și apeluri</a>
+            <a href="{{ path('events') }}">Evenimente agricole</a>
             <a href="{{ path('organizations') }}">Organizații</a>
-            <a href="{{ path('funding') }}">Finanțări</a>
-            <a href="{{ path('events') }}">Evenimente</a>
             <a href="{{ path('forum') }}">Comunitate</a>
           </div>
           <div>
-            <h4>Cont</h4>
-            <a href="{{ path(app.user ? 'dashboard' : 'login') }}">{{ app.user ? 'Contul meu' : 'Autentificare' }}</a>
+            <h2>Surse oficiale</h2>
+            <a href="https://apia.org.ro/" rel="noopener" target="_blank">APIA</a>
+            <a href="https://www.madr.ro/" rel="noopener" target="_blank">MADR</a>
+            <a href="https://www.afir.ro/" rel="noopener" target="_blank">AFIR</a>
+            <a href="https://oportunitati-ue.gov.ro/" rel="noopener" target="_blank">oportunitati-ue.gov.ro</a>
+          </div>
+          <div>
+            <h2>Cont</h2>
+            {% if app.user %}
+              <a href="{{ path('dashboard') }}">Contul meu</a>
+            {% else %}
+              <a href="{{ path('login') }}">Autentificare</a>
+              <a href="{{ path('register') }}">Creează cont</a>
+            {% endif %}
           </div>
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© {{ "now"|date("Y") }} AgroNex · agronex.ro</span>
-        <span>Platformă în dezvoltare</span>
+        <span>© {{ 'now'|date('Y', 'Europe/Bucharest') }} AgroNex · agronex.ro</span>
+        <span>Informațiile oficiale se verifică la sursă.</span>
       </div>
     </div>
   </footer>

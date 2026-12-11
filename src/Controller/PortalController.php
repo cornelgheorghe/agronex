@@ -14,7 +14,16 @@ use Symfony\Component\HttpKernel\Exception\{HttpException,ServiceUnavailableHttp
 use Symfony\Component\Routing\Attribute\Route;
 class PortalController extends AbstractController {
  public function __construct(private CatalogService $catalog,private EntryRepository $repo,private CommunityService $community,private ?LoggerInterface $logger=null) {}
- #[Route('/',name:'home')] public function home(): Response { return $this->render('home.html.twig',['items'=>$this->catalog->list('organizations'),'catalog_down'=>$this->catalog->isUnavailable()]); }
+ #[Route('/',name:'home')] public function home(NewsRepository $news,NewsFetcher $fetcher,FundingRepository $funding,EventCalendar $calendar): Response {
+  $labels=$fetcher->labels();
+  try { $latest=$news->latest(array_keys($labels),7); } catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('News unavailable: {reason}',['reason'=>$e->getMessage()]); $latest=[]; }
+  try { $open=$funding->calls(FundingRepository::OPEN,8); $programs=\array_slice($funding->programs(),0,4); } catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('Funding calls unavailable: {reason}',['reason'=>$e->getMessage()]); $open=[]; $programs=[]; }
+  // Calls closing within 30 days go in the deadline strip, the others in the sidebar.
+  $soonLimit=date('Y-m-d H:i:s',strtotime('+30 days'));
+  $closingSoon=\array_slice(array_values(array_filter($open,static fn(array $c)=>$c['closes_at']!==null&&$c['closes_at']<=$soonLimit)),0,3);
+  $otherOpen=\array_slice(array_values(array_filter($open,static fn(array $c)=>!\in_array($c,$closingSoon,true))),0,4);
+  return $this->render('home.html.twig',['news'=>$latest,'labels'=>$labels,'closing_soon'=>$closingSoon,'open_calls'=>$otherOpen,'programs'=>$programs,'events'=>\array_slice($calendar->page('')['upcoming'],0,4),'items'=>\array_slice($this->catalog->list('organizations'),0,3),'catalog_down'=>$this->catalog->isUnavailable()]);
+ }
  #[Route('/organizatii',name:'organizations')] public function organizations(Request $r): Response { return $this->render('listing.html.twig',['heading'=>'Descoperă organizații','kind'=>'organizations','items'=>$this->catalog->list('organizations',$r->query->getString('q'),$r->query->getString('region')),'catalog_down'=>$this->catalog->isUnavailable()]); }
  #[Route('/finantari',name:'funding')] public function funding(Request $r,NewsRepository $news,NewsFetcher $fetcher,FundingRepository $funding): Response {
   $labels=$fetcher->labels(); $source=$r->query->getString('sursa'); if(!isset($labels[$source]))$source='';

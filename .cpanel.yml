@@ -4,4 +4,6 @@ deployment:
     - /bin/cp -f /home/fdjucanz/agronex/public/style.css /home/fdjucanz/public_html/style.css
     - /bin/cp -f /home/fdjucanz/agronex/public/favicon.svg /home/fdjucanz/public_html/favicon.svg
     - /bin/cp -f /home/fdjucanz/agronex/public/favicon.ico /home/fdjucanz/public_html/favicon.ico
+    - /bin/mkdir -p /home/fdjucanz/public_html/fonts
+    - /bin/cp -f /home/fdjucanz/agronex/public/fonts/source-serif-4-ro.woff2 /home/fdjucanz/public_html/fonts/source-serif-4-ro.woff2
     - /bin/rm -rf /home/fdjucanz/agronex/var/cache/prod

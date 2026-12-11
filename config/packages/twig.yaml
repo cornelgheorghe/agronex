@@ -1,0 +1,7 @@
+twig:
+    globals:
+        # off: no ad slots at all; placeholders: empty labelled slots of the
+        # standard sizes (to show advertisers the layout). Set in .env.local.
+        ads_mode: '%env(ADS_MODE)%'
+        # Bump when public/style.css changes, so browsers fetch the new file.
+        assets_version: '2026-12-12'

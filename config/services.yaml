@@ -9,6 +9,8 @@ parameters:
     # MAILER_HOST mailbox (the hosting disables PHP mail()); "mail" uses PHP
     # mail(); "log" writes them to var/log/mail.log (local development).
     # The mailbox password goes only in the server's .env.local.
+    # Ad slots on the pages: off (default) or placeholders. See docs/publicitate.md.
+    env(ADS_MODE): 'off'
     env(MAILER_FROM): 'AgroNex <noreply@agronex.ro>'
     env(MAILER_TRANSPORT): 'smtp'
     env(MAILER_HOST): ''

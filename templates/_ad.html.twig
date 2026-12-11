@@ -1,0 +1,9 @@
+{# An ad slot of a standard size. Nothing is shown unless ADS_MODE says so (docs/publicitate.md).
+   slot: billboard (970×250, 320×100 on phones) | mpu (300×250) | native (sponsored article) #}
+{% if ads_mode == 'placeholders' %}
+  {% set sizes = {billboard: 'Billboard 970 × 250 · pe telefon 320 × 100', mpu: 'MPU 300 × 250', native: 'Articol sponsorizat'} %}
+  <aside class="ad ad--{{ slot }}" aria-label="Publicitate">
+    <span class="ad__label">Publicitate</span>
+    <span class="ad__size">{{ sizes[slot] }}</span>
+  </aside>
+{% endif %}
