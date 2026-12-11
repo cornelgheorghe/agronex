@@ -11,6 +11,11 @@ parameters:
     # The mailbox password goes only in the server's .env.local.
     # Ad slots on the pages: off (default) or placeholders. See docs/publicitate.md.
     env(ADS_MODE): 'off'
+    # The data controller named in the privacy policy; set in .env.local on the server (docs/gdpr.md).
+    env(OPERATOR_NAME): ''
+    env(OPERATOR_CUI): ''
+    env(OPERATOR_ADDRESS): ''
+    env(OPERATOR_EMAIL): ''
     env(MAILER_FROM): 'AgroNex <noreply@agronex.ro>'
     env(MAILER_TRANSPORT): 'smtp'
     env(MAILER_HOST): ''

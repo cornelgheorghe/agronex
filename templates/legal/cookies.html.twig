@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Politica de cookie-uri — AgroNex{% endblock %}
+{% block description %}Ce cookie-uri folosește AgroNex, pentru ce și cât timp, și cum îți schimbi alegerea.{% endblock %}
+
+{% block body %}
+<article class="legal">
+  <div class="eyebrow">AgroNex / Cookie-uri</div>
+  <h1>Politica de cookie-uri</h1>
+  <p class="legal__updated">Ultima actualizare: 12 decembrie 2026</p>
+
+  <p class="page-lead">Cookie-urile sunt fișiere mici pe care un site le salvează în browserul tău. Unele sunt necesare ca site-ul să funcționeze; pe celelalte le folosim doar dacă ești de acord.</p>
+
+  <h2 id="necesare">Cookie-uri necesare</h2>
+  <p>Acestea nu au nevoie de acordul tău, pentru că fără ele site-ul nu poate funcționa.</p>
+  <div class="legal__table">
+    <table>
+      <thead><tr><th scope="col">Nume</th><th scope="col">La ce folosește</th><th scope="col">Cât durează</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Nume"><code>PHPSESSID</code></td><td data-label="La ce folosește">te ține autentificat și protejează formularele împotriva trimiterii lor de pe alte site-uri. Apare doar când intri în cont sau completezi un formular.</td><td data-label="Cât durează">până închizi browserul</td></tr>
+        <tr><td data-label="Nume"><code>agronex_consent</code></td><td data-label="La ce folosește">ține minte ce ai ales despre cookie-urile opționale, ca să nu te mai întrebăm la fiecare pagină.</td><td data-label="Cât durează">6 luni</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="optionale">Cookie-uri opționale</h2>
+  <ul>
+    <li><b>Statistici</b>: ne arată câți vizitatori avem și ce pagini citesc, de exemplu pentru auditul de trafic SATI.</li>
+    <li><b>Publicitate</b>: afișează reclame potrivite intereselor tale și măsoară cât de bine merg.</li>
+  </ul>
+  <p>Momentan <b>nu folosim</b> cookie-uri de statistici sau de publicitate. Când le vom introduce, le trecem aici cu numele, furnizorul și durata, și pornesc doar dacă ți-ai dat acordul pentru categoria lor.</p>
+
+  <h2 id="terti">Servicii externe</h2>
+  <p>Fonturile, imaginile și stilurile site-ului sunt găzduite pe serverul nostru: nu încărcăm nimic de la Google Fonts sau din alte rețele. Când alegi să intri în cont cu Google sau Facebook, mergi pe site-ul lor, care își pune propriile cookie-uri, după regulile lui.</p>
+
+  <h2 id="alegerea-ta">Alegerea ta</h2>
+  <p>Îți poți da sau retrage oricând acordul pentru cookie-urile opționale. Retragerea e la fel de simplă ca acordul.</p>
+  <p><button type="button" class="button" data-consent-open>Schimbă setările cookie-urilor</button></p>
+  <p>Poți și să ștergi cookie-urile din setările browserului (de obicei la „Confidențialitate” sau „Date de navigare”). Dacă ștergi <code>agronex_consent</code>, te întrebăm din nou.</p>
+  <p>Despre celelalte date pe care le prelucrăm afli mai multe din <a href="{{ path('privacy') }}">Politica de confidențialitate</a>.</p>
+</article>
+{% endblock %}

@@ -1,0 +1,2 @@
+{# One operator detail, or a visible reminder that it still has to be set (OPERATOR_* in .env.local). #}
+{%- if value -%}{{ value }}{%- else -%}<mark class="todo">[de completat: {{ what }}]</mark>{%- endif -%}

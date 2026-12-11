@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Politica de confidențialitate — AgroNex{% endblock %}
+{% block description %}Ce date personale prelucrează AgroNex, de ce, cât timp le păstrăm, cui le transmitem și cum îți exerciți drepturile.{% endblock %}
+
+{% block body %}
+{% set op_email %}{% include 'legal/_operator.html.twig' with {value: operator.email, what: 'email pentru date personale'} %}{% endset %}
+<article class="legal">
+  <div class="eyebrow">AgroNex / Confidențialitate</div>
+  <h1>Politica de confidențialitate</h1>
+  <p class="legal__updated">Ultima actualizare: 12 decembrie 2026</p>
+
+  <p class="page-lead">Pe scurt: păstrăm doar datele de care avem nevoie ca să-ți ținem contul și să protejăm site-ul. Nu le vindem, nu facem profiluri de reclamă fără acordul tău și le ștergem când nu mai sunt necesare.</p>
+
+  <h2 id="operator">Cine răspunde de datele tale</h2>
+  <p>Operatorul datelor este {% include 'legal/_operator.html.twig' with {value: operator.name, what: 'numele PFA'} %}, CUI {% include 'legal/_operator.html.twig' with {value: operator.cui, what: 'CUI'} %}, cu sediul în {% include 'legal/_operator.html.twig' with {value: operator.address, what: 'adresa'} %}. Pentru orice întrebare sau cerere despre datele tale ne scrii la {% if operator.email %}<a href="mailto:{{ operator.email }}">{{ operator.email }}</a>{% else %}{{ op_email }}{% endif %}.</p>
+
+  <h2 id="date">Ce date prelucrăm și de ce</h2>
+  <div class="legal__table">
+    <table>
+      <thead><tr><th scope="col">Când</th><th scope="col">Ce date</th><th scope="col">De ce și pe ce bază</th><th scope="col">Cât timp</th></tr></thead>
+      <tbody>
+        <tr><td data-label="Când">Îți faci cont cu email și parolă</td><td data-label="Ce date">adresa de email, parola (păstrată doar criptat, ireversibil), data creării contului și a ultimei autentificări</td><td data-label="De ce și pe ce bază">ca să ai cont și să poți intra în el: executarea contractului (art. 6 alin. 1 lit. b GDPR)</td><td data-label="Cât timp">cât timp ai cont</td></tr>
+        <tr><td data-label="Când">Intri cu Google sau Facebook</td><td data-label="Ce date">identificatorul contului tău la Google sau Facebook, emailul, numele și adresa pozei de profil, așa cum ni le transmit ei</td><td data-label="De ce și pe ce bază">ca să te recunoaștem la fiecare autentificare: executarea contractului</td><td data-label="Cât timp">cât timp ai cont</td></tr>
+        <tr><td data-label="Când">Confirmi contul sau îți resetezi parola</td><td data-label="Ce date">adresa de email și un cod de unică folosință (păstrat doar criptat); la un cont nou neconfirmat, și parola aleasă, criptată</td><td data-label="De ce și pe ce bază">ca să verificăm că adresa e a ta: executarea contractului</td><td data-label="Cât timp">se șterg după 7 zile</td></tr>
+        <tr><td data-label="Când">Încercări greșite de autentificare</td><td data-label="Ce date">adresa de email folosită și adresa IP</td><td data-label="De ce și pe ce bază">ca să oprim pe cine încearcă să ghicească parole: interesul nostru legitim de a proteja conturile (art. 6 alin. 1 lit. f)</td><td data-label="Cât timp">aproximativ o zi</td></tr>
+        <tr><td data-label="Când">Scrii în comunitate sau în contul tău</td><td data-label="Ce date">textele publicate și contul care le-a publicat (adresa de email nu este afișată altor utilizatori)</td><td data-label="De ce și pe ce bază">ca să afișăm ce ai publicat: executarea contractului</td><td data-label="Cât timp">cât timp ai cont sau până le ștergi</td></tr>
+        <tr><td data-label="Când">Vizitezi site-ul</td><td data-label="Ce date">adresa IP, pagina cerută, data și browserul, în jurnalele tehnice ale serverului</td><td data-label="De ce și pe ce bază">securitate și depanare: interesul nostru legitim</td><td data-label="Cât timp">perioada scurtă stabilită de furnizorul de găzduire</td></tr>
+        <tr><td data-label="Când">Alegi cookie-uri opționale</td><td data-label="Ce date">alegerea ta și, doar dacă accepți, datele colectate de cookie-urile de statistici sau publicitate</td><td data-label="De ce și pe ce bază">consimțământul tău (art. 6 alin. 1 lit. a), pe care îl poți retrage oricând</td><td data-label="Cât timp">vezi <a href="{{ path('cookies') }}">Politica de cookie-uri</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>Știrile, apelurile de finanțare și evenimentele de pe site provin din surse publice oficiale și nu conțin date despre vizitatori. Nu luăm decizii automate despre tine și nu îți facem profil.</p>
+
+  <h2 id="destinatari">Cui transmitem datele</h2>
+  <ul>
+    <li><b>Furnizorul de găzduire și de email</b>, care păstrează site-ul, baza de date și trimite emailurile de confirmare, doar la instrucțiunile noastre.</li>
+    <li><b>Google sau Facebook (Meta)</b>, doar dacă alegi să intri în cont prin ei. Ce prelucrează ei se supune politicilor lor de confidențialitate. Acești furnizori pot transfera date în SUA, în baza Cadrului UE–SUA privind protecția datelor.</li>
+    <li><b>Autoritățile</b>, doar când legea ne obligă.</li>
+  </ul>
+  <p>Nu vindem și nu închiriem datele tale nimănui. În afara autentificării prin Google sau Facebook, nu transferăm datele în afara Spațiului Economic European.</p>
+
+  <h2 id="drepturi">Drepturile tale</h2>
+  <p>Ai dreptul să afli ce date avem despre tine și să primești o copie (inclusiv într-un format pe care îl poți folosi în altă parte), să le corectezi, să ceri ștergerea lor sau restricționarea prelucrării, să te opui prelucrării bazate pe interesul nostru legitim și să îți retragi oricând consimțământul, fără să afecteze ce s-a făcut până atunci.</p>
+  <p>Pentru oricare dintre ele, scrie-ne la {% if operator.email %}<a href="mailto:{{ operator.email }}">{{ operator.email }}</a>{% else %}{{ op_email }}{% endif %}, de preferință de pe adresa contului, ca să putem verifica că e contul tău. Răspundem gratuit, în cel mult o lună; în cazuri complicate termenul se poate prelungi cu încă două luni și îți spunem de ce.</p>
+  <p>Dacă ștergem contul, ștergem și datele lui. Textele publicate în comunitate se șterg sau rămân fără nume de autor, cum alegi tu.</p>
+  <p>Dacă crezi că nu ți-am respectat drepturile, poți depune o plângere la Autoritatea Națională de Supraveghere a Prelucrării Datelor cu Caracter Personal (ANSPDCP), B-dul G-ral. Gheorghe Magheru nr. 28-30, Sector 1, București, <a href="https://www.dataprotection.ro/" rel="noopener" target="_blank">www.dataprotection.ro</a>.</p>
+
+  <h2 id="securitate">Cum protejăm datele</h2>
+  <p>Site-ul folosește doar conexiuni criptate (HTTPS). Parolele și codurile din emailuri sunt păstrate doar criptat, ireversibil, deci nici noi nu le putem citi. Încercările repetate de ghicire a parolei sunt blocate, iar accesul la server și la baza de date este restricționat.</p>
+
+  <h2 id="minori">Minori</h2>
+  <p>AgroNex se adresează fermierilor și profesioniștilor din agricultură. Nu creăm cu bună știință conturi pentru persoane sub 16 ani.</p>
+
+  <h2 id="modificari">Modificări</h2>
+  <p>Când schimbăm această politică, actualizăm data de mai sus. Dacă schimbarea e importantă, te anunțăm și pe email.</p>
+</article>
+{% endblock %}

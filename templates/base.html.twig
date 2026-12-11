@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="ro">
+<html lang="ro" class="no-js">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>document.documentElement.className = 'js';</script>
   {% set page_title %}{% block title %}AgroNex — Portalul agricol al României{% endblock %}{% endset %}
   {% set page_description %}{% block description %}Știri oficiale, apeluri de finanțare cu termene și bugete, evenimente agricole și organizații din toată țara, pentru fermierii din România.{% endblock %}{% endset %}
   {% set canonical = 'https://agronex.ro' ~ app.request.pathInfo %}
@@ -101,10 +102,16 @@
       </div>
       <div class="footer-bottom">
         <span>© {{ 'now'|date('Y', 'Europe/Bucharest') }} AgroNex · agronex.ro</span>
-        <span>Informațiile oficiale se verifică la sursă.</span>
+        <nav class="footer-legal" aria-label="Informații legale">
+          <a href="{{ path('privacy') }}">Confidențialitate</a>
+          <a href="{{ path('cookies') }}">Cookie-uri</a>
+          <a href="{{ path('cookies') }}#alegerea-ta" data-consent-open>Setări cookie-uri</a>
+        </nav>
       </div>
+      <p class="footer-note">Informațiile oficiale se verifică la sursă.</p>
     </div>
   </footer>
+  {% include '_consent.html.twig' %}
   <script>
     (function () {
       var header = document.querySelector('header');

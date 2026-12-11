@@ -22,6 +22,7 @@ class PortalController extends AbstractController {
   $soonLimit=date('Y-m-d H:i:s',strtotime('+30 days'));
   $closingSoon=\array_slice(array_values(array_filter($open,static fn(array $c)=>$c['closes_at']!==null&&$c['closes_at']<=$soonLimit)),0,3);
   $otherOpen=\array_slice(array_values(array_filter($open,static fn(array $c)=>!\in_array($c,$closingSoon,true))),0,4);
+  if($latest!==[]){$latest[0]['illustration']=\App\News\Illustration::forTitle($latest[0]['title']);}
   return $this->render('home.html.twig',['news'=>$latest,'labels'=>$labels,'closing_soon'=>$closingSoon,'open_calls'=>$otherOpen,'programs'=>$programs,'events'=>\array_slice($calendar->page('')['upcoming'],0,4),'items'=>\array_slice($this->catalog->list('organizations'),0,3),'catalog_down'=>$this->catalog->isUnavailable()]);
  }
  #[Route('/organizatii',name:'organizations')] public function organizations(Request $r): Response { return $this->render('listing.html.twig',['heading'=>'Descoperă organizații','kind'=>'organizations','items'=>$this->catalog->list('organizations',$r->query->getString('q'),$r->query->getString('region')),'catalog_down'=>$this->catalog->isUnavailable()]); }

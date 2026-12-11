@@ -92,6 +92,12 @@ class EmailTokenRepository
         );
     }
 
+    /** Removes links (and pending sign-ups) created before the given moment. */
+    public function purgeOlderThan(\DateTimeImmutable $before): int
+    {
+        return $this->db->executeStatement('DELETE FROM email_tokens WHERE created_at < ?', [$before->format('Y-m-d H:i:s')]);
+    }
+
     private function now(): string
     {
         return (new \DateTimeImmutable())->format('Y-m-d H:i:s');

@@ -37,6 +37,12 @@ class LoginAttemptRepository
         }
     }
 
+    /** Removes attempts recorded before the given moment. */
+    public function purgeOlderThan(\DateTimeImmutable $before): int
+    {
+        return $this->db->executeStatement('DELETE FROM login_attempts WHERE created_at < ?', [$before->format('Y-m-d H:i:s')]);
+    }
+
     public function clear(string $email): void
     {
         $this->db->executeStatement('DELETE FROM login_attempts WHERE email = ?', [$email]);

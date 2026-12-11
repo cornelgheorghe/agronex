@@ -45,6 +45,9 @@
     {% else %}
       {% set lead = news|first %}
       <article class="lead">
+        <a class="lead__art" href="{{ lead.url }}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+          <img src="/img/teme/{{ lead.illustration }}.svg?v={{ assets_version }}" alt="" width="960" height="480">
+        </a>
         <span class="kicker kicker--{{ lead.source }}">{{ labels[lead.source] ?? lead.source }} · {{ fmt.short_date(lead.published_at) }}</span>
         <h2><a href="{{ lead.url }}" target="_blank" rel="noopener">{{ lead.title }}</a></h2>
         {% if lead.summary %}<p>{{ lead.summary }}</p>{% endif %}

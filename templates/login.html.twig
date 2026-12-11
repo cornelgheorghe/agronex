@@ -28,6 +28,7 @@
     </form>
 
     <p class="auth-switch">Nu ai cont? <a href="{{ path('register') }}">Creează cont gratuit</a></p>
+    {% if providers is not empty %}<p class="auth-note">Când intri cu Google sau Facebook, primim de la ei numele, emailul și poza de profil. Detalii în <a href="{{ path('privacy') }}">Politica de confidențialitate</a>.</p>{% endif %}
   </div>
 </section>
 {% endblock %}
