@@ -33,6 +33,14 @@ services:
     App\Microservice\:
         resource: '../src/Microservice/'
 
+    # Funding and APIA news (MADR, APIA, MIPE), fetched by cron: docs/stiri.md
+    App\News\:
+        resource: '../src/News/'
+        exclude: '../src/News/NewsItem.php'
+
+    App\Command\:
+        resource: '../src/Command/'
+
     App\Security\:
         resource: '../src/Security/'
         exclude: '../src/Security/{User.php,OAuth/OAuthProfile.php,OAuth/OAuthException.php}'

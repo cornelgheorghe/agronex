@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Finanțări și subvenții APIA — AgroNex{% endblock %}
+
+{% set months = ['ian.', 'feb.', 'mar.', 'apr.', 'mai', 'iun.', 'iul.', 'aug.', 'sept.', 'oct.', 'nov.', 'dec.'] %}
+
+{% block body %}
+<section>
+  <div class="eyebrow">AgroNex / Finanțări</div>
+  <h1>Finanțări și subvenții APIA</h1>
+  <p class="page-lead">Ultimele comunicate oficiale de la APIA, Ministerul Agriculturii (MADR) și Ministerul Investițiilor și Proiectelor Europene (fonduri UE), actualizate automat.</p>
+
+  <nav class="chips news-filter" aria-label="Filtrează după sursă">
+    <a href="{{ path('funding') }}"{% if source == '' %} class="active" aria-current="page"{% endif %}>Toate</a>
+    {% for key, label in labels %}
+      <a href="{{ path('funding', {sursa: key}) }}"{% if source == key %} class="active" aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if news is null %}
+    <p class="notice" role="status">Știrile nu se pot încărca momentan. Te rugăm să revii în câteva minute.</p>
+  {% elseif news is empty %}
+    <p class="notice" role="status">Încă nu avem știri de la această sursă. Lista se actualizează automat în fiecare oră.</p>
+  {% else %}
+    <ol class="news-list">
+      {% for item in news %}
+        {% set d = item.published_at|date('U') %}
+        <li class="news-item">
+          <div class="news-meta">
+            <span class="news-src news-src--{{ item.source }}">{{ labels[item.source]|default(item.source|upper) }}</span>
+            <time datetime="{{ d|date('Y-m-d\\TH:i') }}">{{ d|date('j') }} {{ months[d|date('n') - 1] }} {{ d|date('Y') }}</time>
+          </div>
+          <h3 title="{{ item.title }}"><a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title }}<span class="visually-hidden"> (se deschide pe site-ul sursei)</span></a></h3>
+          {% if item.summary %}<p>{{ item.summary }}</p>{% endif %}
+        </li>
+      {% endfor %}
+    </ol>
+    <p class="news-foot">Titlurile și rezumatele provin de pe site-urile oficiale; textul complet se deschide la sursă.{% if updated %} Actualizat: {{ updated|date('d.m.Y, H:i') }}.{% endif %}</p>
+  {% endif %}
+</section>
+
+{% if items is not empty or catalog_down %}
+<section>
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Catalog AgroNex</div>
+      <h2>Programe de finanțare</h2>
+    </div>
+  </div>
+  {% include 'cards.html.twig' with {kind: 'funding'} %}
+</section>
+{% endif %}
+{% endblock %}

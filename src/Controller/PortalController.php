@@ -3,15 +3,23 @@ namespace App\Controller;
 use App\Service\CatalogService;
 use App\Service\CommunityService;
 use App\Repository\EntryRepository;
+use App\Repository\NewsRepository;
+use App\News\NewsFetcher;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\{Request,Response};
 use Symfony\Component\HttpKernel\Exception\{HttpException,ServiceUnavailableHttpException};
 use Symfony\Component\Routing\Attribute\Route;
 class PortalController extends AbstractController {
- public function __construct(private CatalogService $catalog,private EntryRepository $repo,private CommunityService $community) {}
+ public function __construct(private CatalogService $catalog,private EntryRepository $repo,private CommunityService $community,private ?LoggerInterface $logger=null) {}
  #[Route('/',name:'home')] public function home(): Response { return $this->render('home.html.twig',['items'=>$this->catalog->list('organizations'),'catalog_down'=>$this->catalog->isUnavailable()]); }
  #[Route('/organizatii',name:'organizations')] public function organizations(Request $r): Response { return $this->render('listing.html.twig',['heading'=>'Descoperă organizații','kind'=>'organizations','items'=>$this->catalog->list('organizations',$r->query->getString('q'),$r->query->getString('region')),'catalog_down'=>$this->catalog->isUnavailable()]); }
- #[Route('/finantari',name:'funding')] public function funding(): Response { return $this->render('listing.html.twig',['heading'=>'Subvenții & finanțări','kind'=>'funding','items'=>$this->catalog->list('funding'),'catalog_down'=>$this->catalog->isUnavailable()]); }
+ #[Route('/finantari',name:'funding')] public function funding(Request $r,NewsRepository $news,NewsFetcher $fetcher): Response {
+  $labels=$fetcher->labels(); $source=$r->query->getString('sursa'); if(!isset($labels[$source]))$source='';
+  try { $items=$news->latest($source!==''?[$source]:array_keys($labels),40); $updated=$news->lastFetchedAt(); }
+  catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('News unavailable: {reason}',['reason'=>$e->getMessage()]); $items=null; $updated=null; }
+  return $this->render('funding.html.twig',['news'=>$items,'labels'=>$labels,'source'=>$source,'updated'=>$updated,'items'=>$this->catalog->list('funding'),'catalog_down'=>$this->catalog->isUnavailable()]);
+ }
  #[Route('/evenimente',name:'events')] public function events(): Response { return $this->render('listing.html.twig',['heading'=>'Calendar de evenimente','kind'=>'events','items'=>$this->catalog->list('events'),'catalog_down'=>$this->catalog->isUnavailable()]); }
  #[Route('/detalii/{kind}/{id}',name:'detail',requirements:['kind'=>'organizations|funding|events','id'=>'\d+'])] public function detail(string $kind,int $id,Request $r): Response { $item=$this->catalog->find($kind,$id)??throw $this->missing(); if($kind==='organizations')$this->repo->view($id); return $this->render('detail.html.twig',compact('item','kind')); }
  #[Route('/forum',name:'forum',methods:['GET','POST'])] public function forum(Request $r): Response { if($r->isMethod('POST')) { $this->denyAccessUnlessGranted('ROLE_USER'); $this->save($r,'forum'); return $this->redirectToRoute('forum'); } $topic=$r->query->getString('topic'); $entries=$this->repo->all('forum'); if($topic!=='')$entries=array_filter($entries,fn($e)=>$e['title']===$topic); return $this->render('forum.html.twig',['topics'=>CommunityService::TOPICS,'entries'=>$entries]); }
