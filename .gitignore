@@ -13,3 +13,11 @@
 
 *.log
 .DS_Store
+
+# Symfony generated configuration
+/config/reference.php
+
+# Hostico server configuration
+/microservices/catalog/.htaccess
+/microservices/catalog/.user.ini
+/microservices/catalog/php.ini
