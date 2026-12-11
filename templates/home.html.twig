@@ -1,1 +1,89 @@
-{% extends 'base.html.twig' %}{% block body %}<section class="hero"><div class="eyebrow">REȚEAUA AGRICOLĂ DIN ROMÂNIA</div><h1>Împreună cultivăm<br>viitorul agriculturii.</h1><p>Descoperă organizații, oportunități de finanțare și oameni care transformă agricultura.</p><form action="{{ path('organizations') }}" class="search"><input name="q" placeholder="Caută o asociație sau cooperativă"><button>Caută organizații →</button></form></section><section><div class="eyebrow">EXPLOREAZĂ PLATFORMĂ</div><h2>Tot ce ai nevoie, într-un singur loc</h2><div class="grid">{% for key,label in {'organizations':'🌾 Organizații','forum':'💬 Comunitate','funding':'💶 Finanțări','events':'📅 Evenimente'} %}<a class="card" href="{{ path(key) }}"><h3>{{ label }}</h3><p>Descoperă oportunități și conectează-te cu comunitatea.</p>Explorează →</a>{% endfor %}</div></section><section><h2>Organizații recomandate</h2>{% include 'cards.html.twig' with {kind:'organizations'} %}</section>{% endblock %}
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<section class="hero">
+  <div class="eyebrow">Portalul agricol al României</div>
+  <h1>Tot ce mișcă agricultura, într-un singur loc.</h1>
+  <p>Finanțări APIA și fonduri europene, știri, prețuri la cereale, calendar agricol și o comunitate de producători și organizații — pe AgroNex.</p>
+  <form action="{{ path('funding') }}" class="search">
+    <input name="q" placeholder="Caută finanțări, subvenții sau organizații…">
+    <button type="submit">Caută →</button>
+  </form>
+</section>
+
+<section>
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Explorează platforma</div>
+      <h2>Instrumentele fermierului modern</h2>
+      <p>De la depunerea unei cereri de finanțare până la vânzarea recoltei — AgroNex îți aduce informația și conexiunile de care ai nevoie.</p>
+    </div>
+  </div>
+  <div class="grid">
+    <a class="card pillar" href="{{ path('funding') }}">
+      <div class="ico">💶</div>
+      <span class="badge badge--live">Activ</span>
+      <h3>Finanțări & APIA</h3>
+      <p>Subvenții, fonduri europene și termenele de depunere, actualizate.</p>
+      <span class="go">Vezi finanțările →</span>
+    </a>
+    <a class="card pillar" href="#stiri">
+      <div class="ico">📰</div>
+      <span class="badge badge--soon">În curând</span>
+      <h3>Știri agricole</h3>
+      <p>Informații de ultimă oră din agricultură și politici agricole.</p>
+      <span class="go">Află mai multe →</span>
+    </a>
+    <a class="card pillar" href="{{ path('events') }}">
+      <div class="ico">📅</div>
+      <span class="badge badge--live">Activ</span>
+      <h3>Calendar agricol</h3>
+      <p>Termene de depunere, lucrări sezoniere și evenimente din domeniu.</p>
+      <span class="go">Deschide calendarul →</span>
+    </a>
+    <a class="card pillar" href="#stiri">
+      <div class="ico">📊</div>
+      <span class="badge badge--soon">În curând</span>
+      <h3>Prețuri piață</h3>
+      <p>Cotații la cereale și input-uri agricole, pe județe și la zi.</p>
+      <span class="go">Vezi prețurile →</span>
+    </a>
+    <a class="card pillar" href="#stiri">
+      <div class="ico">🛒</div>
+      <span class="badge badge--soon">În curând</span>
+      <h3>Marketplace</h3>
+      <p>Vinde și cumpără producție, utilaje și servicii agricole.</p>
+      <span class="go">Intră în marketplace →</span>
+    </a>
+    <a class="card pillar" href="{{ path('organizations') }}">
+      <div class="ico">🤝</div>
+      <span class="badge badge--live">Activ</span>
+      <h3>Organizații</h3>
+      <p>Cooperative, asociații și parteneri din toată țara.</p>
+      <span class="go">Descoperă organizații →</span>
+    </a>
+  </div>
+</section>
+
+<section>
+  <div class="section-head">
+    <div>
+      <div class="eyebrow">Recomandate</div>
+      <h2>Organizații din comunitate</h2>
+    </div>
+    <a class="more button--ghost button" href="{{ path('organizations') }}">Vezi toate →</a>
+  </div>
+  {% include 'cards.html.twig' with {kind:'organizations'} %}
+</section>
+
+<section id="stiri">
+  <div class="band">
+    <h2>Fă parte din AgroNex</h2>
+    <p>Creează un cont și primești finanțările potrivite pentru ferma ta, alerte la termene și acces la comunitate.</p>
+    <div class="actions">
+      <a class="button button--lime" href="{{ path(app.user ? 'dashboard' : 'login') }}">{{ app.user ? 'Mergi la contul meu' : 'Creează cont gratuit' }}</a>
+      <a class="button button--ghost" href="{{ path('funding') }}">Explorează finanțările</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

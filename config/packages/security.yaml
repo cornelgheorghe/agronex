@@ -5,7 +5,7 @@ security:
     demo:
       memory:
         users:
-          demo@agrohub.ro: { password: '$2y$12$ZHmp6KWuCSL1Lmz9c1VOYOO0Ou/GyrqKLVzKaFIuF03cTqR2U20IG', roles: [ROLE_USER] }
+          demo@agronex.ro: { password: '$2y$12$ZHmp6KWuCSL1Lmz9c1VOYOO0Ou/GyrqKLVzKaFIuF03cTqR2U20IG', roles: [ROLE_USER] }
   firewalls:
     main:
       lazy: true

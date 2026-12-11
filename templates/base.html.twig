@@ -1,1 +1,59 @@
-<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AgroHub — Comunitatea agricolă</title><link rel="stylesheet" href="/style.css"></head><body><header><nav><a class="brand" href="{{ path('home') }}">🌱 Agro<span>Hub</span></a><div class="links"><a href="{{ path('organizations') }}">Organizații</a><a href="{{ path('forum') }}">Comunitate</a><a href="{{ path('funding') }}">Finanțări</a><a href="{{ path('events') }}">Evenimente</a><a class="button" href="{{ path(app.user ? 'dashboard' : 'login') }}">{{ app.user ? 'Contul meu' : 'Autentificare' }}</a></div></nav></header><main>{% for message in app.flashes('error') %}<p class="error">{{ message }}</p>{% endfor %}{% block body %}{% endblock %}</main><footer>AgroHub · Cultivăm conexiuni. Construim viitorul. <small>Platformă demonstrativă</small></footer></body></html>
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AgroNex — Portalul agricol al României{% endblock %}</title>
+  <meta name="description" content="AgroNex — portalul agricol al României: finanțări APIA și fonduri europene, știri, calendar agricol, prețuri la cereale și o comunitate de producători și organizații.">
+  <meta name="theme-color" content="#0A3B29">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <a href="{{ path('home') }}" aria-label="AgroNex — Acasă">{% include '_logo.html.twig' %}</a>
+      <nav class="nav-links">
+        <a href="{{ path('organizations') }}">Organizații</a>
+        <a href="{{ path('funding') }}">Finanțări</a>
+        <a href="{{ path('events') }}">Evenimente</a>
+        <a href="{{ path('forum') }}">Comunitate</a>
+        <a class="button" href="{{ path(app.user ? 'dashboard' : 'login') }}">{{ app.user ? 'Contul meu' : 'Autentificare' }}</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    {% for message in app.flashes('error') %}<p class="error">{{ message }}</p>{% endfor %}
+    {% block body %}{% endblock %}
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="footer-top">
+        <div>
+          {% include '_logo.html.twig' with {mono:true, uid:'f'} %}
+          <p>Portalul agricol al României. Cultivăm conexiuni, construim viitorul agriculturii.</p>
+        </div>
+        <div class="footer-cols">
+          <div>
+            <h4>Platformă</h4>
+            <a href="{{ path('organizations') }}">Organizații</a>
+            <a href="{{ path('funding') }}">Finanțări</a>
+            <a href="{{ path('events') }}">Evenimente</a>
+            <a href="{{ path('forum') }}">Comunitate</a>
+          </div>
+          <div>
+            <h4>Cont</h4>
+            <a href="{{ path(app.user ? 'dashboard' : 'login') }}">{{ app.user ? 'Contul meu' : 'Autentificare' }}</a>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© {{ "now"|date("Y") }} AgroNex · agronex.ro</span>
+        <span>Platformă în dezvoltare</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
