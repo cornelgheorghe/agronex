@@ -1,0 +1,10 @@
+{# Section heading as in the mockup: coloured label, title, text, and an optional right side (block "aside" via 'aside' html). #}
+{% set tones = {forest: 'text-forest-600 bg-forest-100', harvest: 'text-harvest-700 bg-harvest-100', sky: 'text-sky-700 bg-sky-100', purple: 'text-purple-700 bg-purple-100'} %}
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+  <div>
+    <span class="text-xs font-bold uppercase tracking-wider {{ tones[tone|default('forest')] }} px-3 py-1 rounded-full">{{ label }}</span>
+    <{{ level|default('h2') }} class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mt-2"{% if heading_id is defined %} id="{{ heading_id }}"{% endif %}>{{ title }}</{{ level|default('h2') }}>
+    {% if text is defined and text %}<p class="text-slate-600 text-sm sm:text-base mt-1">{{ text }}</p>{% endif %}
+  </div>
+  {% if aside is defined and aside %}{{ aside|raw }}{% endif %}
+</div>

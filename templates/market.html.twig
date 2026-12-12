@@ -1,0 +1,74 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Prețuri cereale și agrometeo pe regiuni — AgroNex{% endblock %}
+{% block description %}Cotațiile săptămânale la grâu, porumb, floarea-soarelui și rapiță raportate de România la Comisia Europeană și prognoza agrometeo cu umiditatea solului pe regiuni.{% endblock %}
+
+{% block hero %}
+  {% set main = prices|filter(p => p.key in ['wheat', 'maize', 'sunflower', 'rapeseed']) %}
+  {% set side %}
+    {% if main is not empty %}
+      <div class="grid grid-cols-2 gap-3.5">
+        {% for p in main %}
+          <div class="bg-white/10 backdrop-blur-md border border-white/15 p-4 rounded-2xl">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs text-forest-200">{{ p.label }}</p>
+              {% if p.change_pct is not null %}<span class="text-xs font-semibold {{ p.change_pct >= 0 ? 'text-emerald-300' : 'text-rose-300' }}">{{ p.change_pct >= 0 ? '+' : '−' }}{{ p.change_pct|abs|ro_number(1) }}%</span>{% endif %}
+            </div>
+            <p class="font-display text-xl font-bold text-white mt-0.5">{{ p.lei is not null ? p.lei|ro_number ~ ' Lei/t' : p.eur|ro_number(2) ~ ' €/t' }}</p>
+            <p class="text-[11px] text-forest-200 mt-1">{{ p.note }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endset %}
+  {% include 'parts/page_hero.html.twig' with {icon: 'wheat', badge: 'Date de piață & agrometeo • actualizate automat', title: 'Agricultură, Prețuri', highlight: '& Condiții Sol', text: 'Prețurile săptămânale pe care România le raportează Comisiei Europene și prognoza pe 7 zile, cu umiditatea solului, pentru cinci regiuni agricole.', side: side} %}
+{% endblock %}
+
+{% block body %}
+  <section id="preturi" class="scroll-mt-24" aria-labelledby="preturi-title">
+    {% include 'parts/section_head.html.twig' with {tone: 'sky', label: 'Cotații săptămânale', title: 'Cereale & Oleaginoase', heading_id: 'preturi-title', text: 'În port la Constanța (FOB) și la plecarea din siloz, pe regiuni.'} %}
+    <div class="grid grid-cols-1 gap-6">
+      {% include 'parts/prices_table.html.twig' with {span: ''} %}
+    </div>
+  </section>
+
+  {% include '_ad.html.twig' with {slot: 'billboard'} %}
+
+  <section id="meteo" class="scroll-mt-24" aria-labelledby="meteo-title">
+    {% include 'parts/section_head.html.twig' with {label: 'Agrometeo', title: 'Vremea și solul pe regiuni', heading_id: 'meteo-title', text: 'Temperatura acum, precipitațiile și vântul prognozate pe 7 zile și umiditatea stratului de sol de 3–9 cm.'} %}
+    {% if weather is empty %}
+      <div class="bg-white p-8 rounded-3xl text-center text-slate-500 border border-slate-200">Prognoza pe regiuni se actualizează automat în fiecare oră. Revino în curând.</div>
+    {% else %}
+      {% set soil_classes = {low: 'text-harvest-700 bg-harvest-100', ok: 'text-emerald-700 bg-emerald-50', high: 'text-sky-700 bg-sky-50'} %}
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+        {% for key, w in weather %}
+          <article class="bg-white rounded-3xl p-6 shadow-soft border border-slate-200/80 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold">{{ w.title }}</p>
+                  <p class="text-[11px] text-slate-400">{{ w.option }} · punct: {{ w.place }}</p>
+                  <div class="flex items-baseline gap-2 mt-2">
+                    <span class="font-display text-3xl font-extrabold text-slate-900">{{ w.temp|round }}°C</span>
+                    <span class="text-sm text-sky-700">{{ w.sky }}</span>
+                  </div>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-sky-100 flex items-center justify-center text-sky-700 shrink-0">{{ icon(w.icon, 'w-7 h-7') }}</div>
+              </div>
+              <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-slate-100 text-center">
+                <div><p class="text-[11px] text-slate-500">Umiditate sol</p><p class="font-bold text-xs mt-1 px-1.5 py-0.5 rounded-md {{ w.soil_label ? soil_classes[w.soil_label[1]] : 'text-slate-500' }}">{{ w.soil_label ? w.soil_label[0] : '–' }}</p></div>
+                <div><p class="text-[11px] text-slate-500">Precipitații 7z</p><p class="font-bold text-sm text-slate-900 mt-0.5">{{ w.rain7 is not null ? w.rain7|ro_number(w.rain7 < 10 ? 1 : 0) ~ ' l/mp' : '–' }}</p></div>
+                <div><p class="text-[11px] text-slate-500">Minima 7z</p><p class="font-bold text-sm text-slate-900 mt-0.5">{{ w.min7 is not null ? w.min7|round ~ '°C' : '–' }}</p></div>
+              </div>
+            </div>
+            <div class="mt-4 bg-amber-50/70 border border-amber-200/60 rounded-2xl p-3.5 flex items-start gap-3">
+              {{ icon('info', 'w-5 h-5 text-harvest-600 shrink-0 mt-0.5') }}
+              <p class="text-xs text-slate-700 leading-relaxed"><strong>Recomandare agronomică:</strong> {{ w.advice }}</p>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+      <p class="text-[11px] text-slate-400 mt-4">Prognoza: Open-Meteo.com (CC BY 4.0){% if weather_saved %}, actualizată la {{ weather_saved|date('H:i', 'Europe/Bucharest') }}{% endif %}. Umiditatea solului este conținutul volumic de apă (%) la 3–9 cm adâncime.</p>
+    {% endif %}
+  </section>
+{% endblock %}

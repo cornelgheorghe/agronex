@@ -3,13 +3,13 @@
 {% block title %}Politica de cookie-uri — AgroNex{% endblock %}
 {% block description %}Ce cookie-uri folosește AgroNex, pentru ce și cât timp, și cum îți schimbi alegerea.{% endblock %}
 
-{% block body %}
-<article class="legal">
-  <div class="eyebrow">AgroNex / Cookie-uri</div>
-  <h1>Politica de cookie-uri</h1>
-  <p class="legal__updated">Ultima actualizare: 12 decembrie 2026</p>
+{% block hero %}{% include 'parts/page_hero.html.twig' with {icon: 'cookie', badge: 'AgroNex / Cookie-uri', title: 'Politica de cookie-uri'} %}{% endblock %}
 
-  <p class="page-lead">Cookie-urile sunt fișiere mici pe care un site le salvează în browserul tău. Unele sunt necesare ca site-ul să funcționeze; pe celelalte le folosim doar dacă ești de acord.</p>
+{% block body %}
+<article class="bg-white rounded-3xl p-6 sm:p-10 shadow-soft border border-slate-200/80 prose-agro max-w-4xl mx-auto">
+  <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Ultima actualizare: 12 decembrie 2026</p>
+
+  <p class="text-base sm:text-lg text-slate-700 font-medium leading-relaxed">Cookie-urile sunt fișiere mici pe care un site le salvează în browserul tău. Unele sunt necesare ca site-ul să funcționeze; pe celelalte le folosim doar dacă ești de acord.</p>
 
   <h2 id="necesare">Cookie-uri necesare</h2>
   <p>Acestea nu au nevoie de acordul tău, pentru că fără ele site-ul nu poate funcționa.</p>

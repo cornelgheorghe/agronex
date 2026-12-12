@@ -1,0 +1,70 @@
+{# Regional agrometeo (mockup "Agrometeo & Sol"), Open-Meteo forecast saved by app:market:fetch. Needs: weather; optional: span #}
+{% set soil_classes = {low: 'text-harvest-400', ok: 'text-emerald-300', high: 'text-sky-300'} %}
+{% set data = {} %}
+{% for key, w in weather %}
+  {% set data = data|merge({(key): {
+    title: w.title, place: 'Prognoză pentru ' ~ w.place ~ ' · Open-Meteo',
+    temp: (w.temp|round) ~ '°C', desc: w.sky, icon: icon(w.icon, 'w-7 h-7'),
+    soil: w.soil_label ? w.soil_label[0] : '–', soilClass: w.soil_label ? soil_classes[w.soil_label[1]] : 'text-white',
+    rain: w.rain7 is not null ? (w.rain7|ro_number(w.rain7 < 10 ? 1 : 0)) ~ ' l/mp' : '–',
+    wind: (w.wind|round) ~ ' km/h', advice: w.advice
+  }}) %}
+{% endfor %}
+<div class="{{ span|default('lg:col-span-5') }} bg-gradient-to-br from-slate-900 to-forest-900 text-white rounded-3xl p-6 sm:p-7 shadow-soft flex flex-col justify-between">
+  {% if data is empty %}
+    <div>
+      <div class="flex items-center gap-2 mb-4">{{ icon('cloud-rain', 'w-5 h-5 text-sky-400') }}<h3 class="font-display font-bold text-lg">Agrometeo & Sol</h3></div>
+      <p class="bg-white/10 rounded-2xl p-4 border border-white/10 text-sm text-forest-100">Prognoza pe regiuni se actualizează automat în fiecare oră. Revino în curând.</p>
+    </div>
+  {% else %}
+    {% set first = data|first %}
+    {% set first_key = data|keys|first %}
+    <div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          {{ icon('cloud-rain', 'w-5 h-5 text-sky-400') }}
+          <h3 class="font-display font-bold text-lg">Agrometeo & Sol</h3>
+        </div>
+        <label class="sr-only" for="regionSelector">Regiunea</label>
+        <select id="regionSelector" class="js-only bg-white/15 border border-white/20 text-white text-xs sm:text-sm font-semibold px-3 py-1.5 rounded-xl focus:outline-none cursor-pointer max-w-full">
+          {% for key, w in weather %}<option value="{{ key }}" class="text-slate-900">{{ w.option }}</option>{% endfor %}
+        </select>
+      </div>
+
+      <div class="bg-white/10 backdrop-blur-sm rounded-2xl p-4 border border-white/10 mt-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <p id="weatherRegionTitle" class="text-xs text-forest-200 uppercase tracking-wider font-semibold">{{ first.title }}</p>
+            <div class="flex flex-wrap items-baseline gap-x-2 mt-1">
+              <span id="weatherTemp" class="font-display text-3xl sm:text-4xl font-extrabold">{{ first.temp }}</span>
+              <span id="weatherDesc" class="text-sm text-sky-300">{{ first.desc }}</span>
+            </div>
+          </div>
+          <div id="weatherIcon" class="w-12 h-12 rounded-2xl bg-sky-500/20 flex items-center justify-center text-sky-300">{{ first.icon|raw }}</div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-white/10 text-center">
+          <div>
+            <p class="text-[11px] text-forest-200">Umiditate Sol</p>
+            <p id="soilMoisture" class="font-bold text-sm mt-0.5 {{ first.soilClass }}">{{ first.soil }}</p>
+          </div>
+          <div>
+            <p class="text-[11px] text-forest-200">Precipitații 7z</p>
+            <p id="rainForecast" class="font-bold text-sm text-white mt-0.5">{{ first.rain }}</p>
+          </div>
+          <div>
+            <p class="text-[11px] text-forest-200">Vânt</p>
+            <p id="windSpeed" class="font-bold text-sm text-white mt-0.5">{{ first.wind }}</p>
+          </div>
+        </div>
+      </div>
+      <p id="weatherPlace" class="text-[11px] text-forest-200/70 mt-2">{{ first.place }}</p>
+    </div>
+
+    <div class="mt-5 bg-harvest-600/20 border border-harvest-500/30 rounded-2xl p-3.5 flex items-start gap-3">
+      {{ icon('info', 'w-5 h-5 text-harvest-400 shrink-0 mt-0.5') }}
+      <p id="agroAdvice" class="text-xs text-forest-100 leading-relaxed"><strong>Recomandare agronomică:</strong> {{ first.advice }}</p>
+    </div>
+    <script type="application/json" id="weatherData">{{ data|json_encode(constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_HEX_TAG') b-or constant('JSON_UNESCAPED_SLASHES'))|raw }}</script>
+  {% endif %}
+</div>

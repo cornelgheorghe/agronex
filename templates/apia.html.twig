@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Plăți și subvenții APIA {{ apia.campaign }}: calculator, cuantumuri și stadiul plăților — AgroNex{% endblock %}
+{% block description %}Calculează subvenția APIA pentru campania {{ apia.campaign }} cu sumele oficiale pe hectar (BISS, CRISS, eco-scheme, tineri fermieri), vezi stadiul plăților și ultimele anunțuri APIA.{% endblock %}
+
+{% block hero %}
+  {% set side %}
+    <div class="grid grid-cols-2 gap-3.5">
+      {% for s in apia.schemes|slice(0, 4) %}
+        <div class="bg-white/10 backdrop-blur-md border border-white/15 p-4 rounded-2xl">
+          <p class="text-xs text-forest-200">{{ s.intervention }}{% if s.code != s.intervention %} · {{ s.code }}{% endif %}</p>
+          <p class="font-display text-xl font-bold text-white mt-0.5">{{ s.rate|ro_number(2) }} €/ha</p>
+          <p class="text-xs text-emerald-200 mt-1">Avans: {{ s.advance|ro_number(2) }} €/ha</p>
+        </div>
+      {% endfor %}
+    </div>
+  {% endset %}
+  {% include 'parts/page_hero.html.twig' with {icon: 'landmark', badge: 'Campania APIA ' ~ apia.campaign ~ ' • Plăți directe pe suprafață', title: 'Plăți & Subvenții APIA', highlight: 'pe înțelesul tuturor.', text: 'Sumele pe hectar stabilite pentru campania ' ~ apia.campaign ~ ', calculatorul pentru ferma ta, etapele plăților și anunțurile oficiale APIA.', side: side} %}
+{% endblock %}
+
+{% block body %}
+  <section id="apia" class="scroll-mt-24" aria-labelledby="calc-title">
+    {% set rate_box %}
+      <div class="flex items-center gap-2 text-xs sm:text-sm bg-white border border-slate-200 px-3.5 py-2 rounded-xl shadow-sm">
+        <span class="text-slate-500">Curs schimb BCE aplicabil:</span>
+        <strong class="text-forest-800">1 EUR = {{ apia.exchange_rate|ro_number(4) }} LEI</strong>
+      </div>
+    {% endset %}
+    {% include 'parts/section_head.html.twig' with {label: 'Simulator', title: 'Calculează subvenția fermei tale', heading_id: 'calc-title', text: 'Alege suprafața și schemele pentru care ai depus cererea unică de plată.', aside: rate_box} %}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      {% include 'parts/apia_calculator.html.twig' %}
+      {% include 'parts/apia_status.html.twig' %}
+    </div>
+  </section>
+
+  <section aria-labelledby="cuantumuri-title">
+    {% include 'parts/section_head.html.twig' with {tone: 'harvest', label: 'Cuantumuri ' ~ apia.campaign, title: 'Sumele pe hectar', heading_id: 'cuantumuri-title', text: 'Sumele estimate pentru plățile directe și avansul plătit din ' ~ (payments|first).from|ro_date(true) ~ '.'} %}
+    <div class="bg-white rounded-3xl p-6 sm:p-7 shadow-soft border border-slate-200/80">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-100 text-xs uppercase text-slate-400">
+              <th class="py-3 pr-3 font-semibold">Intervenția</th>
+              <th class="py-3 pr-3 font-semibold">Condiții</th>
+              <th class="py-3 pr-3 font-semibold text-right">Sumă estimată</th>
+              <th class="py-3 font-semibold text-right">Avans {{ apia.advance_percent }}%</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 text-sm">
+            {% for s in apia.schemes %}
+              <tr class="hover:bg-slate-50/80 transition">
+                <td class="py-3.5 pr-3"><p class="font-semibold text-slate-900">{{ s.intervention }}{% if s.code != s.intervention %} — {{ s.code }}{% endif %}</p><p class="text-xs text-slate-500">{{ s.name }}</p></td>
+                <td class="py-3.5 pr-3 text-slate-600">{{ s.note }}</td>
+                <td class="py-3.5 pr-3 text-right font-bold text-slate-900 whitespace-nowrap">{{ s.rate|ro_number(2) }} €/ha<p class="text-[11px] font-normal text-slate-400">{{ (s.rate * apia.exchange_rate)|ro_number(2) }} lei/ha</p></td>
+                <td class="py-3.5 text-right font-semibold text-forest-700 whitespace-nowrap">{{ s.advance|ro_number(2) }} €/ha</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="text-[11px] text-slate-400 mt-4 leading-relaxed">Sursa: {{ apia.source.act }}. Conversia folosește {{ apia.exchange_rate_label }} ({{ apia.exchange_rate|ro_number(4) }} lei/€). Sumele finale pot diferi; le stabilește APIA după verificarea cererilor.</p>
+    </div>
+  </section>
+
+  {% include '_ad.html.twig' with {slot: 'billboard'} %}
+
+  <section id="anunturi" class="scroll-mt-24" aria-labelledby="anunturi-title">
+    {% set link %}<a href="https://apia.org.ro/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-700 hover:text-harvest-700">apia.org.ro {{ icon('arrow-up-right', 'w-4 h-4') }}</a>{% endset %}
+    {% include 'parts/section_head.html.twig' with {tone: 'sky', label: 'Anunțuri oficiale', title: 'Ultimele știri APIA', heading_id: 'anunturi-title', text: 'Preluate automat de pe site-ul APIA, în fiecare oră.', aside: link} %}
+    {% if news is null %}
+      <div class="bg-white p-8 rounded-3xl text-center text-slate-500 border border-slate-200">Știrile nu se pot încărca momentan. Revino în câteva minute.</div>
+    {% elseif news is empty %}
+      <div class="bg-white p-8 rounded-3xl text-center text-slate-500 border border-slate-200">Știrile APIA se încarcă automat. Revino în curând.</div>
+    {% else %}
+      {% include 'parts/news_list.html.twig' with {items: news} %}
+    {% endif %}
+  </section>
+{% endblock %}

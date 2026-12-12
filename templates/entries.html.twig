@@ -1,1 +1,1 @@
-{% for entry in entries %}<article class="card entry"><h3>{{ entry.title }}</h3><p>{{ entry.body }}</p><small>{{ entry.created_at }}</small></article>{% else %}<p>Nu există înregistrări.</p>{% endfor %}
+<div class="entries">{% for entry in entries %}<article class="card entry"><h3>{{ entry.title }}</h3><p>{{ entry.body }}</p><small>{{ entry.created_at }}</small></article>{% else %}<p class="notice">Nu există înregistrări.</p>{% endfor %}</div>

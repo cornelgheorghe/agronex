@@ -94,3 +94,11 @@ Pentru reclame se folosește `marketing` în loc de `statistics`. Când adăugă
    din evenimentul de mai sus;
 3. pentru reclame Google în UE e nevoie de un CMP certificat TCF v2.2: atunci înlocuim bannerul nostru cu CMP-ul
    gratuit al Google („Privacy & messaging” din AdSense/Ad Manager) sau cu altul certificat.
+
+## Servicii externe și date personale
+
+Fonturile (Inter), iconițele (Lucide) și stilurile sunt pe serverul nostru: browserul vizitatorului nu încarcă nimic
+de la Google Fonts, CDN-uri sau alte servicii. Prețurile (Comisia Europeană), cursul euro (BCE) și vremea
+(Open-Meteo) sunt aduse de server prin cron, fără date despre vizitatori, deci nu apar în Politica de confidențialitate.
+Calculatorul APIA și verificarea de eligibilitate rulează doar în browser; nimic din ce completează vizitatorul nu
+ajunge la server și nu se salvează.

@@ -1,0 +1,620 @@
+#!/usr/bin/env python3
+"""Builds public/app.css from the Tailwind-style classes used in templates/.
+
+A small, dependency-free subset of Tailwind CSS 3 (same class names, theme and
+output order), so the site needs no Node, no CDN and no downloaded binary.
+It writes: preflight, then assets/app.css (fonts, base, components), then
+the utilities found in templates/**/*.twig and public/app.js.
+
+Run after changing a template or assets/app.css:   python3 bin/build-css
+A class this script does not know is reported, so it can be added here.
+"""
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SOURCES = [os.path.join(ROOT, 'templates'), os.path.join(ROOT, 'public', 'app.js')]
+INPUT = os.path.join(ROOT, 'assets', 'app.css')
+OUTPUT = os.path.join(ROOT, 'public', 'app.css')
+
+# ---------------------------------------------------------------- theme
+PALETTE = {
+    'slate': ['#f8fafc', '#f1f5f9', '#e2e8f0', '#cbd5e1', '#94a3b8', '#64748b', '#475569', '#334155', '#1e293b', '#0f172a', '#020617'],
+    'emerald': ['#ecfdf5', '#d1fae5', '#a7f3d0', '#6ee7b7', '#34d399', '#10b981', '#059669', '#047857', '#065f46', '#064e3b', '#022c22'],
+    'sky': ['#f0f9ff', '#e0f2fe', '#bae6fd', '#7dd3fc', '#38bdf8', '#0ea5e9', '#0284c7', '#0369a1', '#075985', '#0c4a6e', '#082f49'],
+    'purple': ['#faf5ff', '#f3e8ff', '#e9d5ff', '#d8b4fe', '#c084fc', '#a855f7', '#9333ea', '#7e22ce', '#6b21a8', '#581c87', '#3b0764'],
+    'amber': ['#fffbeb', '#fef3c7', '#fde68a', '#fcd34d', '#fbbf24', '#f59e0b', '#d97706', '#b45309', '#92400e', '#78350f', '#451a03'],
+    'yellow': ['#fefce8', '#fef9c3', '#fef08a', '#fde047', '#facc15', '#eab308', '#ca8a04', '#a16207', '#854d0e', '#713f12', '#422006'],
+    'orange': ['#fff7ed', '#ffedd5', '#fed7aa', '#fdba74', '#fb923c', '#f97316', '#ea580c', '#c2410c', '#9a3412', '#7c2d12', '#431407'],
+    'rose': ['#fff1f2', '#ffe4e6', '#fecdd3', '#fda4af', '#fb7185', '#f43f5e', '#e11d48', '#be123c', '#9f1239', '#881337', '#4c0519'],
+    'red': ['#fef2f2', '#fee2e2', '#fecaca', '#fca5a5', '#f87171', '#ef4444', '#dc2626', '#b91c1c', '#991b1b', '#7f1d1d', '#450a0a'],
+    'blue': ['#eff6ff', '#dbeafe', '#bfdbfe', '#93c5fd', '#60a5fa', '#3b82f6', '#2563eb', '#1d4ed8', '#1e40af', '#1e3a8a', '#172554'],
+}
+STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950']
+COLORS = {'white': '#ffffff', 'black': '#000000'}
+for name, values in PALETTE.items():
+    for step, value in zip(STEPS, values):
+        COLORS[f'{name}-{step}'] = value
+# The mockup's own colours (tailwind.config). 300/400 of forest and 200-400/800-900
+# of harvest are not in the mockup's config; added so the classes it uses show.
+CUSTOM = {
+    'forest': {'50': '#F2F7F4', '100': '#E0ECE5', '200': '#C2D9CC', '300': '#93BBA5', '400': '#5E9479', '500': '#2D6A4F',
+               '600': '#23533E', '700': '#1B4332', '800': '#143326', '900': '#0D2219'},
+    'harvest': {'50': '#FFFBEB', '100': '#FEF3C7', '200': '#FDE68A', '300': '#FCD34D', '400': '#FBBF24', '500': '#F59E0B',
+                '600': '#D97706', '700': '#B45309', '800': '#92400E', '900': '#78350F'},
+}
+for name, values in CUSTOM.items():
+    for step, value in values.items():
+        COLORS[f'{name}-{step}'] = value
+COLORS['cream'] = '#F8FAF9'
+SPECIAL_COLORS = {'transparent': 'transparent', 'current': 'currentColor', 'inherit': 'inherit'}
+
+SCREENS = [('sm', 640), ('md', 768), ('lg', 1024), ('xl', 1280), ('2xl', 1536)]
+FONT_FAMILY = {
+    'sans': "Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",
+    'display': "'Plus Jakarta Sans', Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif",
+}
+FONT_SIZE = {
+    'xs': ('0.75rem', '1rem'), 'sm': ('0.875rem', '1.25rem'), 'base': ('1rem', '1.5rem'), 'lg': ('1.125rem', '1.75rem'),
+    'xl': ('1.25rem', '1.75rem'), '2xl': ('1.5rem', '2rem'), '3xl': ('1.875rem', '2.25rem'), '4xl': ('2.25rem', '2.5rem'),
+    '5xl': ('3rem', '1'), '6xl': ('3.75rem', '1'),
+}
+FONT_WEIGHT = {'light': '300', 'normal': '400', 'medium': '500', 'semibold': '600', 'bold': '700', 'extrabold': '800', 'black': '900'}
+LEADING = {'none': '1', 'tight': '1.25', 'snug': '1.375', 'normal': '1.5', 'relaxed': '1.625', 'loose': '2',
+           '3': '.75rem', '4': '1rem', '5': '1.25rem', '6': '1.5rem', '7': '1.75rem', '8': '2rem'}
+TRACKING = {'tighter': '-0.05em', 'tight': '-0.025em', 'normal': '0em', 'wide': '0.025em', 'wider': '0.05em', 'widest': '0.1em'}
+RADIUS = {'none': '0px', 'sm': '0.125rem', '': '0.25rem', 'md': '0.375rem', 'lg': '0.5rem', 'xl': '0.75rem', '2xl': '1rem', '3xl': '1.5rem', 'full': '9999px'}
+MAX_WIDTH = {'none': 'none', 'xs': '20rem', 'sm': '24rem', 'md': '28rem', 'lg': '32rem', 'xl': '36rem', '2xl': '42rem', '3xl': '48rem',
+             '4xl': '56rem', '5xl': '64rem', '6xl': '72rem', '7xl': '80rem', 'full': '100%', 'prose': '65ch', 'max': 'max-content', 'fit': 'fit-content'}
+SHADOW = {
+    'sm': ['0 1px 2px 0 {c}', ['rgb(0 0 0 / 0.05)']],
+    '': ['0 1px 3px 0 {c}, 0 1px 2px -1px {c}', ['rgb(0 0 0 / 0.1)'] * 2],
+    'md': ['0 4px 6px -1px {c}, 0 2px 4px -2px {c}', ['rgb(0 0 0 / 0.1)'] * 2],
+    'lg': ['0 10px 15px -3px {c}, 0 4px 6px -4px {c}', ['rgb(0 0 0 / 0.1)'] * 2],
+    'xl': ['0 20px 25px -5px {c}, 0 8px 10px -6px {c}', ['rgb(0 0 0 / 0.1)'] * 2],
+    '2xl': ['0 25px 50px -12px {c}', ['rgb(0 0 0 / 0.25)']],
+    'soft': ['0 4px 20px -2px {c}', ['rgba(27, 67, 50, 0.06)']],
+    'card': ['0 10px 25px -5px {c}, 0 4px 10px -2px {c}', ['rgba(27, 67, 50, 0.08)', 'rgba(27, 67, 50, 0.03)']],
+    'none': ['0 0 #0000', []],
+}
+BLUR = {'none': '0', 'sm': '4px', '': '8px', 'md': '12px', 'lg': '16px', 'xl': '24px'}
+Z = {'0': '0', '10': '10', '20': '20', '30': '30', '40': '40', '50': '50', 'auto': 'auto'}
+OPACITY = {str(n): str(n / 100) for n in [0, 5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 75, 80, 90, 95, 100]}
+
+# Order of the utility groups in the output (Tailwind's core plugin order).
+GROUPS = '''sr-only pointer-events visibility position inset z order col row float clear margin box-sizing line-clamp display
+aspect size height max-height min-height width min-width max-width flex flex-shrink flex-grow basis table-layout border-collapse
+transform-origin translate rotate scale transform animation cursor select resize scroll-m list-style appearance grid-cols grid-rows
+flex-direction flex-wrap place-content place-items content items justify justify-items gap space divide-width divide-color self
+justify-self overflow overscroll scroll-behavior truncate whitespace break rounded border-width border-style border-color bg-color
+bg-image gradient bg-size bg-position bg-repeat fill stroke object-fit object-position padding text-align indent align font-family
+font-size font-weight uppercase italic tabular leading tracking text-color decoration underline-offset antialiased placeholder
+accent opacity shadow shadow-color outline ring blur backdrop transition duration ease'''.split()
+GROUP_INDEX = {g: i for i, g in enumerate(GROUPS)}
+
+
+def hex_rgb(value):
+    v = value.lstrip('#')
+    return tuple(int(v[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def color(name, alpha=None):
+    """CSS colour for a palette name, with an optional /NN opacity."""
+    if name in SPECIAL_COLORS:
+        return None if alpha else SPECIAL_COLORS[name]
+    if name.startswith('[') and name.endswith(']'):
+        return name[1:-1].replace('_', ' ')
+    if name not in COLORS:
+        return None
+    r, g, b = hex_rgb(COLORS[name])
+    if alpha is None:
+        return f'rgb({r} {g} {b})'
+    a = alpha[1:-1] if alpha.startswith('[') else str(int(alpha) / 100)
+    return f'rgb({r} {g} {b} / {a})'
+
+
+def split_color(value):
+    if '/' in value and not value.startswith('['):
+        base, alpha = value.rsplit('/', 1)
+        return color(base, alpha)
+    return color(value)
+
+
+def spacing(value, negative=False):
+    """Spacing scale: 4 => 1rem, 0.5 => 0.125rem, px, 1/2, [12px], auto, full."""
+    if value == 'px':
+        out = '1px'
+    elif value == '0':
+        out = '0px'
+    elif value == 'auto':
+        return 'auto'
+    elif value == 'full':
+        out = '100%'
+    elif re.fullmatch(r'\d+/\d+', value):
+        a, b = value.split('/')
+        out = f'{int(a) / int(b) * 100:g}%'
+    elif value.startswith('[') and value.endswith(']'):
+        out = value[1:-1].replace('_', ' ')
+    elif re.fullmatch(r'\d+(\.\d+)?', value):
+        out = f'{float(value) / 4:g}rem'
+    else:
+        return None
+    return f'calc({out} * -1)' if negative and out != '0px' else out
+
+
+def arbitrary(value):
+    return value[1:-1].replace('_', ' ') if value.startswith('[') and value.endswith(']') else None
+
+
+# --------------------------------------------------------------- utilities
+# Each resolver gets the class without variants and returns
+# (group, sub-order, declarations) or (group, sub-order, declarations, selector-suffix), or None.
+
+STATIC = {
+    'sr-only': ('sr-only', 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0, 0, 0, 0);white-space:nowrap;border-width:0'),
+    'not-sr-only': ('sr-only', 'position:static;width:auto;height:auto;padding:0;margin:0;overflow:visible;clip:auto;white-space:normal'),
+    'pointer-events-none': ('pointer-events', 'pointer-events:none'),
+    'pointer-events-auto': ('pointer-events', 'pointer-events:auto'),
+    'invisible': ('visibility', 'visibility:hidden'), 'visible': ('visibility', 'visibility:visible'),
+    'static': ('position', 'position:static'), 'fixed': ('position', 'position:fixed'), 'absolute': ('position', 'position:absolute'),
+    'relative': ('position', 'position:relative'), 'sticky': ('position', 'position:sticky'),
+    'block': ('display', 'display:block'), 'inline-block': ('display', 'display:inline-block'), 'inline': ('display', 'display:inline'),
+    'flex': ('display', 'display:flex'), 'inline-flex': ('display', 'display:inline-flex'), 'grid': ('display', 'display:grid'),
+    'table': ('display', 'display:table'), 'contents': ('display', 'display:contents'), 'hidden': ('display', 'display:none'),
+    'list-item': ('display', 'display:list-item'),
+    'flex-1': ('flex', 'flex:1 1 0%'), 'flex-auto': ('flex', 'flex:1 1 auto'), 'flex-none': ('flex', 'flex:none'),
+    'shrink-0': ('flex-shrink', 'flex-shrink:0'), 'shrink': ('flex-shrink', 'flex-shrink:1'), 'grow': ('flex-grow', 'flex-grow:1'),
+    'border-collapse': ('border-collapse', 'border-collapse:collapse'), 'table-fixed': ('table-layout', 'table-layout:fixed'),
+    'transform': ('transform', 'transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))'),
+    'cursor-pointer': ('cursor', 'cursor:pointer'), 'cursor-default': ('cursor', 'cursor:default'), 'cursor-not-allowed': ('cursor', 'cursor:not-allowed'),
+    'select-none': ('select', 'user-select:none'), 'select-all': ('select', 'user-select:all'),
+    'resize-y': ('resize', 'resize:vertical'), 'resize-none': ('resize', 'resize:none'),
+    'list-none': ('list-style', 'list-style-type:none'), 'list-disc': ('list-style', 'list-style-type:disc'), 'list-decimal': ('list-style', 'list-style-type:decimal'),
+    'list-inside': ('list-style', 'list-style-position:inside'), 'list-outside': ('list-style', 'list-style-position:outside'),
+    'appearance-none': ('appearance', 'appearance:none'),
+    'flex-row': ('flex-direction', 'flex-direction:row'), 'flex-col': ('flex-direction', 'flex-direction:column'),
+    'flex-row-reverse': ('flex-direction', 'flex-direction:row-reverse'), 'flex-col-reverse': ('flex-direction', 'flex-direction:column-reverse'),
+    'flex-wrap': ('flex-wrap', 'flex-wrap:wrap'), 'flex-nowrap': ('flex-wrap', 'flex-wrap:nowrap'),
+    'place-items-center': ('place-items', 'place-items:center'),
+    'items-start': ('items', 'align-items:flex-start'), 'items-end': ('items', 'align-items:flex-end'), 'items-center': ('items', 'align-items:center'),
+    'items-baseline': ('items', 'align-items:baseline'), 'items-stretch': ('items', 'align-items:stretch'),
+    'justify-start': ('justify', 'justify-content:flex-start'), 'justify-end': ('justify', 'justify-content:flex-end'),
+    'justify-center': ('justify', 'justify-content:center'), 'justify-between': ('justify', 'justify-content:space-between'),
+    'justify-around': ('justify', 'justify-content:space-around'), 'justify-evenly': ('justify', 'justify-content:space-evenly'),
+    'self-start': ('self', 'align-self:flex-start'), 'self-end': ('self', 'align-self:flex-end'), 'self-center': ('self', 'align-self:center'),
+    'self-stretch': ('self', 'align-self:stretch'),
+    'overflow-hidden': ('overflow', 'overflow:hidden'), 'overflow-auto': ('overflow', 'overflow:auto'), 'overflow-visible': ('overflow', 'overflow:visible'),
+    'overflow-x-auto': ('overflow', 'overflow-x:auto'), 'overflow-y-auto': ('overflow', 'overflow-y:auto'), 'overflow-x-hidden': ('overflow', 'overflow-x:hidden'),
+    'overscroll-contain': ('overscroll', 'overscroll-behavior:contain'),
+    'scroll-smooth': ('scroll-behavior', 'scroll-behavior:smooth'),
+    'truncate': ('truncate', 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap'),
+    'whitespace-nowrap': ('whitespace', 'white-space:nowrap'), 'whitespace-normal': ('whitespace', 'white-space:normal'),
+    'whitespace-pre-line': ('whitespace', 'white-space:pre-line'),
+    'break-words': ('break', 'overflow-wrap:break-word'), 'break-all': ('break', 'word-break:break-all'),
+    'border-solid': ('border-style', 'border-style:solid'), 'border-dashed': ('border-style', 'border-style:dashed'), 'border-none': ('border-style', 'border-style:none'),
+    'bg-gradient-to-r': ('bg-image', 'background-image:linear-gradient(to right, var(--tw-gradient-stops))'),
+    'bg-gradient-to-br': ('bg-image', 'background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))'),
+    'bg-gradient-to-b': ('bg-image', 'background-image:linear-gradient(to bottom, var(--tw-gradient-stops))'),
+    'bg-gradient-to-tr': ('bg-image', 'background-image:linear-gradient(to top right, var(--tw-gradient-stops))'),
+    'bg-none': ('bg-image', 'background-image:none'),
+    'bg-cover': ('bg-size', 'background-size:cover'), 'bg-center': ('bg-position', 'background-position:center'), 'bg-no-repeat': ('bg-repeat', 'background-repeat:no-repeat'),
+    'object-cover': ('object-fit', 'object-fit:cover'), 'object-contain': ('object-fit', 'object-fit:contain'),
+    'text-left': ('text-align', 'text-align:left'), 'text-center': ('text-align', 'text-align:center'), 'text-right': ('text-align', 'text-align:right'),
+    'align-middle': ('align', 'vertical-align:middle'), 'align-top': ('align', 'vertical-align:top'), 'align-baseline': ('align', 'vertical-align:baseline'),
+    'uppercase': ('uppercase', 'text-transform:uppercase'), 'lowercase': ('uppercase', 'text-transform:lowercase'),
+    'capitalize': ('uppercase', 'text-transform:capitalize'), 'normal-case': ('uppercase', 'text-transform:none'),
+    'italic': ('italic', 'font-style:italic'), 'not-italic': ('italic', 'font-style:normal'),
+    'tabular-nums': ('tabular', 'font-variant-numeric:tabular-nums'),
+    'underline': ('decoration', 'text-decoration-line:underline'), 'no-underline': ('decoration', 'text-decoration-line:none'),
+    'line-through': ('decoration', 'text-decoration-line:line-through'),
+    'antialiased': ('antialiased', '-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale'),
+    'outline-none': ('outline', 'outline:2px solid transparent;outline-offset:2px'),
+    'transition': ('transition', 'transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms'),
+    'transition-colors': ('transition', 'transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms'),
+    'transition-transform': ('transition', 'transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms'),
+    'transition-none': ('transition', 'transition-property:none'),
+    'ease-out': ('ease', 'transition-timing-function:cubic-bezier(0, 0, 0.2, 1)'),
+    'mx-auto': ('margin', 'margin-left:auto;margin-right:auto'),
+    'col-span-full': ('col', 'grid-column:1 / -1'),
+    'h-full': ('height', 'height:100%'), 'h-auto': ('height', 'height:auto'), 'h-screen': ('height', 'height:100vh'),
+    'w-full': ('width', 'width:100%'), 'w-auto': ('width', 'width:auto'), 'w-screen': ('width', 'width:100vw'),
+    'w-fit': ('width', 'width:fit-content'), 'min-w-0': ('min-width', 'min-width:0px'), 'min-h-screen': ('min-height', 'min-height:100vh'),
+    'aspect-video': ('aspect', 'aspect-ratio:16 / 9'), 'aspect-square': ('aspect', 'aspect-ratio:1 / 1'),
+}
+STATIC_ORDER = {k: i for i, k in enumerate(STATIC)}
+
+PAD = {'p': ['padding'], 'px': ['padding-left', 'padding-right'], 'py': ['padding-top', 'padding-bottom'],
+       'pt': ['padding-top'], 'pr': ['padding-right'], 'pb': ['padding-bottom'], 'pl': ['padding-left']}
+MAR = {'m': ['margin'], 'mx': ['margin-left', 'margin-right'], 'my': ['margin-top', 'margin-bottom'],
+       'mt': ['margin-top'], 'mr': ['margin-right'], 'mb': ['margin-bottom'], 'ml': ['margin-left']}
+INSET = {'inset': ['inset'], 'inset-x': ['left', 'right'], 'inset-y': ['top', 'bottom'],
+         'top': ['top'], 'right': ['right'], 'bottom': ['bottom'], 'left': ['left']}
+BORDER_SIDES = {'': ['border-width'], 't': ['border-top-width'], 'r': ['border-right-width'], 'b': ['border-bottom-width'],
+                'l': ['border-left-width'], 'x': ['border-left-width', 'border-right-width'], 'y': ['border-top-width', 'border-bottom-width']}
+RADIUS_SIDES = {'': ['border-radius'], 't': ['border-top-left-radius', 'border-top-right-radius'],
+                'b': ['border-bottom-left-radius', 'border-bottom-right-radius'],
+                'l': ['border-top-left-radius', 'border-bottom-left-radius'], 'r': ['border-top-right-radius', 'border-bottom-right-radius']}
+
+
+def decl(props, value):
+    return ';'.join(f'{p}:{value}' for p in props)
+
+
+def resolve(cls):
+    negative = cls.startswith('-')
+    name = cls[1:] if negative else cls
+
+    if not negative and name in STATIC:
+        group, body = STATIC[name]
+        return GROUP_INDEX[group], STATIC_ORDER[name], body, ''
+
+    # spacing families
+    for families, group in ((PAD, 'padding'), (MAR, 'margin'), (INSET, 'inset')):
+        for key in sorted(families, key=len, reverse=True):
+            if name.startswith(key + '-'):
+                v = spacing(name[len(key) + 1:], negative)
+                if v is not None and (group != 'padding' or not negative):
+                    return GROUP_INDEX[group], list(families).index(key), decl(families[key], v), ''
+    m = re.fullmatch(r'(gap-x|gap-y|gap)-(.+)', name)
+    if m:
+        v = spacing(m.group(2))
+        prop = {'gap': ['gap'], 'gap-x': ['column-gap'], 'gap-y': ['row-gap']}[m.group(1)]
+        if v:
+            return GROUP_INDEX['gap'], 0, decl(prop, v), ''
+    m = re.fullmatch(r'space-(x|y)-(.+)', name)
+    if m:
+        v = spacing(m.group(2), negative)
+        if v:
+            prop = 'margin-left' if m.group(1) == 'x' else 'margin-top'
+            return GROUP_INDEX['space'], 0, f'{prop}:{v}', ' > :not([hidden]) ~ :not([hidden])'
+    m = re.fullmatch(r'divide-(x|y)', name)
+    if m:
+        a, b = ('border-left-width', 'border-right-width') if m.group(1) == 'x' else ('border-top-width', 'border-bottom-width')
+        return GROUP_INDEX['divide-width'], 0, f'{b}:0px;{a}:1px', ' > :not([hidden]) ~ :not([hidden])'
+    if name.startswith('divide-'):
+        c = split_color(name[7:])
+        if c:
+            return GROUP_INDEX['divide-color'], 0, f'border-color:{c}', ' > :not([hidden]) ~ :not([hidden])'
+
+    # sizing
+    for prefix, group, prop in (('w-', 'width', 'width'), ('h-', 'height', 'height'), ('min-w-', 'min-width', 'min-width'),
+                                ('min-h-', 'min-height', 'min-height'), ('max-h-', 'max-height', 'max-height'), ('size-', 'size', None)):
+        if name.startswith(prefix) and not negative:
+            raw = name[len(prefix):]
+            v = spacing(raw)
+            if v and v != 'auto':
+                body = f'width:{v};height:{v}' if prop is None else f'{prop}:{v}'
+                return GROUP_INDEX[group], 0, body, ''
+    if name.startswith('max-w-'):
+        raw = name[6:]
+        v = MAX_WIDTH.get(raw) or arbitrary(raw)
+        if v:
+            return GROUP_INDEX['max-width'], 0, f'max-width:{v}', ''
+
+    m = re.fullmatch(r'z-(.+)', name)
+    if m and (m.group(1) in Z):
+        return GROUP_INDEX['z'], 0, f'z-index:{Z[m.group(1)]}', ''
+    m = re.fullmatch(r'order-(\d+|first|last)', name)
+    if m:
+        v = {'first': '-9999', 'last': '9999'}.get(m.group(1), m.group(1))
+        return GROUP_INDEX['order'], 0, f'order:{v}', ''
+    m = re.fullmatch(r'col-span-(\d+)', name)
+    if m:
+        return GROUP_INDEX['col'], 0, f'grid-column:span {m.group(1)} / span {m.group(1)}', ''
+    m = re.fullmatch(r'grid-cols-(\d+)', name)
+    if m:
+        return GROUP_INDEX['grid-cols'], 0, f'grid-template-columns:repeat({m.group(1)}, minmax(0, 1fr))', ''
+    m = re.fullmatch(r'line-clamp-(\d+)', name)
+    if m:
+        return GROUP_INDEX['line-clamp'], 0, f'overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:{m.group(1)}', ''
+    m = re.fullmatch(r'scroll-mt-(.+)', name)
+    if m and spacing(m.group(1)):
+        return GROUP_INDEX['scroll-m'], 0, f'scroll-margin-top:{spacing(m.group(1))}', ''
+
+    # transforms
+    m = re.fullmatch(r'translate-(x|y)-(.+)', name)
+    if m:
+        v = spacing(m.group(2), negative)
+        if v:
+            return GROUP_INDEX['translate'], 0, f'--tw-translate-{m.group(1)}:{v};' + STATIC['transform'][1], ''
+    m = re.fullmatch(r'rotate-(\d+)', name)
+    if m:
+        v = f'-{m.group(1)}deg' if negative else f'{m.group(1)}deg'
+        return GROUP_INDEX['rotate'], 0, f'--tw-rotate:{v};' + STATIC['transform'][1], ''
+    m = re.fullmatch(r'scale-(\d+|\[[\d.]+\])', name)
+    if m:
+        raw = m.group(1)
+        v = arbitrary(raw) or str(int(raw) / 100)
+        return GROUP_INDEX['scale'], 0, f'--tw-scale-x:{v};--tw-scale-y:{v};' + STATIC['transform'][1], ''
+    if name.startswith('animate-'):
+        v = arbitrary(name[8:]) or {'spin': 'spin 1s linear infinite', 'none': 'none', 'pulse': 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite'}.get(name[8:])
+        if v:
+            return GROUP_INDEX['animation'], 0, f'animation:{v}', ''
+
+    # borders
+    m = re.fullmatch(r'rounded(?:-(t|b|l|r))?(?:-(none|sm|md|lg|xl|2xl|3xl|full))?', name)
+    if m:
+        side, size = m.group(1) or '', m.group(2) or ''
+        return GROUP_INDEX['rounded'], 0 if side == '' else 1, decl(RADIUS_SIDES[side], RADIUS[size]), ''
+    m = re.fullmatch(r'border(?:-(t|r|b|l|x|y))?(?:-(0|2|4|8))?', name)
+    if m:
+        side, width = m.group(1) or '', m.group(2)
+        return GROUP_INDEX['border-width'], 0 if side == '' else 1, decl(BORDER_SIDES[side], f'{width or 1}px'), ''
+    m = re.fullmatch(r'border(?:-(t|r|b|l))?-(.+)', name)
+    if m:
+        c = split_color(m.group(2))
+        if c:
+            prop = {'': 'border-color', 't': 'border-top-color', 'r': 'border-right-color', 'b': 'border-bottom-color', 'l': 'border-left-color'}[m.group(1) or '']
+            return GROUP_INDEX['border-color'], 0 if not m.group(1) else 1, f'{prop}:{c}', ''
+
+    # backgrounds and gradients
+    if name.startswith('bg-'):
+        c = split_color(name[3:])
+        if c:
+            return GROUP_INDEX['bg-color'], 0, f'background-color:{c}', ''
+    m = re.fullmatch(r'(from|via|to)-(.+)', name)
+    if m:
+        c = split_color(m.group(2))
+        if c:
+            clear = transparent_of(m.group(2))
+            if m.group(1) == 'from':
+                body = f'--tw-gradient-from:{c};--tw-gradient-to:{clear};--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)'
+                return GROUP_INDEX['gradient'], 0, body, ''
+            if m.group(1) == 'via':
+                body = f'--tw-gradient-to:{clear};--tw-gradient-stops:var(--tw-gradient-from), {c}, var(--tw-gradient-to)'
+                return GROUP_INDEX['gradient'], 1, body, ''
+            return GROUP_INDEX['gradient'], 2, f'--tw-gradient-to:{c}', ''
+    m = re.fullmatch(r'(fill|stroke)-(.+)', name)
+    if m and split_color(m.group(2)):
+        return GROUP_INDEX[m.group(1)], 0, f'{m.group(1)}:{split_color(m.group(2))}', ''
+
+    # typography
+    m = re.fullmatch(r'font-(.+)', name)
+    if m:
+        if m.group(1) in FONT_FAMILY:
+            return GROUP_INDEX['font-family'], 0, f'font-family:{FONT_FAMILY[m.group(1)]}', ''
+        if m.group(1) in FONT_WEIGHT:
+            return GROUP_INDEX['font-weight'], 0, f'font-weight:{FONT_WEIGHT[m.group(1)]}', ''
+    m = re.fullmatch(r'text-(.+)', name)
+    if m:
+        raw = m.group(1)
+        if raw in FONT_SIZE:
+            size, lh = FONT_SIZE[raw]
+            return GROUP_INDEX['font-size'], 0, f'font-size:{size};line-height:{lh}', ''
+        a = arbitrary(raw)
+        if a and re.fullmatch(r'[\d.]+(px|rem|em)', a):
+            return GROUP_INDEX['font-size'], 1, f'font-size:{a}', ''
+        c = split_color(raw)
+        if c:
+            return GROUP_INDEX['text-color'], 0, f'color:{c}', ''
+    m = re.fullmatch(r'leading-(.+)', name)
+    if m and m.group(1) in LEADING:
+        return GROUP_INDEX['leading'], 0, f'line-height:{LEADING[m.group(1)]}', ''
+    m = re.fullmatch(r'tracking-(.+)', name)
+    if m and m.group(1) in TRACKING:
+        return GROUP_INDEX['tracking'], 0, f'letter-spacing:{TRACKING[m.group(1)]}', ''
+    m = re.fullmatch(r'underline-offset-(\d+)', name)
+    if m:
+        return GROUP_INDEX['underline-offset'], 0, f'text-underline-offset:{m.group(1)}px', ''
+    m = re.fullmatch(r'decoration-(.+)', name)
+    if m and split_color(m.group(1)):
+        return GROUP_INDEX['decoration'], 1, f'text-decoration-color:{split_color(m.group(1))}', ''
+    m = re.fullmatch(r'placeholder-(.+)', name)
+    if m and split_color(m.group(1)):
+        return GROUP_INDEX['placeholder'], 0, f'color:{split_color(m.group(1))}', '::placeholder'
+    m = re.fullmatch(r'accent-(.+)', name)
+    if m and split_color(m.group(1)):
+        return GROUP_INDEX['accent'], 0, f'accent-color:{split_color(m.group(1))}', ''
+
+    # effects
+    m = re.fullmatch(r'opacity-(\d+)', name)
+    if m and m.group(1) in OPACITY:
+        return GROUP_INDEX['opacity'], 0, f'opacity:{OPACITY[m.group(1)]}', ''
+    m = re.fullmatch(r'shadow(?:-(.+))?', name)
+    if m:
+        raw = m.group(1) or ''
+        if raw in SHADOW:
+            template, colors = SHADOW[raw]
+            plain = template
+            colored = template
+            for c in colors:
+                plain = plain.replace('{c}', c, 1)
+                colored = colored.replace('{c}', 'var(--tw-shadow-color)', 1)
+            body = f'--tw-shadow:{plain};--tw-shadow-colored:{colored};box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)'
+            return GROUP_INDEX['shadow'], 0, body, ''
+        a = arbitrary(raw)
+        if a:
+            body = f'--tw-shadow:{a};--tw-shadow-colored:{a};box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)'
+            return GROUP_INDEX['shadow'], 0, body, ''
+        c = split_color(raw)
+        if c:
+            return GROUP_INDEX['shadow-color'], 0, f'--tw-shadow-color:{c};--tw-shadow:var(--tw-shadow-colored)', ''
+    m = re.fullmatch(r'ring(?:-(\d))?', name)
+    if m:
+        w = m.group(1) or '3'
+        body = (f'--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);'
+                f'--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc({w}px + var(--tw-ring-offset-width)) var(--tw-ring-color);'
+                'box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)')
+        return GROUP_INDEX['ring'], 0, body, ''
+    m = re.fullmatch(r'ring-(.+)', name)
+    if m and split_color(m.group(1)):
+        return GROUP_INDEX['ring'], 1, f'--tw-ring-color:{split_color(m.group(1))}', ''
+    m = re.fullmatch(r'outline-(\d)', name)
+    if m:
+        return GROUP_INDEX['outline'], 1, f'outline-width:{m.group(1)}px;outline-style:solid', ''
+    m = re.fullmatch(r'outline-offset-(\d)', name)
+    if m:
+        return GROUP_INDEX['outline'], 2, f'outline-offset:{m.group(1)}px', ''
+    m = re.fullmatch(r'outline-(.+)', name)
+    if m and split_color(m.group(1)):
+        return GROUP_INDEX['outline'], 3, f'outline-color:{split_color(m.group(1))}', ''
+    m = re.fullmatch(r'backdrop-blur(?:-(.+))?', name)
+    if m and (m.group(1) or '') in BLUR:
+        v = f'blur({BLUR[m.group(1) or ""]})'
+        return GROUP_INDEX['backdrop'], 0, f'-webkit-backdrop-filter:{v};backdrop-filter:{v}', ''
+    m = re.fullmatch(r'blur(?:-(.+))?', name)
+    if m and (m.group(1) or '') in BLUR:
+        return GROUP_INDEX['blur'], 0, f'filter:blur({BLUR[m.group(1) or ""]})', ''
+    m = re.fullmatch(r'duration-(\d+)', name)
+    if m:
+        return GROUP_INDEX['duration'], 0, f'transition-duration:{m.group(1)}ms', ''
+    return None
+
+
+def transparent_of(value):
+    base = value.rsplit('/', 1)[0] if '/' in value and not value.startswith('[') else value
+    if base in COLORS:
+        r, g, b = hex_rgb(COLORS[base])
+        return f'rgb({r} {g} {b} / 0)'
+    return 'transparent'
+
+
+# ---------------------------------------------------------------- variants
+PSEUDO = {
+    'hover': ':hover', 'focus': ':focus', 'focus-visible': ':focus-visible', 'focus-within': ':focus-within', 'active': ':active',
+    'disabled': ':disabled', 'first': ':first-child', 'last': ':last-child', 'odd': ':nth-child(odd)', 'even': ':nth-child(even)',
+    'checked': ':checked', 'placeholder': '::placeholder', 'open': '[open]',
+}
+PSEUDO_ORDER = ['first', 'last', 'odd', 'even', 'open', 'checked', 'focus-within', 'hover', 'focus', 'focus-visible', 'active', 'disabled', 'placeholder']
+GROUP_VARIANTS = {'group-hover': '.group:hover ', 'group-focus': '.group:focus ', 'group-open': '.group[open] ', 'peer-checked': '.peer:checked ~ '}
+
+
+def escape(cls):
+    return re.sub(r'([^a-zA-Z0-9_-])', r'\\\1', cls)
+
+
+def build_rule(cls):
+    """Returns (screen index, variant order, group, sub, selector, body) or None."""
+    parts = cls.split(':')
+    utility = parts[-1]
+    variants = parts[:-1]
+    resolved = resolve(utility)
+    if resolved is None:
+        return None
+    group, sub, body, suffix = resolved
+    screen = 0
+    prefix = ''
+    pseudo = ''
+    order = 0
+    for v in variants:
+        names = [s for s, _ in SCREENS]
+        if v in names:
+            screen = names.index(v) + 1
+        elif v in PSEUDO:
+            pseudo += PSEUDO[v]
+            order = max(order, PSEUDO_ORDER.index(v) + 1)
+        elif v in GROUP_VARIANTS:
+            prefix = GROUP_VARIANTS[v]
+            order = max(order, len(PSEUDO_ORDER) + 1)
+        else:
+            return None
+    selector = f'{prefix}.{escape(cls)}{pseudo}{suffix}'
+    return screen, order, group, sub, selector, body
+
+
+PREFLIGHT = '''*,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}
+::before,::after{--tw-content:''}
+html,:host{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:%(sans)s;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}
+body{margin:0;line-height:inherit}
+hr{height:0;color:inherit;border-top-width:1px}
+abbr:where([title]){text-decoration:underline dotted}
+h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}
+a{color:inherit;text-decoration:inherit}
+b,strong{font-weight:bolder}
+code,kbd,samp,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:1em}
+small{font-size:80%}
+sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}
+sub{bottom:-.25em}sup{top:-.5em}
+table{text-indent:0;border-color:inherit;border-collapse:collapse}
+button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}
+button,select{text-transform:none}
+button,input:where([type='button']),input:where([type='reset']),input:where([type='submit']){-webkit-appearance:button;background-color:transparent;background-image:none}
+:-moz-focusring{outline:auto}
+:-moz-ui-invalid{box-shadow:none}
+progress{vertical-align:baseline}
+::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}
+[type='search']{-webkit-appearance:textfield;outline-offset:-2px}
+::-webkit-search-decoration{-webkit-appearance:none}
+::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}
+summary{display:list-item}
+blockquote,dl,dd,h1,h2,h3,h4,h5,h6,hr,figure,p,pre{margin:0}
+fieldset{margin:0;padding:0}
+legend{padding:0}
+ol,ul,menu{list-style:none;margin:0;padding:0}
+dialog{padding:0}
+textarea{resize:vertical}
+input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}
+button,[role="button"]{cursor:pointer}
+:disabled{cursor:default}
+img,svg,video,canvas,audio,iframe,embed,object{display:block;vertical-align:middle}
+img,video{max-width:100%;height:auto}
+[hidden]:where(:not([hidden="until-found"])){display:none}
+*,::before,::after,::backdrop{--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-scale-x:1;--tw-scale-y:1;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000}
+'''.replace('%(sans)s', FONT_FAMILY['sans'])
+
+
+def collect_classes():
+    found = set()
+    files = []
+    for source in SOURCES:
+        if os.path.isfile(source):
+            files.append(source)
+            continue
+        for base, _, names in os.walk(source):
+            files += [os.path.join(base, n) for n in names if n.endswith('.twig')]
+    token = re.compile(r'[^\s"\'`<>{}=]+')
+    attr = re.compile(r'class(?:Name)?\s*=\s*"([^"]*)"|class(?:Name)?\s*=\s*\'([^\']*)\'|data-tw="([^"]*)"|\btw\(\s*\'([^\']*)\'')
+    for path in sorted(files):
+        with open(path, encoding='utf-8') as fh:
+            text = fh.read()
+        chunks = [next(g for g in m.groups() if g is not None) for m in attr.finditer(text)]
+        # classes also live in Twig strings ('…' inside {% %}) and JS class lists
+        chunks += re.findall(r"'([^'\n]{2,400})'", text)
+        for chunk in chunks:
+            for t in token.findall(chunk):
+                t = t.strip(',;()')
+                if t:
+                    found.add(t)
+    return found
+
+
+def main():
+    classes = collect_classes()
+    rules = []
+    for cls in classes:
+        rule = build_rule(cls)
+        if rule:
+            rules.append(rule)
+    rules.sort(key=lambda r: (r[0], r[1], r[2], r[3], r[4]))
+
+    out = [PREFLIGHT]
+    with open(INPUT, encoding='utf-8') as fh:
+        out.append(fh.read().strip() + '\n')
+    current = None
+    buffer = []
+    for screen, _, _, _, selector, body in rules:
+        if screen != current:
+            if current:
+                buffer.append('}')
+            current = screen
+            if screen:
+                buffer.append('@media (min-width:%dpx){' % SCREENS[screen - 1][1])
+        buffer.append(f'{selector}{{{body}}}')
+    if current:
+        buffer.append('}')
+    out.append('\n'.join(buffer) + '\n')
+
+    css = '\n'.join(out)
+    with open(OUTPUT, 'w', encoding='utf-8') as fh:
+        fh.write(css)
+
+    if '-v' in sys.argv:
+        known = {r[4] for r in rules}
+        unknown = sorted(c for c in classes if build_rule(c) is None and re.fullmatch(r'-?([a-z0-9]+:)*-?[a-z][a-z0-9-]*(-[\w./\[\]%#,()]+)?', c) and '-' in c)
+        print('unknown-looking tokens:', ' '.join(unknown))
+    print(f'{OUTPUT}: {len(rules)} utilities, {len(css) // 1024} KB')
+
+
+if __name__ == '__main__':
+    main()

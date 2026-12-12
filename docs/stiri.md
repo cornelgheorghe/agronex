@@ -34,10 +34,10 @@ totuși, prin portalul oportunitati-ue.gov.ro, cu link la pagina AFIR a fiecăru
    așteaptă un minut, verifică paginile /finantari și /evenimente, apoi schimbă frecvența la „Once Per Hour” (minutul 17, de exemplu):
 
    ```
-   /usr/local/bin/php /home/fdjucanz/agronex/bin/console app:news:fetch --no-debug -v >> /home/fdjucanz/agronex/var/news-cron.log 2>&1; /usr/local/bin/php /home/fdjucanz/agronex/bin/console app:funding:fetch --no-debug -v >> /home/fdjucanz/agronex/var/news-cron.log 2>&1; /usr/local/bin/php /home/fdjucanz/agronex/bin/console app:events:fetch --no-debug -v >> /home/fdjucanz/agronex/var/news-cron.log 2>&1
+   /usr/local/bin/php /home/fdjucanz/agronex/bin/console app:news:fetch --no-debug -v >> /home/fdjucanz/agronex/var/news-cron.log 2>&1; /usr/local/bin/php /home/fdjucanz/agronex/bin/console app:funding:fetch --no-debug -v >> /home/fdjucanz/agronex/var/news-cron.log 2>&1; /usr/local/bin/php /home/fdjucanz/agronex/bin/console app:events:fetch --no-debug -v >> /home/fdjucanz/agronex/var/news-cron.log 2>&1; /usr/local/bin/php /home/fdjucanz/agronex/bin/console app:market:fetch --no-debug -v >> /home/fdjucanz/agronex/var/news-cron.log 2>&1
    ```
 
-   (O singură linie de cron, cu cele trei comenzi despărțite de `;`, ca fiecare să ruleze și dacă una dă eroare.)
+   (O singură linie de cron, cu cele patru comenzi despărțite de `;`, ca fiecare să ruleze și dacă una dă eroare.)
 
    Dacă celelalte cron-uri folosesc altă cale de PHP (de exemplu `/opt/cpanel/ea-php83/root/usr/bin/php`), folosește-o
    pe aceea: trebuie să fie PHP 8.3. Mediul (`APP_ENV=prod`) vine din `.env.local`, ca pentru site.
@@ -57,3 +57,24 @@ următoare, ca să nu încărcăm site-ul APIA cu multe cereri deodată.
   cu noul certificat intermediar (adresa lui apare în certificatul site-ului, la „CA Issuers”).
 - **„403” / „WAF Forbidden”:** site-ul sursei a blocat serverul. Se poate verifica manual rulând comanda din consolă
   cu `-v`, care afișează rezultatul fiecărei surse.
+
+## Prețuri, curs și vreme (pagina /piata și homepage)
+
+`app:market:fetch` (în aceeași linie de cron) aduce trei lucruri și le salvează în `var/data/market.json`,
+fără bază de date:
+
+- **Prețuri cereale și oleaginoase:** Comisia Europeană, Agri-food Data Portal
+  (`ec.europa.eu/agrifood/api`, prețurile raportate de România, săptămânal). Datele Comisiei se pot refolosi
+  cu citarea sursei, care apare sub tabel.
+- **Cursul euro:** Banca Centrală Europeană (`data-api.ecb.europa.eu`, cursul de referință zilnic).
+- **Vremea și umiditatea solului** pentru cinci regiuni: Open-Meteo (`api.open-meteo.com`), licență CC BY 4.0,
+  atribuirea apare sub widget. **Atenție:** varianta gratuită a Open-Meteo este doar pentru uz necomercial.
+  Când pornesc reclamele (vezi `publicitate.md`), site-ul devine comercial și trebuie un abonament API Open-Meteo
+  sau altă sursă de prognoză.
+
+Toate cererile pleacă de pe server; browserul vizitatorului nu contactează niciun serviciu extern. Dacă o sursă
+nu răspunde, rămân valorile salvate: prețurile cel mult 21 de zile, cursul 7 zile, vremea 12 ore. După aceea,
+căsuțele respective dispar de pe pagină, în loc să arate date vechi.
+
+Sumele pe hectar APIA (calculatorul și pagina /apia) nu vin dintr-un cron: sunt în `config/apia.yaml`, cu actul
+oficial din care provin. La o campanie nouă se actualizează fișierul.

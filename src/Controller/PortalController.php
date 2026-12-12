@@ -7,6 +7,8 @@ use App\Repository\NewsRepository;
 use App\Repository\FundingRepository;
 use App\News\NewsFetcher;
 use App\Events\EventCalendar;
+use App\Apia\ApiaCampaign;
+use App\Market\MarketData;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\{Request,Response};
@@ -14,27 +16,31 @@ use Symfony\Component\HttpKernel\Exception\{HttpException,ServiceUnavailableHttp
 use Symfony\Component\Routing\Attribute\Route;
 class PortalController extends AbstractController {
  public function __construct(private CatalogService $catalog,private EntryRepository $repo,private CommunityService $community,private ?LoggerInterface $logger=null) {}
- #[Route('/',name:'home')] public function home(NewsRepository $news,NewsFetcher $fetcher,FundingRepository $funding,EventCalendar $calendar): Response {
-  $labels=$fetcher->labels();
-  try { $latest=$news->latest(array_keys($labels),7); $newsWeek=$news->countSince(new \DateTimeImmutable('-7 days')); }
-  catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('News unavailable: {reason}',['reason'=>$e->getMessage()]); $latest=[]; $newsWeek=null; }
-  try { $open=$funding->calls(FundingRepository::OPEN,200); $programs=\array_slice($funding->programs(),0,4); }
-  catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('Funding calls unavailable: {reason}',['reason'=>$e->getMessage()]); $open=null; $programs=[]; }
-  // Deadlines within 30 days go in the farming calendar, next to the events.
+ #[Route('/',name:'home')] public function home(FundingRepository $funding,EventCalendar $calendar,ApiaCampaign $apia,MarketData $market): Response {
+  try { $open=$funding->calls(FundingRepository::OPEN,200); $upcoming=$funding->calls(FundingRepository::UPCOMING,10); }
+  catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('Funding calls unavailable: {reason}',['reason'=>$e->getMessage()]); $open=null; $upcoming=[]; }
   $soonLimit=date('Y-m-d H:i:s',strtotime('+30 days'));
   $closingSoon=array_values(array_filter($open??[],static fn(array $c)=>$c['closes_at']!==null&&$c['closes_at']<=$soonLimit));
   $events=$calendar->page('');
-  $agenda=[];
-  foreach($closingSoon as $c){ $agenda[]=['kind'=>'deadline','date'=>$c['closes_at'],'title'=>$c['title'],'note'=>$c['program'],'url'=>$this->generateUrl('funding').'#apeluri','external'=>false]; }
-  foreach(\array_slice($events['upcoming'],0,6) as $e){ $agenda[]=['kind'=>'event','date'=>$e['starts_at'],'end'=>$e['ends_at'],'title'=>$e['title'],'note'=>$e['place'],'url'=>$e['url'],'external'=>true]; }
-  usort($agenda,static fn(array $a,array $b)=>$a['date']<=>$b['date']);
-  foreach(\array_slice($latest,0,3,true) as $i=>$item){ $latest[$i]['illustration']=\App\News\Illustration::forTitle($item['title']); }
+  $fairs=array_values(array_filter($events['upcoming'],static fn(array $e)=>$e['kind']==='targ'));
+  $prices=array_values(array_filter($market->prices(),static fn(array $p)=>\in_array($p['key'],['wheat','maize','sunflower','rapeseed'],true)));
   return $this->render('home.html.twig',[
-   'news'=>$latest,'labels'=>$labels,'programs'=>$programs,
-   'agenda'=>\array_slice($agenda,0,5),
-   'open_calls'=>\array_slice($open??[],0,5),
-   'stats'=>['open'=>$open===null?null:\count($open),'soon'=>$open===null?null:\count($closingSoon),'events'=>$events['counts'][''],'news'=>$newsWeek],
+   'apia'=>$apia->all(),'payments'=>$apia->payments(),'biss'=>$apia->scheme('BISS'),
+   'open_count'=>$open===null?null:\count($open),'soon_count'=>\count($closingSoon),
+   'calls'=>\array_slice([...($open??[]),...$upcoming],0,4),'calls_total'=>\count($open??[])+\count($upcoming),
+   'wheat'=>$market->price('wheat'),'prices'=>$prices,'weather'=>$market->weather(),'rate'=>$market->rate(),
+   'next_fair'=>$fairs[0]??($events['upcoming'][0]??null),
+   'events'=>\array_slice($events['upcoming'],0,3),'events_total'=>$events['counts'][''],
   ]);
+ }
+ #[Route('/apia',name:'apia')] public function apia(ApiaCampaign $apia,NewsRepository $news,NewsFetcher $fetcher): Response {
+  $labels=$fetcher->labels();
+  try { $items=$news->latest(isset($labels['apia'])?['apia']:array_keys($labels),12); }
+  catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('News unavailable: {reason}',['reason'=>$e->getMessage()]); $items=null; }
+  return $this->render('apia.html.twig',['apia'=>$apia->all(),'payments'=>$apia->payments(),'news'=>$items,'labels'=>$labels]);
+ }
+ #[Route('/piata',name:'market')] public function market(MarketData $market): Response {
+  return $this->render('market.html.twig',['prices'=>$market->prices(),'weather'=>$market->weather(),'rate'=>$market->rate(),'prices_saved'=>$market->savedAt('prices'),'weather_saved'=>$market->savedAt('weather')]);
  }
  #[Route('/organizatii',name:'organizations')] public function organizations(Request $r): Response { return $this->render('listing.html.twig',['heading'=>'Descoperă organizații','kind'=>'organizations','items'=>$this->catalog->list('organizations',$r->query->getString('q'),$r->query->getString('region')),'catalog_down'=>$this->catalog->isUnavailable()]); }
  #[Route('/finantari',name:'funding')] public function funding(Request $r,NewsRepository $news,NewsFetcher $fetcher,FundingRepository $funding): Response {

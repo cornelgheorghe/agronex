@@ -1,98 +1,92 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Evenimente agricole — AgroNex{% endblock %}
+{% block title %}Evenimente agricole, târguri și sesiuni de informare — AgroNex{% endblock %}
+{% block description %}Calendarul târgurilor și conferințelor agricole din România și al sesiunilor oficiale de informare despre finanțări pentru agricultură și dezvoltare rurală.{% endblock %}
 
-{# "4 mar. 2027, 10:00–13:00", "27–31 oct. 2027", "28 oct. – 1 nov. 2026" #}
-{% macro when(e) %}
-  {%- set months = ['ian.', 'feb.', 'mar.', 'apr.', 'mai', 'iun.', 'iul.', 'aug.', 'sept.', 'oct.', 'nov.', 'dec.'] -%}
-  {%- set s = e.starts_at -%}
-  {%- set en = e.ends_at -%}
-  {%- if s|date('Y-m-d') == en|date('Y-m-d') -%}
-    {{ s|date('j') }} {{ months[s|date('n') - 1] }} {{ s|date('Y') }}
-    {%- if not e.all_day %}, {{ s|date('H:i') }}{% if en|date('H:i') != s|date('H:i') %}–{{ en|date('H:i') }}{% endif %}{% endif -%}
-  {%- elseif s|date('Y-m') == en|date('Y-m') -%}
-    {{ s|date('j') }}–{{ en|date('j') }} {{ months[s|date('n') - 1] }} {{ s|date('Y') }}
-  {%- elseif s|date('Y') == en|date('Y') -%}
-    {{ s|date('j') }} {{ months[s|date('n') - 1] }} – {{ en|date('j') }} {{ months[en|date('n') - 1] }} {{ en|date('Y') }}
-  {%- else -%}
-    {{ s|date('j') }} {{ months[s|date('n') - 1] }} {{ s|date('Y') }} – {{ en|date('j') }} {{ months[en|date('n') - 1] }} {{ en|date('Y') }}
-  {%- endif -%}
-{% endmacro %}
+{% block hero %}
+  {% set next = months is empty ? null : (months|first).events|first %}
+  {% set side %}
+    <div class="grid grid-cols-2 gap-3.5">
+      {% for item in [
+        {key: '', label: 'Evenimente anunțate', icon: 'calendar-days', tone: 'bg-emerald-500/20 text-emerald-300'},
+        {key: 'targuri', label: 'Târguri și conferințe', icon: 'ticket', tone: 'bg-harvest-500/20 text-harvest-400'},
+        {key: 'sesiuni', label: 'Sesiuni de informare', icon: 'users', tone: 'bg-sky-500/20 text-sky-300'}
+      ] %}
+        <a href="{{ path('events', {tip: item.key ?: null}) }}#calendar" class="bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 p-4 rounded-2xl transition">
+          <span class="inline-flex p-2 rounded-xl {{ item.tone }}">{{ icon(item.icon, 'w-5 h-5') }}</span>
+          <p class="text-xs text-forest-200 mt-2">{{ item.label }}</p>
+          <p class="font-display text-xl font-bold text-white mt-0.5">{{ counts[item.key] }}</p>
+        </a>
+      {% endfor %}
+      <div class="bg-white/10 backdrop-blur-md border border-white/15 p-4 rounded-2xl">
+        <span class="inline-flex p-2 rounded-xl bg-purple-500/20 text-purple-300">{{ icon('calendar-check', 'w-5 h-5') }}</span>
+        <p class="text-xs text-forest-200 mt-2">{{ next and next.live ? 'În desfășurare acum' : 'Următorul eveniment' }}</p>
+        <p class="font-display text-xl font-bold text-white mt-0.5">{{ next ? next.starts_at|ro_date : '–' }}</p>
+        {% if next %}<p class="text-xs text-forest-200 mt-1 truncate" title="{{ next.title }}">{{ next.title }}</p>{% endif %}
+      </div>
+    </div>
+  {% endset %}
+  {% include 'parts/page_hero.html.twig' with {icon: 'calendar-days', badge: 'Calendar național • actualizat automat', title: 'Evenimente, Târguri', highlight: '& Zilele Câmpului', text: 'Târgurile și conferințele agricole importante din țară și sesiunile oficiale de informare despre finanțări pentru agricultură, alimentație și dezvoltare rurală.', side: side} %}
+{% endblock %}
 
 {% block body %}
-{% import _self as fmt %}
-{% set kinds = {targ: 'Târg', conferinta: 'Conferință', sesiune: 'Sesiune de informare'} %}
-{% set short_months = ['ian', 'feb', 'mar', 'apr', 'mai', 'iun', 'iul', 'aug', 'sep', 'oct', 'nov', 'dec'] %}
-<section class="events-intro">
-  <div class="eyebrow">AgroNex / Evenimente</div>
-  <h1>Evenimente agricole</h1>
-  <p class="page-lead">Târgurile și conferințele agricole importante din țară și sesiunile oficiale de informare despre finanțări pentru agricultură, alimentație și dezvoltare rurală.</p>
-</section>
+  <section id="calendar" class="scroll-mt-24" aria-labelledby="calendar-title">
+    {% set filters_html %}
+      <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" aria-label="Tipul evenimentelor">
+        {% for key, label in {'': 'Toate', targuri: 'Târguri & Conferințe', sesiuni: 'Sesiuni de Informare'} %}
+          <a href="{{ path('events', {tip: key ?: null}) }}#calendar"{% if filter == key %} aria-current="page"{% endif %} class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap {{ filter == key ? 'bg-forest-700 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">{{ label }} ({{ counts[key] }})</a>
+        {% endfor %}
+      </nav>
+    {% endset %}
+    {% include 'parts/section_head.html.twig' with {tone: 'purple', label: 'Calendar Național', title: 'Evenimentele care urmează', heading_id: 'calendar-title', text: 'Apasă pe „Adaugă în Calendar” pentru a salva evenimentul în agenda ta.', aside: filters_html} %}
 
-<section id="calendar">
-  <nav class="segmented" aria-label="Tipul evenimentelor">
-    {% for key, label in {'': ['Toate', 'Toate'], targuri: ['Târguri și conferințe', 'Târguri'], sesiuni: ['Sesiuni de informare', 'Sesiuni']} %}
-      <a href="{{ path('events', {tip: key ?: null}) }}"{% if filter == key %} class="is-active" aria-current="page"{% endif %}><span class="label-long">{{ label[0] }}</span><span class="label-short" aria-hidden="true">{{ label[1] }}</span> <span class="count">{{ counts[key] }}</span></a>
-    {% endfor %}
-  </nav>
+    {% if portal_down %}
+      <p class="mb-6 flex items-start gap-2.5 p-4 rounded-2xl bg-amber-50/70 border border-amber-200/60 text-sm text-slate-800" role="status">{{ icon('circle-alert', 'w-5 h-5 text-harvest-600 shrink-0') }} Sesiunile de informare nu se pot încărca momentan. Te rugăm să revii în câteva minute.</p>
+    {% endif %}
 
-  {% if portal_down %}
-    <p class="notice events-notice" role="status">Sesiunile de informare nu se pot încărca momentan. Te rugăm să revii în câteva minute.</p>
-  {% endif %}
+    {% if months is empty %}
+      <div class="bg-white p-8 rounded-3xl text-center text-slate-500 border border-slate-200">
+        {% if filter == 'sesiuni' %}Nu este anunțată nicio sesiune de informare despre finanțări agricole deocamdată. Lista se actualizează automat în fiecare oră.{% else %}Nu avem evenimente anunțate deocamdată.{% endif %}
+      </div>
+    {% endif %}
 
-  {% if months is empty %}
-    <p class="notice events-notice" role="status">
-      {% if filter == 'sesiuni' %}Nu este anunțată nicio sesiune de informare despre finanțări agricole deocamdată. Lista se actualizează automat în fiecare oră.
-      {% else %}Nu avem evenimente anunțate deocamdată.{% endif %}
-    </p>
-  {% endif %}
-
-  {% for month in months %}
-    <h2 class="event-month">{{ month.label }}</h2>
-    <ol class="event-list">
-      {% for e in month.events %}
-        <li class="event">
-          <div class="event__date" aria-hidden="true">
-            <span class="event__day">{{ e.starts_at|date('j') }}{% if e.ends_at|date('Y-m') == e.starts_at|date('Y-m') and e.ends_at|date('j') != e.starts_at|date('j') %}–{{ e.ends_at|date('j') }}{% endif %}</span>
-            <span class="event__mon">{{ short_months[e.starts_at|date('n') - 1] }}</span>
+    <div class="space-y-10">
+      {% for month in months %}
+        <div>
+          <h3 id="luna-{{ (month.events|first).starts_at|date('Y-m') }}" class="scroll-mt-24 flex items-center gap-3 font-display font-bold text-lg text-slate-900 mb-4">
+            <span class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">{{ icon('calendar', 'w-4 h-4') }}</span>
+            {{ month.label }}
+            <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">{{ month.events|length }}</span>
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            {% for event in month.events %}{% include 'parts/event_card.html.twig' %}{% endfor %}
           </div>
-          <div class="event__body">
-            <div class="event__tags">
-              <span class="event-kind event-kind--{{ e.kind }}">{{ kinds[e.kind] }}</span>
-              {% if e.live %}<span class="badge badge--live">În desfășurare</span>{% endif %}
-              {% if e.attendance == 'online' %}<span class="event-tag">Online</span>{% elseif e.attendance == 'hybrid' %}<span class="event-tag">Online și fizic</span>{% endif %}
-              {% if not e.confirmed %}<span class="event-tag event-tag--warn">Dată neconfirmată</span>{% endif %}
-            </div>
-            <h3><a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.title }}</a></h3>
-            <p class="event__meta">
-              <span>{{ fmt.when(e) }}</span>
-              {% if e.place %}<span>{{ e.place }}</span>{% endif %}
-              {% if e.organizer %}<span>{{ e.organizer }}</span>{% endif %}
-            </p>
-            {% if e.summary %}<p class="event__summary">{{ e.summary }}</p>{% endif %}
-          </div>
-        </li>
+        </div>
       {% endfor %}
-    </ol>
-  {% endfor %}
+    </div>
+  </section>
+
+  {% include '_ad.html.twig' with {slot: 'billboard'} %}
 
   {% if recent is not empty %}
-    <h2 class="event-month event-month--past">Au avut loc recent</h2>
-    <ul class="event-past">
-      {% for e in recent %}
-        <li>
-          <span class="event-past__date">{{ fmt.when(e) }}</span>
-          <a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.title }}</a>
-          <span class="event-past__kind">{{ kinds[e.kind] }}</span>
-        </li>
-      {% endfor %}
-    </ul>
+    <section aria-labelledby="recent-title">
+      {% include 'parts/section_head.html.twig' with {label: 'Arhivă', title: 'Au avut loc recent', heading_id: 'recent-title'} %}
+      {% set kinds = {targ: 'Târg & Expoziție', conferinta: 'Conferință', sesiune: 'Sesiune de Informare'} %}
+      <div class="bg-white rounded-3xl shadow-soft border border-slate-200/80 divide-y divide-slate-100">
+        {% for e in recent %}
+          <div data-past-event class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-5 hover:bg-slate-50/80 transition first:rounded-t-3xl last:rounded-b-3xl">
+            <span class="text-xs font-semibold text-slate-500 sm:w-44 shrink-0">{{ ro_range(e.starts_at, e.ends_at, e.all_day) }}</span>
+            <a href="{{ e.url }}" target="_blank" rel="noopener" class="font-semibold text-slate-800 hover:text-forest-700 transition flex-1">{{ e.title }}</a>
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 self-start sm:self-center">{{ kinds[e.kind] }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
   {% endif %}
 
-  <p class="news-foot">
+  <p class="text-[11px] text-slate-400 leading-relaxed">
     Târgurile și conferințele sunt adăugate de echipa AgroNex, cu datele verificate pe site-urile organizatorilor.
-    Sesiunile de informare vin din calendarul <a href="https://oportunitati-ue.gov.ro/evenimente/" target="_blank" rel="noopener">oportunitati-ue.gov.ro</a> (Ministerul Investițiilor și Proiectelor Europene){% if updated %}, actualizat la {{ updated|date('d.m.Y, H:i') }}{% endif %}.
+    Sesiunile de informare vin din calendarul <a class="underline hover:text-forest-700" href="https://oportunitati-ue.gov.ro/evenimente/" target="_blank" rel="noopener">oportunitati-ue.gov.ro</a> (Ministerul Investițiilor și Proiectelor Europene){% if updated %}, actualizat la {{ updated|date('d.m.Y, H:i') }}{% endif %}.
     Verifică întotdeauna detaliile pe pagina evenimentului.
   </p>
-</section>
 {% endblock %}

@@ -1,0 +1,67 @@
+{# Cereal and oilseed prices (mockup "Cotații Cereale & Oleaginoase"). Needs: prices, rate; optional: span (grid classes) #}
+{% set marks = {
+  wheat: ['GR', 'bg-amber-100 text-amber-700'], wheat_muntenia: ['GR', 'bg-amber-100 text-amber-700'], wheat_banat: ['GR', 'bg-amber-100 text-amber-700'], wheat_oltenia: ['GR', 'bg-amber-100 text-amber-700'],
+  feed_wheat: ['GF', 'bg-amber-100 text-amber-700'], maize: ['PR', 'bg-yellow-100 text-yellow-700'], maize_muntenia: ['PR', 'bg-yellow-100 text-yellow-700'], maize_banat: ['PR', 'bg-yellow-100 text-yellow-700'],
+  sunflower: ['FS', 'bg-orange-100 text-orange-700'], rapeseed: ['RP', 'bg-emerald-100 text-emerald-700'], barley: ['OR', 'bg-sky-100 text-sky-700'], soya: ['SO', 'bg-purple-100 text-purple-700']
+} %}
+<div class="{{ span|default('lg:col-span-7') }} bg-white rounded-3xl p-6 sm:p-7 shadow-soft border border-slate-200/80">
+  <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+    <div>
+      <h3 class="font-display font-bold text-lg text-slate-900">Cotații Cereale & Oleaginoase</h3>
+      <p class="text-xs text-slate-500">Prețuri medii săptămânale (LEI / Tonă)</p>
+    </div>
+    <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full whitespace-nowrap">
+      <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Port Constanța / Siloz
+    </span>
+  </div>
+
+  {% if prices is empty %}
+    <p class="p-6 rounded-2xl bg-slate-50 text-sm text-slate-500 text-center">Cotațiile se actualizează automat din datele Comisiei Europene. Revino în curând.</p>
+  {% else %}
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse">
+        <thead>
+          <tr class="border-b border-slate-100 text-xs uppercase text-slate-400">
+            <th class="py-3 font-semibold">Cultură Agricolă</th>
+            <th class="py-3 font-semibold">Preț Mediu</th>
+            <th class="py-3 font-semibold">Variație Săpt.</th>
+            <th class="py-3 font-semibold text-right">Tendință</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-sm">
+          {% for p in prices %}
+            {% set mark = marks[p.key] ?? ['–', 'bg-slate-100 text-slate-600'] %}
+            {% set tone = p.trend == 'up' ? 'emerald' : (p.trend == 'down' ? 'rose' : 'slate') %}
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3.5 pr-3 font-semibold text-slate-900">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-8 h-8 rounded-lg {{ mark[1] }} flex items-center justify-center font-bold text-xs shrink-0">{{ mark[0] }}</span>
+                  <div>
+                    <p>{{ p.label }}</p>
+                    <p class="text-[11px] font-normal text-slate-400">{{ p.note }}</p>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3.5 pr-3 font-bold text-slate-900 whitespace-nowrap">
+                {% if p.lei is not null %}{{ p.lei|ro_number }} Lei/t{% else %}{{ p.eur|ro_number(2) }} €/t{% endif %}
+                {% if p.lei is not null %}<p class="text-[11px] font-normal text-slate-400">{{ p.eur|ro_number(2) }} €/t</p>{% endif %}
+              </td>
+              <td class="py-3.5 pr-3 font-semibold whitespace-nowrap {{ tone == 'emerald' ? 'text-emerald-600' : (tone == 'rose' ? 'text-rose-600' : 'text-slate-500') }}">
+                {% if p.change_pct is null %}–{% else %}
+                  {{ p.change_eur >= 0 ? '+' : '−' }}{% if p.change_lei is not null %}{{ p.change_lei|abs|ro_number }} Lei{% else %}{{ p.change_eur|abs|ro_number(2) }} €{% endif %} ({{ p.change_pct >= 0 ? '+' : '−' }}{{ p.change_pct|abs|ro_number(1) }}%)
+                  <p class="text-[11px] font-normal text-slate-400">față de {{ p.previous_week|ro_date }}</p>
+                {% endif %}
+              </td>
+              <td class="py-3.5 text-right">
+                <span class="inline-flex items-center gap-1 text-xs font-semibold {{ {emerald: 'bg-emerald-50 text-emerald-700', rose: 'bg-rose-50 text-rose-700', slate: 'bg-slate-100 text-slate-600'}[tone] }} px-2.5 py-1 rounded-lg whitespace-nowrap">
+                  {% if p.trend == 'up' %}{{ icon('trending-up', 'w-3.5 h-3.5') }} Creștere{% elseif p.trend == 'down' %}{{ icon('trending-down', 'w-3.5 h-3.5') }} Scădere{% else %}{{ icon('minus', 'w-3.5 h-3.5') }} Stabil{% endif %}
+                </span>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="text-[11px] text-slate-400 mt-4 leading-relaxed">Sursa: Comisia Europeană, Agri-food Data Portal — prețuri raportate de România pentru săptămâna din {{ (prices|first).week|ro_date }}. FOB = franco la bordul navei în port.{% if rate %} Conversie la cursul BCE din {{ rate.date|ro_date }}: {{ rate.value|ro_number(4) }} lei/€.{% endif %}</p>
+  {% endif %}
+</div>

@@ -53,6 +53,20 @@ services:
     App\Events\:
         resource: '../src/Events/'
 
+    # Market prices and regional weather (cron app:market:fetch) and the APIA campaign (config/apia.yaml)
+    App\Market\:
+        resource: '../src/Market/'
+
+    App\Apia\:
+        resource: '../src/Apia/'
+
+    # Page frame data (Twig global "site"), icons and formats for the templates
+    App\Site\:
+        resource: '../src/Site/'
+
+    App\Twig\:
+        resource: '../src/Twig/'
+
     App\Command\:
         resource: '../src/Command/'
 

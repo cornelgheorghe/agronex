@@ -4,19 +4,22 @@
   or listen for the "agronex:consent" event. See docs/gdpr.md.
 #}
 {% set consent_given = app.request.cookies.get('agronex_consent', '') matches '/^v1\\.s[01]\\.m[01]$/' %}
-<section class="consent" id="consent" aria-labelledby="consent-title"{% if consent_given %} hidden{% endif %}>
-  <h2 id="consent-title" class="consent__title">Cookie-uri pe AgroNex</h2>
-  <p>Folosim cookie-uri necesare ca site-ul să funcționeze: autentificare, formulare, securitate. Cookie-urile de statistici și de publicitate le folosim doar dacă ești de acord. Îți poți schimba oricând alegerea din subsolul paginii. Detalii în <a href="{{ path('cookies') }}">Politica de cookie-uri</a>.</p>
-  <form class="consent__choices" id="consent-choices" hidden>
-    <label><input type="checkbox" checked disabled> <span><b>Necesare</b> Fără ele site-ul nu funcționează. Sunt mereu active.</span></label>
-    <label><input type="checkbox" name="s"> <span><b>Statistici</b> Ne arată câți vizitatori avem și ce pagini citesc, de exemplu pentru auditul de trafic SATI.</span></label>
-    <label><input type="checkbox" name="m"> <span><b>Publicitate</b> Reclame potrivite intereselor tale.</span></label>
+<section class="fixed inset-x-3 sm:inset-x-auto sm:right-4 bottom-20 lg:bottom-6 z-50 sm:max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200/80 p-5 sm:p-6 animate-[fadeIn_0.2s_ease-out]" id="consent" aria-labelledby="consent-title"{% if consent_given %} hidden{% endif %}>
+  <div class="flex items-center gap-3 mb-2">
+    <span class="w-9 h-9 rounded-xl bg-harvest-100 text-harvest-700 flex items-center justify-center">{{ icon('cookie', 'w-5 h-5') }}</span>
+    <h2 id="consent-title" class="font-display font-bold text-lg text-slate-900">Cookie-uri pe AgroNex</h2>
+  </div>
+  <p class="text-sm text-slate-600 leading-relaxed">Folosim cookie-uri necesare ca site-ul să funcționeze: autentificare, formulare, securitate. Cookie-urile de statistici și de publicitate le folosim doar dacă ești de acord. Îți poți schimba oricând alegerea din subsolul paginii. Detalii în <a class="font-semibold text-forest-700 underline underline-offset-2 hover:text-harvest-700" href="{{ path('cookies') }}">Politica de cookie-uri</a>.</p>
+  <form class="mt-4 space-y-2" id="consent-choices" hidden>
+    <label class="flex items-start gap-3 p-3 rounded-2xl border border-forest-200 bg-forest-50/50 text-sm"><input class="w-4 h-4 mt-0.5 accent-forest-700" type="checkbox" checked disabled> <span><b class="block text-slate-900">Necesare</b> <span class="text-slate-500 text-xs">Fără ele site-ul nu funcționează. Sunt mereu active.</span></span></label>
+    <label class="flex items-start gap-3 p-3 rounded-2xl border border-slate-200 hover:border-forest-300 transition cursor-pointer text-sm"><input class="w-4 h-4 mt-0.5 accent-forest-700" type="checkbox" name="s"> <span><b class="block text-slate-900">Statistici</b> <span class="text-slate-500 text-xs">Ne arată câți vizitatori avem și ce pagini citesc, de exemplu pentru auditul de trafic SATI.</span></span></label>
+    <label class="flex items-start gap-3 p-3 rounded-2xl border border-slate-200 hover:border-forest-300 transition cursor-pointer text-sm"><input class="w-4 h-4 mt-0.5 accent-forest-700" type="checkbox" name="m"> <span><b class="block text-slate-900">Publicitate</b> <span class="text-slate-500 text-xs">Reclame potrivite intereselor tale.</span></span></label>
   </form>
-  <div class="consent__actions">
-    <button type="button" class="button button--small" data-consent="reject">Refuz opționalele</button>
-    <button type="button" class="button button--small button--ghost" data-consent="settings" aria-controls="consent-choices" aria-expanded="false">Aleg eu</button>
-    <button type="button" class="button button--small" data-consent="save" hidden>Salvează alegerea</button>
-    <button type="button" class="button button--small" data-consent="accept">Accept toate</button>
+  <div class="mt-4 flex flex-wrap items-center gap-2">
+    <button type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition" data-consent="reject">Refuz opționalele</button>
+    <button type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition" data-consent="settings" aria-controls="consent-choices" aria-expanded="false">Aleg eu</button>
+    <button type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-forest-700 hover:bg-forest-800 text-white shadow-md transition" data-consent="save" hidden>Salvează alegerea</button>
+    <button type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-forest-700 hover:bg-forest-800 text-white shadow-md transition" data-consent="accept">Accept toate</button>
   </div>
 </section>
 <script>

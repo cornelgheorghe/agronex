@@ -3,14 +3,14 @@
 {% block title %}Politica de confidențialitate — AgroNex{% endblock %}
 {% block description %}Ce date personale prelucrează AgroNex, de ce, cât timp le păstrăm, cui le transmitem și cum îți exerciți drepturile.{% endblock %}
 
+{% block hero %}{% include 'parts/page_hero.html.twig' with {icon: 'shield-check', badge: 'AgroNex / Confidențialitate', title: 'Politica de confidențialitate'} %}{% endblock %}
+
 {% block body %}
 {% set op_email %}{% include 'legal/_operator.html.twig' with {value: operator.email, what: 'email pentru date personale'} %}{% endset %}
-<article class="legal">
-  <div class="eyebrow">AgroNex / Confidențialitate</div>
-  <h1>Politica de confidențialitate</h1>
-  <p class="legal__updated">Ultima actualizare: 12 decembrie 2026</p>
+<article class="bg-white rounded-3xl p-6 sm:p-10 shadow-soft border border-slate-200/80 prose-agro max-w-4xl mx-auto">
+  <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Ultima actualizare: 12 decembrie 2026</p>
 
-  <p class="page-lead">Pe scurt: păstrăm doar datele de care avem nevoie ca să-ți ținem contul și să protejăm site-ul. Nu le vindem, nu facem profiluri de reclamă fără acordul tău și le ștergem când nu mai sunt necesare.</p>
+  <p class="text-base sm:text-lg text-slate-700 font-medium leading-relaxed">Pe scurt: păstrăm doar datele de care avem nevoie ca să-ți ținem contul și să protejăm site-ul. Nu le vindem, nu facem profiluri de reclamă fără acordul tău și le ștergem când nu mai sunt necesare.</p>
 
   <h2 id="operator">Cine răspunde de datele tale</h2>
   <p>Operatorul datelor, adică cel care răspunde de ele, este {% include 'legal/_operator.html.twig' with {value: operator.name, what: 'nume și prenume'} %}{% if operator.cui %}, CUI {{ operator.cui }}{% endif %}{% if operator.address %}, {{ operator.address }}{% endif %}, care administrează AgroNex. Pentru orice întrebare sau cerere despre datele tale ne scrii la {% if operator.email %}<a href="mailto:{{ operator.email }}">{{ operator.email }}</a>{% else %}{{ op_email }}{% endif %}.</p>

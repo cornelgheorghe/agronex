@@ -37,4 +37,4 @@ se adaugă după înscriere, împreună cu bannerul de consimțământ.
 
 Source Serif 4 (licență SIL OFL, `public/fonts/OFL-SourceSerif4.txt`), găzduit pe site, nu încărcat de la Google:
 doar literele folosite în română, 48 KB. Textul folosește fontul sistemului (fără descărcare).
-La o schimbare în `public/style.css`, crește `assets_version` în `config/packages/twig.yaml`.
+După o schimbare de aspect, rulează `python3 bin/build-css` și crește `assets_version` în `config/packages/twig.yaml`.

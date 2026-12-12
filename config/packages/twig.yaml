@@ -3,8 +3,10 @@ twig:
         # off: no ad slots at all; placeholders: empty labelled slots of the
         # standard sizes (to show advertisers the layout). Set in .env.local.
         ads_mode: '%env(ADS_MODE)%'
-        # Bump when public/style.css changes, so browsers fetch the new file.
-        assets_version: '2026-12-12c'
+        # Bump when public/app.css or public/app.js change, so browsers fetch the new files.
+        assets_version: '2026-12-13a'
+        # Latest news, open calls and the eligibility list, around every page (src/Site/SiteData.php).
+        site: '@App\Site\SiteData'
         # Who is responsible for the personal data, shown in the privacy policy (docs/gdpr.md).
         # A private person needs only the name and email; cui and address are for a company or PFA.
         operator:

@@ -1,0 +1,57 @@
+{# Right column of the APIA module: payment stages and the documents checklist. Needs: apia, payments #}
+<div class="lg:col-span-5 flex flex-col gap-6">
+  <div class="bg-white rounded-3xl p-6 shadow-soft border border-slate-200/80">
+    <h3 class="font-display font-bold text-lg text-slate-900 flex items-center gap-2 mb-4">
+      {{ icon('clock', 'w-5 h-5 text-harvest-600') }}
+      <span>Stadiul Campaniei de Plăți</span>
+    </h3>
+    <div class="space-y-4">
+      {% for p in payments %}
+        {% set look = {
+          done: {chip: 'text-emerald-600 bg-emerald-50', bar: 'bg-emerald-500', text: 'Finalizat'},
+          running: {chip: 'text-harvest-700 bg-harvest-100', bar: 'bg-harvest-500', text: 'În desfășurare'},
+          upcoming: {chip: 'text-sky-700 bg-sky-50', bar: 'bg-sky-500', text: 'Din ' ~ p.from|ro_date}
+        }[p.state] %}
+        <div>
+          <div class="flex justify-between gap-3 text-xs font-semibold mb-1.5">
+            <span class="text-slate-700">{{ loop.index }}. {{ p.label }}</span>
+            <span class="{{ look.chip }} px-2 py-0.5 rounded-md whitespace-nowrap self-start">{{ look.text }}</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden" role="img" aria-label="{{ p.percent }}% din perioada de plată a trecut">
+            <div class="{{ look.bar }} h-full rounded-full" style="width: {{ p.percent }}%"></div>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">Perioada de plată: {{ p.from|ro_date(true) }} – {{ p.to|ro_date(true) }}{% if p.state == 'running' %} · au trecut {{ p.percent }}% din zile{% endif %}</p>
+        </div>
+      {% endfor %}
+      <div>
+        <div class="flex justify-between gap-3 text-xs font-semibold mb-1.5">
+          <span class="text-slate-700">{{ payments|length + 1 }}. Stadiul dosarului tău</span>
+          <span class="text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md whitespace-nowrap self-start">IPA Online</span>
+        </div>
+        <p class="text-xs text-slate-500 leading-relaxed">Plățile se fac pe măsura autorizării dosarelor. Stadiul cererii tale îl vezi în aplicația IPA Online sau la centrul APIA județean.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-3xl p-6 shadow-soft border border-slate-200/80 flex-1">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-display font-bold text-lg text-slate-900">Documente Necesare Dosar</h3>
+      <span class="text-xs text-slate-500">Verificare rapidă</span>
+    </div>
+    <ul class="space-y-2.5 text-sm">
+      {% for d in apia.documents %}
+        {% if d.highlight|default(false) %}
+          <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/60">
+            {{ icon('circle-alert', 'w-4 h-4 text-harvest-600 shrink-0 mt-0.5') }}
+            <span class="text-slate-800 font-medium">{{ d.text }}</span>
+          </li>
+        {% else %}
+          <li class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50">
+            {{ icon('circle-check-big', 'w-4 h-4 text-emerald-600 shrink-0 mt-0.5') }}
+            <span class="text-slate-700">{{ d.text }}</span>
+          </li>
+        {% endif %}
+      {% endfor %}
+    </ul>
+  </div>
+</div>

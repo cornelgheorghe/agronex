@@ -1,0 +1,274 @@
+/* AgroNex: menu, eligibility window, APIA calculator, filters, regional weather,
+   "add to calendar" and notifications. No external scripts. */
+(function () {
+  'use strict';
+
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var fold = function (s) {
+    return String(s || '').toLowerCase()
+      .replace(/[ăâ]/g, 'a').replace(/î/g, 'i').replace(/[șş]/g, 's').replace(/[țţ]/g, 't');
+  };
+  var formatRo = function (n) { return Math.round(n).toLocaleString('ro-RO'); };
+  var escapeHtml = function (s) {
+    return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  };
+
+  /* ---------- Notification (instead of alert) ---------- */
+  var toastTimeout;
+  function showToast(message) {
+    var toast = $('#toastNotification');
+    if (!toast) return;
+    $('#toastMessage').textContent = message;
+    toast.classList.remove('hidden');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(function () { toast.classList.add('hidden'); }, 3800);
+  }
+  window.agronexToast = showToast;
+
+  /* ---------- Mobile menu ---------- */
+  var toggle = $('[data-menu-toggle]');
+  var drawer = $('#mobileDrawer');
+  function setMenu(open) {
+    if (!toggle || !drawer) return;
+    drawer.classList.toggle('hidden', !open);
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggle.setAttribute('aria-label', open ? 'Închide meniul' : 'Deschide meniul');
+    $('[data-menu-icon="open"]', toggle).hidden = open;
+    $('[data-menu-icon="close"]', toggle).hidden = !open;
+  }
+  if (toggle) {
+    toggle.addEventListener('click', function () { setMenu(drawer.classList.contains('hidden')); });
+    window.matchMedia('(min-width: 1280px)').addEventListener('change', function (e) { if (e.matches) setMenu(false); });
+  }
+
+  /* ---------- Eligibility window ---------- */
+  var modal = $('#eligibilityModal');
+  var lastFocus = null;
+  var eligibility = { calls: [], funding: '/finantari' };
+  try { eligibility = JSON.parse($('#eligibilityData').textContent); } catch (e) { /* keeps the defaults */ }
+
+  function openModal() {
+    lastFocus = document.activeElement;
+    $('#eligibilityResult').classList.add('hidden');
+    modal.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    $('#eligEntity').focus();
+  }
+  function closeModal() {
+    modal.classList.add('hidden');
+    document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  document.addEventListener('click', function (e) {
+    var open = e.target.closest('[data-eligibility-open]');
+    if (open && modal) { e.preventDefault(); setMenu(false); openModal(); return; }
+    if (e.target.closest('[data-eligibility-close]') || e.target === modal) closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (modal && !modal.classList.contains('hidden')) closeModal();
+    else setMenu(false);
+  });
+
+  var KEYWORDS = {
+    entity: {
+      pfa: ['intreprinderi individuale', 'intreprindere individuala', 'intreprinderi familiale', 'persoane fizice autorizate', 'persoana fizica autorizata', 'pfa'],
+      srl: ['imm', 'societat', 'intreprinderi mici', 'microintreprinder', 'companii', 'srl'],
+      coop: ['cooperativ', 'grup de producatori', 'grupuri de producatori', 'organizatii de producatori', 'asociatii'],
+      fizica: ['persoane fizice', 'persoana fizica', 'fermieri']
+    },
+    sector: {
+      vegetal: ['culturi', 'vegetal', 'legume', 'fructe', 'pomicol', 'viticol', 'cereale', 'motorina', 'teren'],
+      zootehnie: ['bovin', 'suin', 'ovin', 'caprin', 'zootehn', 'animale', 'crescator', 'pasari', 'lapte'],
+      apicultura: ['apicol', 'apicultor', 'albin', 'miere'],
+      acvacultura: ['acvacultur', 'pescuit', 'pescari', 'peste'],
+      procesare: ['procesare', 'industrie alimentara', 'prelucrare', 'alimentar']
+    },
+    goal: {
+      sprijin: ['ajutor de stat', 'schema', 'sprijin', 'subventi', 'acciz', 'motorina', 'despagub', 'ajutor'],
+      instalare: ['tineri', 'tanar', 'instalare'],
+      utilaje: ['utilaje', 'echipamente', 'investitii', 'modernizare', 'tractoare'],
+      procesare: ['procesare', 'depozitare', 'valoare adaugata', 'conditionare'],
+      irigatii: ['irigat', 'apa']
+    }
+  };
+  function hits(text, words) { return words.some(function (w) { return text.indexOf(w) !== -1; }); }
+
+  var form = $('#eligibilityForm');
+  if (form) form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var entity = $('#eligEntity').value, age = $('#eligAge').value, sector = $('#eligSector').value, goal = $('#eligGoal').value;
+    var matches = eligibility.calls.map(function (call) {
+      var text = fold(call.text), who = fold(call.beneficiaries), score = 0;
+      if (age === 'over40' && /\btineri|\btanar/.test(fold(call.title))) return null;
+      if (who === '' || hits(who, KEYWORDS.entity[entity])) score += 1; else score -= 1;
+      if (hits(text, KEYWORDS.sector[sector])) score += 2;
+      if (hits(text, KEYWORDS.goal[goal])) score += 1;
+      if (age === 'under40' && /\btineri|\btanar/.test(text)) score += 1;
+      return score >= 2 ? { call: call, score: score } : null;
+    }).filter(Boolean).sort(function (a, b) { return b.score - a.score; }).slice(0, 4);
+
+    var list = $('#eligMatchList');
+    list.innerHTML = matches.map(function (m) {
+      return '<li><a class="font-semibold text-forest-800 hover:text-harvest-700 underline underline-offset-2" href="' + escapeHtml(m.call.url) + '" target="_blank" rel="noopener">' + escapeHtml(m.call.title) + '</a>'
+        + '<span class="block text-[11px] text-slate-500">' + escapeHtml(m.call.program + ' · ' + m.call.status) + '</span></li>';
+    }).join('');
+    if (matches.length) {
+      $('#eligMatchTitle').textContent = matches.length === 1 ? 'Am găsit un apel care ți se potrivește' : 'Am găsit ' + matches.length + ' apeluri care ți se potrivesc';
+      $('#eligMatchDesc').innerHTML = 'Condițiile exacte de eligibilitate sunt în ghidul fiecărui apel. <a class="font-semibold text-forest-700 underline" href="' + escapeHtml(eligibility.funding) + '">Vezi toate apelurile</a>.';
+    } else {
+      $('#eligMatchTitle').textContent = 'Niciun apel deschis nu se potrivește acum';
+      $('#eligMatchDesc').innerHTML = 'Lista se actualizează automat din oportunitati-ue.gov.ro. <a class="font-semibold text-forest-700 underline" href="' + escapeHtml(eligibility.funding) + '">Vezi toate apelurile deschise și în pregătire</a>.';
+    }
+    $('#eligibilityResult').classList.remove('hidden');
+  });
+
+  /* ---------- APIA calculator ---------- */
+  var calc = $('[data-apia-calc]');
+  if (calc) {
+    var input = $('#hectareInput', calc), slider = $('#hectareSlider', calc);
+    var rate = parseFloat(calc.dataset.rate);
+    var calculate = function () {
+      var ha = parseFloat(input.value) || 0, total = 0;
+      $$('[data-scheme]', calc).forEach(function (box) {
+        var maxFarm = parseFloat(box.dataset.maxFarm || '0'), maxHa = parseFloat(box.dataset.maxHa || '0');
+        var row = box.closest('label');
+        var allowed = !(maxFarm && ha > maxFarm);
+        box.disabled = box.dataset.mandatory === '1' || !allowed;
+        if (row) row.classList.toggle('opacity-50', !allowed);
+        if (!allowed || !box.checked) return;
+        total += (maxHa ? Math.min(ha, maxHa) : ha) * parseFloat(box.dataset.rate);
+      });
+      $('#totalEur', calc).textContent = formatRo(total) + ' €';
+      $('#totalLei', calc).textContent = formatRo(total * rate) + ' LEI';
+      calc.dataset.total = total.toFixed(2);
+    };
+    var sync = function (val) {
+      var ha = parseFloat(val);
+      if (isNaN(ha) || ha < 1) ha = 1;
+      if (ha > 5000) ha = 5000;
+      input.value = ha;
+      slider.value = Math.min(ha, 500);
+      calculate();
+    };
+    input.addEventListener('change', function () { sync(input.value); });
+    input.addEventListener('input', function () { if (input.value !== '') sync(input.value); });
+    slider.addEventListener('input', function () { sync(slider.value); });
+    $$('[data-scheme]', calc).forEach(function (box) { box.addEventListener('change', calculate); });
+    calculate();
+
+    var download = $('[data-calc-download]', calc);
+    if (download) download.addEventListener('click', function () {
+      var ha = parseFloat(input.value) || 0, lines = [];
+      lines.push('AgroNex — Fișă estimativă subvenții APIA, campania ' + calc.dataset.campaign);
+      lines.push('Suprafață eligibilă declarată: ' + ha + ' ha');
+      lines.push('');
+      $$('[data-scheme]', calc).forEach(function (box) {
+        if (!box.checked || box.disabled && box.dataset.mandatory !== '1') return;
+        var maxHa = parseFloat(box.dataset.maxHa || '0'), surface = maxHa ? Math.min(ha, maxHa) : ha;
+        lines.push('- ' + box.dataset.label + ': ' + surface + ' ha × ' + parseFloat(box.dataset.rate).toFixed(2).replace('.', ',') + ' €/ha = ' + formatRo(surface * parseFloat(box.dataset.rate)) + ' €');
+      });
+      var total = parseFloat(calc.dataset.total || '0');
+      lines.push('');
+      lines.push('Total estimat: ' + formatRo(total) + ' € ≈ ' + formatRo(total * rate) + ' lei (' + calc.dataset.rateLabel + ': ' + String(rate).replace('.', ',') + ' lei/€)');
+      lines.push('Avans (' + calc.dataset.advance + '%): ' + formatRo(total * calc.dataset.advance / 100) + ' €');
+      lines.push('');
+      lines.push('Sursa sumelor: ' + calc.dataset.source + '. Sume estimate; suma finală o stabilește APIA după controale.');
+      lines.push('Generat pe agronex.ro la ' + new Date().toLocaleDateString('ro-RO') + '.');
+      var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/plain;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'fisa-subventii-apia-' + calc.dataset.campaign + '.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      showToast('Fișa estimativă APIA a fost descărcată.');
+    });
+  }
+
+  /* ---------- Funding filters ---------- */
+  var filters = $('#fundFilters');
+  if (filters) {
+    var ON = ['bg-forest-700', 'text-white'], OFF = ['bg-white', 'text-slate-700', 'border', 'border-slate-200', 'hover:bg-slate-50'];
+    filters.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-fund-filter]');
+      if (!btn) return;
+      $$('[data-fund-filter]', filters).forEach(function (b) {
+        b.classList.remove.apply(b.classList, ON); b.classList.add.apply(b.classList, OFF);
+        b.setAttribute('aria-pressed', 'false');
+      });
+      btn.classList.remove.apply(btn.classList, OFF); btn.classList.add.apply(btn.classList, ON);
+      btn.setAttribute('aria-pressed', 'true');
+      var category = btn.dataset.fundFilter, shown = 0;
+      $$('#fundsGrid [data-category]').forEach(function (card) {
+        var show = category === 'toate' || card.dataset.category === category;
+        card.classList.toggle('hidden', !show);
+        if (show) shown++;
+      });
+      var empty = $('#fundsEmpty');
+      if (empty) empty.classList.toggle('hidden', shown > 0);
+    });
+  }
+
+  /* ---------- Regional weather ---------- */
+  var selector = $('#regionSelector');
+  if (selector) {
+    var regions = {};
+    try { regions = JSON.parse($('#weatherData').textContent); } catch (e) { /* none */ }
+    selector.addEventListener('change', function () {
+      var d = regions[selector.value];
+      if (!d) return;
+      $('#weatherRegionTitle').textContent = d.title;
+      $('#weatherTemp').textContent = d.temp;
+      $('#weatherDesc').textContent = d.desc;
+      $('#weatherIcon').innerHTML = d.icon;
+      $('#soilMoisture').textContent = d.soil;
+      $('#soilMoisture').className = 'font-bold text-sm mt-0.5 ' + d.soilClass;
+      $('#rainForecast').textContent = d.rain;
+      $('#windSpeed').textContent = d.wind;
+      $('#weatherPlace').textContent = d.place;
+      $('#agroAdvice').innerHTML = '<strong>Recomandare agronomică:</strong> ' + escapeHtml(d.advice);
+    });
+  }
+
+  /* ---------- Add an event to the calendar (.ics) ---------- */
+  var icsDate = function (value, allDay) {
+    var p = value.split(/[- :T]/);
+    return allDay ? p[0] + p[1] + p[2] : p[0] + p[1] + p[2] + 'T' + (p[3] || '00') + (p[4] || '00') + '00';
+  };
+  var icsText = function (s) { return String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n'); };
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-ics]');
+    if (!btn) return;
+    var d = btn.dataset, allDay = d.allDay === '1';
+    var end = d.end;
+    if (allDay) { var t = new Date(d.end.slice(0, 10) + 'T12:00:00'); t.setDate(t.getDate() + 1); end = t.toISOString().slice(0, 10); }
+    var lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AgroNex//Calendar//RO', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+      'UID:' + icsDate(d.start, false) + '-' + fold(d.title).replace(/[^a-z0-9]+/g, '-').slice(0, 40) + '@agronex.ro',
+      'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z',
+      (allDay ? 'DTSTART;VALUE=DATE:' : 'DTSTART;TZID=Europe/Bucharest:') + icsDate(d.start, allDay),
+      (allDay ? 'DTEND;VALUE=DATE:' : 'DTEND;TZID=Europe/Bucharest:') + icsDate(end, allDay),
+      'SUMMARY:' + icsText(d.title), 'LOCATION:' + icsText(d.place), 'URL:' + d.url, 'DESCRIPTION:' + icsText(d.url),
+      'END:VEVENT', 'END:VCALENDAR'];
+    var blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = fold(d.title).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) + '.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    btn.classList.remove('bg-slate-900', 'hover:bg-forest-700', 'text-white');
+    btn.classList.add('bg-emerald-50', 'text-emerald-700', 'border', 'border-emerald-200');
+    $('[data-ics-label]', btn).textContent = 'Salvat în Agendă';
+    $('[data-ics-icon="add"]', btn).hidden = true;
+    $('[data-ics-icon="done"]', btn).hidden = false;
+    showToast('„' + d.title + '” a fost salvat. Deschide fișierul ca să-l adaugi în calendarul tău.');
+  });
+
+  /* ---------- Module tabs on the home page ---------- */
+  $$('[data-scroll-to]').forEach(function (btn) {
+    btn.addEventListener('click', function (e) {
+      var el = document.getElementById(btn.dataset.scrollTo);
+      if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth' }); history.replaceState(null, '', '#' + btn.dataset.scrollTo); }
+    });
+  });
+})();

@@ -4,100 +4,83 @@
 {% block description %}Caută în știrile oficiale, apelurile de finanțare, programele și evenimentele agricole de pe AgroNex.{% endblock %}
 {% block head %}<meta name="robots" content="noindex, follow">{% endblock %}
 
-{% macro short_date(value) %}
-  {%- set months = ['ian.', 'feb.', 'mar.', 'apr.', 'mai', 'iun.', 'iul.', 'aug.', 'sept.', 'oct.', 'nov.', 'dec.'] -%}
-  {{- value|date('j') }} {{ months[value|date('n') - 1] }} {{ value|date('Y') -}}
-{% endmacro %}
+{% block hero %}
+  <section class="relative overflow-hidden bg-gradient-to-br from-forest-800 via-forest-700 to-forest-900 text-white pt-10 pb-16 sm:pt-12 sm:pb-20">
+    <div class="absolute inset-0 opacity-10 pointer-events-none">
+      <svg class="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 100 C 30 60, 70 80, 100 30 L 100 100 Z" fill="#F59E0B"></path></svg>
+    </div>
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 relative z-10 space-y-5">
+      <h1 class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight">Caută pe <span class="text-harvest-500">AgroNex</span></h1>
+      <form class="relative" action="{{ path('search') }}" method="get" role="search">
+        <label class="sr-only" for="search-q">Ce cauți?</label>
+        {{ icon('search', 'w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2') }}
+        <input id="search-q" type="search" name="q" value="{{ query }}" maxlength="100" placeholder="de exemplu: irigații, apicultori, INDAGRA" class="w-full pl-12 pr-32 py-4 text-base text-slate-900 bg-white border border-white/20 rounded-2xl shadow-card focus:outline-none focus:border-harvest-500">
+        <button type="submit" class="absolute right-2 top-1/2 -translate-y-1/2 inline-flex items-center gap-2 bg-harvest-600 hover:bg-harvest-700 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition">Caută</button>
+      </form>
+      <p class="text-forest-100 text-sm sm:text-base" role="status">
+        {% if results is not null %}{{ total == 0 ? 'Niciun rezultat' : (total == 1 ? 'Un rezultat' : total ~ ' rezultate') }} pentru „{{ query }}”.
+        {% elseif too_short %}Scrie cel puțin un cuvânt mai lung, de exemplu „subvenții” sau „porumb”.
+        {% else %}Caută în știrile oficiale, apelurile de finanțare, programele și evenimentele agricole.{% endif %}
+      </p>
+    </div>
+  </section>
+{% endblock %}
 
 {% block body %}
-{% import _self as fmt %}
 {# Calls are stored in the server's time (as FundingRepository compares them), events in Romanian time. #}
 {% set now = 'now'|date('Y-m-d H:i:s') %}
 {% set now_ro = 'now'|date('Y-m-d H:i:s', 'Europe/Bucharest') %}
-<section class="page-hero">
-  <div class="eyebrow">AgroNex / Căutare</div>
-  <h1>Căutare</h1>
-  <form class="search-big" action="{{ path('search') }}" method="get" role="search">
-    <label class="visually-hidden" for="search-q">Ce cauți?</label>
-    <input id="search-q" type="search" name="q" value="{{ query }}" maxlength="100" placeholder="de exemplu: irigații, apicultori, INDAGRA">
-    <button type="submit">Caută</button>
-  </form>
-  {% if results is not null %}
-    <p class="page-lead" role="status">{{ total == 0 ? 'Niciun rezultat' : (total == 1 ? 'Un rezultat' : total ~ ' rezultate') }} pentru „{{ query }}”.</p>
-  {% elseif too_short %}
-    <p class="page-lead" role="status">Scrie cel puțin un cuvânt mai lung, de exemplu „subvenții” sau „porumb”.</p>
-  {% else %}
-    <p class="page-lead">Caută în știrile oficiale, apelurile de finanțare, programele și evenimentele agricole.</p>
-  {% endif %}
-</section>
-
 {% if failed %}
-  <p class="notice" role="status">O parte din rezultate nu se pot încărca momentan. Te rugăm să încerci din nou în câteva minute.</p>
+  <p class="flex items-start gap-2.5 p-4 rounded-2xl bg-amber-50/70 border border-amber-200/60 text-sm text-slate-800" role="status">{{ icon('circle-alert', 'w-5 h-5 text-harvest-600 shrink-0') }} O parte din rezultate nu se pot încărca momentan. Te rugăm să încerci din nou în câteva minute.</p>
 {% endif %}
 
 {% if results is not null %}
   {% if total == 0 and not failed %}
-    <p class="notice">Încearcă alte cuvinte sau mai puține, ori vezi direct <a href="{{ path('funding') }}">finanțările</a> și <a href="{{ path('events') }}">evenimentele</a>.</p>
+    <div class="bg-white p-8 rounded-3xl text-center text-slate-500 border border-slate-200">Încearcă alte cuvinte sau mai puține, ori vezi direct <a class="font-semibold text-forest-700 underline" href="{{ path('funding') }}">finanțările</a> și <a class="font-semibold text-forest-700 underline" href="{{ path('events') }}">evenimentele</a>.</div>
   {% endif %}
 
-  {% if results.calls is not empty %}
-    <section class="panel search-group" aria-labelledby="r-apeluri">
-      <div class="panel__head"><h2 id="r-apeluri">Apeluri de finanțare <span class="count">{{ results.calls|length }}</span></h2></div>
-      <ul class="result-list">
-        {% for call in results.calls %}
-          {% set state = call.opens_at and call.opens_at > now ? 'upcoming' : (call.closes_at and call.closes_at >= now ? 'open' : 'closed') %}
-          <li>
-            <span class="call-status call-status--{{ state }}">{{ {open: 'Deschis', upcoming: 'În curând', closed: 'Închis'}[state] }}</span>
-            <a href="{{ call.url }}" target="_blank" rel="noopener">{{ call.title }}</a>
-            <small>{% if call.program %}{{ call.program }} · {% endif %}{% if call.closes_at %}termen {{ fmt.short_date(call.closes_at) }}{% endif %}{% if call.budget %} · {{ call.budget }}{% endif %}</small>
-          </li>
-        {% endfor %}
-      </ul>
-    </section>
-  {% endif %}
-
-  {% if results.news is not empty %}
-    <section class="panel search-group" aria-labelledby="r-stiri">
-      <div class="panel__head"><h2 id="r-stiri">Știri oficiale <span class="count">{{ results.news|length }}</span></h2></div>
-      <ul class="result-list">
-        {% for item in results.news %}
-          <li>
-            <span class="pill pill--{{ item.source }}">{{ labels[item.source] ?? item.source }}</span>
-            <a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title }}</a>
-            <small>{{ fmt.short_date(item.published_at) }}</small>
-          </li>
-        {% endfor %}
-      </ul>
-    </section>
-  {% endif %}
-
-  {% if results.events is not empty %}
-    <section class="panel search-group" aria-labelledby="r-evenimente">
-      <div class="panel__head"><h2 id="r-evenimente">Evenimente <span class="count">{{ results.events|length }}</span></h2></div>
-      <ul class="result-list">
-        {% for e in results.events %}
-          <li>
-            <span class="call-status call-status--{{ e.ends_at >= now_ro ? 'upcoming' : 'closed' }}">{{ e.ends_at >= now_ro ? 'Urmează' : 'A avut loc' }}</span>
-            <a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.title }}</a>
-            <small>{{ fmt.short_date(e.starts_at) }}{% if e.place %} · {{ e.place }}{% endif %}</small>
-          </li>
-        {% endfor %}
-      </ul>
-    </section>
-  {% endif %}
-
-  {% if results.programs is not empty %}
-    <section class="panel search-group" aria-labelledby="r-programe">
-      <div class="panel__head"><h2 id="r-programe">Programe de finanțare <span class="count">{{ results.programs|length }}</span></h2></div>
-      <ul class="result-list">
-        {% for p in results.programs %}
-          <li>
-            <a href="{{ p.url }}" target="_blank" rel="noopener">{{ p.title }}</a>
-            {% if p.institution %}<small>{{ p.institution }}</small>{% endif %}
-          </li>
-        {% endfor %}
-      </ul>
-    </section>
-  {% endif %}
+  {% set state_chip = {open: ['Deschis', 'bg-emerald-100 text-emerald-700'], upcoming: ['În curând', 'bg-sky-100 text-sky-700'], closed: ['Închis', 'bg-slate-100 text-slate-600'], next: ['Urmează', 'bg-purple-100 text-purple-700'], past: ['A avut loc', 'bg-slate-100 text-slate-600']} %}
+  {% set groups = [
+    {key: 'calls', title: 'Apeluri de finanțare', icon: 'euro'},
+    {key: 'news', title: 'Știri oficiale', icon: 'newspaper'},
+    {key: 'events', title: 'Evenimente', icon: 'calendar-days'},
+    {key: 'programs', title: 'Programe de finanțare', icon: 'briefcase'}
+  ] %}
+  {% for g in groups %}
+    {% set items = attribute(results, g.key) %}
+    {% if items is not empty %}
+      <section aria-labelledby="r-{{ g.key }}">
+        <h2 id="r-{{ g.key }}" class="flex items-center gap-3 font-display font-bold text-xl text-slate-900 mb-4">
+          <span class="w-9 h-9 rounded-xl bg-forest-100 text-forest-700 flex items-center justify-center">{{ icon(g.icon, 'w-4 h-4') }}</span>
+          {{ g.title }} <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">{{ items|length }}</span>
+        </h2>
+        <ul class="bg-white rounded-3xl shadow-soft border border-slate-200/80 divide-y divide-slate-100">
+          {% for item in items %}
+            <li class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 hover:bg-slate-50/80 transition first:rounded-t-3xl last:rounded-b-3xl">
+              {% if g.key == 'calls' %}
+                {% set chip = state_chip[item.opens_at and item.opens_at > now ? 'upcoming' : (item.closes_at and item.closes_at >= now ? 'open' : 'closed')] %}
+              {% elseif g.key == 'events' %}
+                {% set chip = state_chip[item.ends_at >= now_ro ? 'next' : 'past'] %}
+              {% elseif g.key == 'news' %}
+                {% set chip = [labels[item.source] ?? item.source, 'bg-forest-100 text-forest-700'] %}
+              {% else %}
+                {% set chip = null %}
+              {% endif %}
+              {% if chip %}<span class="text-xs font-semibold px-2.5 py-1 rounded-lg self-start sm:self-center whitespace-nowrap {{ chip[1] }}">{{ chip[0] }}</span>{% endif %}
+              <div class="min-w-0 flex-1">
+                <a href="{{ item.url }}" target="_blank" rel="noopener" class="font-semibold text-slate-900 hover:text-forest-700 transition">{{ item.title }}</a>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  {% if g.key == 'calls' %}{% if item.program %}{{ item.program }} · {% endif %}{% if item.closes_at %}termen {{ item.closes_at|ro_date(true) }}{% endif %}{% if item.budget %} · {{ item.budget }}{% endif %}
+                  {% elseif g.key == 'news' %}{{ item.published_at|ro_date(true) }}
+                  {% elseif g.key == 'events' %}{{ ro_range(item.starts_at, item.ends_at, item.all_day ?? true) }}{% if item.place %} · {{ item.place }}{% endif %}
+                  {% else %}{{ item.institution }}{% endif %}
+                </p>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </section>
+    {% endif %}
+  {% endfor %}
 {% endif %}
 {% endblock %}

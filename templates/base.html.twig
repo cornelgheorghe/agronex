@@ -1,11 +1,11 @@
-<!doctype html>
-<html lang="ro" class="no-js">
+<!DOCTYPE html>
+<html lang="ro" class="scroll-smooth no-js">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>document.documentElement.className = 'js';</script>
-  {% set page_title %}{% block title %}AgroNex — Portalul agricol al României{% endblock %}{% endset %}
-  {% set page_description %}{% block description %}Știri oficiale, apeluri de finanțare cu termene și bugete, evenimente agricole și organizații din toată țara, pentru fermierii din România.{% endblock %}{% endset %}
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script>document.documentElement.classList.replace('no-js', 'js');</script>
+  {% set page_title %}{% block title %}AgroNex — Agricultură, Fonduri Europene, APIA & Evenimente{% endblock %}{% endset %}
+  {% set page_description %}{% block description %}Plăți și subvenții APIA, finanțări europene deschise, prețuri la cereale, agrometeo și târguri agricole, pentru fermierii din România.{% endblock %}{% endset %}
   {% set canonical = 'https://agronex.ro' ~ app.request.pathInfo %}
   <title>{{ page_title|trim }}</title>
   <meta name="description" content="{{ page_description|trim }}">
@@ -16,116 +16,218 @@
   <meta property="og:title" content="{{ page_title|trim }}">
   <meta property="og:description" content="{{ page_description|trim }}">
   <meta property="og:url" content="{{ canonical }}">
-  <meta name="theme-color" content="#0B2F22">
+  <meta name="theme-color" content="#0D2219">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/fonts/source-serif-4-ro.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/style.css?v={{ assets_version }}">
+  <link rel="preload" href="/fonts/inter-var.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/app.css?v={{ assets_version }}">
   {% block head %}{% endblock %}
 </head>
-<body>
+<body class="antialiased pb-20 lg:pb-0">
   {% set route = app.request.attributes.get('_route') %}
+  {% set open_count = site.openCount %}
+  {% set ticker = site.ticker %}
+  {% set nav = [
+    {route: 'home', label: 'Acasă', href: path('home'), drawer: 'Acasă / Tablou de bord', icon: 'layout-dashboard', bottom: 'Acasă', bottom_icon: 'house'},
+    {route: 'apia', label: 'Plăți APIA', href: path('apia'), drawer: 'Plăți & Subvenții APIA', icon: 'landmark', bottom: 'APIA', bottom_icon: 'coins'},
+    {route: 'funding', label: 'Fonduri Europene', href: path('funding'), drawer: 'Fonduri Europene & Apeluri', icon: 'euro', bottom: 'Fonduri UE', bottom_icon: 'euro'},
+    {route: 'market', label: 'Agricultură & Piață', href: path('market'), drawer: 'Agricultură, Prețuri & Meteo', icon: 'wheat', bottom: 'Piață', bottom_icon: 'wheat'},
+    {route: 'events', label: 'Evenimente', href: path('events'), drawer: 'Evenimente & Târguri Agricole', icon: 'calendar-days', bottom: 'Târguri', bottom_icon: 'calendar'}
+  ] %}
   <a class="skip-link" href="#continut">Sari la conținut</a>
-  <header class="site-head">
-    <div class="site-head__bar">
-      <div class="wrap">
-        <a class="site-head__logo" href="{{ path('home') }}" aria-label="AgroNex — Acasă">{% include '_logo.html.twig' with {mono: true, uid: 'h'} %}</a>
-        <form class="site-search" action="{{ path('search') }}" method="get" role="search">
-          <label class="visually-hidden" for="site-q">Caută pe AgroNex</label>
-          <input id="site-q" type="search" name="q" placeholder="Caută știri, apeluri, evenimente…" maxlength="100" value="{{ route == 'search' ? app.request.query.get('q') }}">
-          <button type="submit" aria-label="Caută"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button>
-        </form>
-        <a class="site-head__account" href="{{ path(app.user ? 'dashboard' : 'login') }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>{{ app.user ? 'Contul meu' : 'Intră în cont' }}</span></a>
-        <button type="button" class="nav-toggle" aria-controls="main-nav" aria-expanded="false" aria-label="Deschide meniul">
-          <span class="nav-toggle__bars" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span class="nav-toggle__text">Meniu</span>
-        </button>
+
+  <!-- ==================== BANDA DE STATUS ==================== -->
+  <div class="bg-forest-900 text-white text-xs sm:text-sm py-2 px-4 border-b border-forest-800">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar w-full sm:w-auto whitespace-nowrap">
+        {% if ticker %}
+          {% set fresh = ticker.published_at|date('Y-m-d') == 'now'|date('Y-m-d', 'Europe/Bucharest') %}
+          <span class="inline-flex items-center gap-1.5 bg-forest-700/80 text-emerald-300 px-2.5 py-0.5 rounded-full font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+            {{ fresh ? 'ACTUALIZAT AZI' : 'ULTIMA ȘTIRE · ' ~ ticker.published_at|ro_date|upper }}
+          </span>
+          <a href="{{ ticker.url }}" target="_blank" rel="noopener" class="text-forest-100 hover:text-white transition">
+            <strong class="text-white">{{ ticker.source }}:</strong> {{ ticker.title }}
+          </a>
+        {% else %}
+          <span class="inline-flex items-center gap-1.5 bg-forest-700/80 text-emerald-300 px-2.5 py-0.5 rounded-full font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+            SURSE OFICIALE
+          </span>
+          <span class="text-forest-100"><strong class="text-white">AgroNex:</strong> știri APIA și MADR, apeluri de finanțare și evenimente, actualizate automat.</span>
+        {% endif %}
+      </div>
+      {% if open_count %}
+        {% set first_call = site.openCalls|first %}
+        <div class="hidden md:flex items-center gap-4 text-forest-200 shrink-0">
+          <a href="{{ path('funding') }}#apeluri" class="hover:text-harvest-500 transition flex items-center gap-1">
+            <span>Apeluri de finanțare deschise: <strong>{{ open_count }}</strong>{% if first_call.closes_at %} · primul termen: <strong>{{ first_call.closes_at|ro_date }}</strong>{% endif %}</span>
+            {{ icon('arrow-up-right', 'w-3.5 h-3.5') }}
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ==================== HEADER & NAVIGARE PRINCIPALĂ ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
+
+        <a href="{{ path('home') }}" class="flex items-center gap-2 sm:gap-3 shrink-0 group" aria-label="AgroNex — Acasă">
+          <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-forest-700 text-white flex items-center justify-center shadow-md group-hover:bg-forest-800 transition">
+            {{ icon('sprout', 'w-6 h-6 text-harvest-500') }}
+          </div>
+          <div>
+            <span class="font-display font-extrabold text-lg sm:text-2xl tracking-tight text-forest-800">AgroNex<span class="text-harvest-600">.ro</span></span>
+            <span class="hidden sm:block text-[11px] font-medium text-slate-500 -mt-1">Subvenții • Fonduri UE • Piață</span>
+          </div>
+        </a>
+
+        <nav class="hidden xl:flex items-center gap-1" aria-label="Navigare principală">
+          {% for item in nav %}
+            {% if route == item.route %}
+              <a href="{{ item.href }}" aria-current="page" class="nav-link whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-semibold text-forest-700 bg-forest-50 transition{{ item.route == 'funding' ? ' flex items-center gap-1.5' }}">
+            {% else %}
+              <a href="{{ item.href }}" class="nav-link whitespace-nowrap px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-forest-700 hover:bg-slate-50 transition{{ item.route == 'funding' ? ' flex items-center gap-1.5' }}">
+            {% endif %}
+              {{ item.label }}
+              {% if item.route == 'funding' and open_count %}
+                <span class="px-1.5 py-0.5 text-[10px] font-bold bg-harvest-100 text-harvest-700 rounded-md">{{ open_count }} {{ open_count == 1 ? 'Activ' : 'Active' }}</span>
+              {% endif %}
+            </a>
+          {% endfor %}
+        </nav>
+
+        <div class="flex items-center gap-2 sm:gap-3">
+          <a href="{{ path('search') }}" class="hidden xl:inline-flex p-2.5 rounded-xl border border-slate-200 bg-slate-100/80 text-slate-500 hover:text-forest-700 hover:bg-white hover:border-forest-600 transition" title="Caută pe AgroNex" aria-label="Caută pe AgroNex">{{ icon('search', 'w-4 h-4') }}</a>
+
+          <a href="{{ path('funding') }}#apeluri" data-eligibility-open class="inline-flex items-center gap-2 whitespace-nowrap bg-harvest-600 hover:bg-harvest-700 text-white font-semibold text-xs sm:text-sm px-3 sm:px-4 py-2.5 rounded-xl shadow-sm transition active:scale-[0.98]">
+            {{ icon('circle-check', 'w-4 h-4 hidden sm:block') }}
+            <span class="hidden sm:inline">Verifică Eligibilitatea</span>
+            <span class="sm:hidden">Eligibilitate</span>
+          </a>
+
+          <a href="{{ path(app.user ? 'dashboard' : 'login') }}" class="hidden sm:inline-flex items-center gap-2 whitespace-nowrap bg-forest-50 hover:bg-forest-100 text-forest-800 border border-forest-200 font-semibold text-sm px-3.5 py-2.5 rounded-xl transition" title="{{ app.user ? 'Contul meu' : 'Intră în cont' }}">
+            {{ icon(app.user ? 'user-check' : 'user', 'w-4 h-4 text-forest-700') }}
+            <span class="hidden md:inline xl:hidden">Contul Meu</span>
+          </a>
+
+          <button type="button" data-menu-toggle aria-controls="mobileDrawer" aria-expanded="false" class="xl:hidden p-2 sm:p-2.5 rounded-xl text-slate-700 hover:bg-slate-100 border border-slate-200" aria-label="Deschide meniul">
+            <span data-menu-icon="open">{{ icon('menu', 'w-5 h-5') }}</span>
+            <span data-menu-icon="close" hidden>{{ icon('x', 'w-5 h-5') }}</span>
+          </button>
+        </div>
       </div>
     </div>
-    <nav class="site-nav" id="main-nav" aria-label="Navigare principală">
-      <div class="wrap">
-        {% for item in [
-          {route: 'home', label: 'Acasă', href: path('home')},
-          {route: 'news', label: 'Știri', href: path('funding') ~ '#stiri'},
-          {route: 'funding', label: 'Finanțări', href: path('funding')},
-          {route: 'events', label: 'Evenimente', href: path('events')},
-          {route: 'organizations', label: 'Organizații', href: path('organizations')},
-          {route: 'forum', label: 'Comunitate', href: path('forum')}
-        ] %}
-          <a href="{{ item.href }}"{% if route == item.route %} class="is-active" aria-current="page"{% endif %}>{{ item.label }}</a>
+
+    <div id="mobileDrawer" class="hidden xl:hidden bg-white border-t border-slate-200 px-4 pt-3 pb-5 space-y-3 shadow-xl">
+      <form class="relative" action="{{ path('search') }}" method="get" role="search">
+        {{ icon('search', 'w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2') }}
+        <label class="sr-only" for="drawerSearchInput">Caută pe AgroNex</label>
+        <input type="search" id="drawerSearchInput" name="q" maxlength="100" placeholder="Caută apeluri, știri APIA, evenimente..." class="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-forest-600">
+      </form>
+      <div class="grid grid-cols-1 gap-1">
+        {% for item in nav %}
+          {% set active = route == item.route %}
+          <a href="{{ item.href }}"{% if active %} aria-current="page"{% endif %} class="flex items-center {{ item.route == 'funding' ? 'justify-between' : 'gap-3' }} px-3 py-2.5 rounded-xl {{ active ? 'font-semibold text-forest-800 bg-forest-50' : 'font-medium text-slate-700 hover:bg-slate-50' }}">
+            {% if item.route == 'funding' %}
+              <span class="flex items-center gap-3">{{ icon(item.icon, 'w-4 h-4 text-harvest-600') }} {{ item.drawer }}</span>
+              {% if open_count %}<span class="px-2 py-0.5 text-xs font-bold bg-harvest-100 text-harvest-700 rounded-full">{{ open_count }} {{ open_count == 1 ? 'apel' : 'apeluri' }}</span>{% endif %}
+            {% else %}
+              {{ icon(item.icon, 'w-4 h-4' ~ (active ? '' : ' text-forest-600')) }} {{ item.drawer }}
+            {% endif %}
+          </a>
         {% endfor %}
-        {% if not app.user %}<a class="site-nav__register" href="{{ path('register') }}">Creează cont gratuit</a>{% endif %}
+        <div class="border-t border-slate-100 my-1"></div>
+        <a href="{{ path('organizations') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl {{ route == 'organizations' ? 'font-semibold text-forest-800 bg-forest-50' : 'font-medium text-slate-700 hover:bg-slate-50' }}">{{ icon('building-2', 'w-4 h-4 text-forest-600') }} Organizații agricole</a>
+        <a href="{{ path('forum') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl {{ route == 'forum' ? 'font-semibold text-forest-800 bg-forest-50' : 'font-medium text-slate-700 hover:bg-slate-50' }}">{{ icon('message-square', 'w-4 h-4 text-forest-600') }} Comunitate</a>
+        <a href="{{ path(app.user ? 'dashboard' : 'login') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium text-slate-700 hover:bg-slate-50">{{ icon(app.user ? 'user-check' : 'log-in', 'w-4 h-4 text-forest-600') }} {{ app.user ? 'Contul meu' : 'Intră în cont' }}</a>
       </div>
-    </nav>
+    </div>
   </header>
 
-  <main class="wrap" id="continut">
-    {% for message in app.flashes('error') %}<p class="error" role="alert">{{ message }}</p>{% endfor %}
-    {% for message in app.flashes('success') %}<p class="success" role="status">{{ message }}</p>{% endfor %}
+  {% block hero %}{% endblock %}
+
+  <main id="continut" class="{% block main_class %}max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16{% endblock %}">
+    {% for message in app.flashes('error') %}<p class="flex items-start gap-2.5 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-sm font-medium" role="alert">{{ icon('circle-alert', 'w-5 h-5 shrink-0') }}<span>{{ message }}</span></p>{% endfor %}
+    {% for message in app.flashes('success') %}<p class="flex items-start gap-2.5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm font-medium" role="status">{{ icon('circle-check-big', 'w-5 h-5 shrink-0') }}<span>{{ message }}</span></p>{% endfor %}
     {% block body %}{% endblock %}
   </main>
 
-  <footer>
-    <div class="wrap">
-      <div class="footer-top">
-        <div class="footer-brand">
-          {% include '_logo.html.twig' with {mono:true, uid:'f'} %}
-          <p>Portalul fermierilor din România: știri și finanțări din surse oficiale, evenimente și organizații agricole.</p>
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="bg-forest-900 text-forest-200 border-t border-forest-800 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div class="md:col-span-2 space-y-3">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-forest-700 text-white flex items-center justify-center">
+              {{ icon('sprout', 'w-5 h-5 text-harvest-500') }}
+            </div>
+            <span class="font-display font-bold text-xl text-white">AgroNex<span class="text-harvest-500">.ro</span></span>
+          </div>
+          <p class="text-sm text-forest-200/80 max-w-md leading-relaxed">
+            Platformă digitală dedicată fermierilor, cooperativelor agricole și consultanților din România. Informații centralizate din surse oficiale privind subvențiile APIA, fondurile europene, piața agricolă și evenimentele din domeniu.
+          </p>
         </div>
-        <div class="footer-cols">
-          <div>
-            <h2>Secțiuni</h2>
-            <a href="{{ path('funding') }}#stiri">Știri agricole</a>
-            <a href="{{ path('funding') }}">Finanțări și apeluri</a>
-            <a href="{{ path('events') }}">Evenimente agricole</a>
-            <a href="{{ path('organizations') }}">Organizații</a>
-            <a href="{{ path('forum') }}">Comunitate</a>
-          </div>
-          <div>
-            <h2>Surse oficiale</h2>
-            <a href="https://apia.org.ro/" rel="noopener" target="_blank">APIA</a>
-            <a href="https://www.madr.ro/" rel="noopener" target="_blank">MADR</a>
-            <a href="https://www.afir.ro/" rel="noopener" target="_blank">AFIR</a>
-            <a href="https://oportunitati-ue.gov.ro/" rel="noopener" target="_blank">oportunitati-ue.gov.ro</a>
-          </div>
-          <div>
-            <h2>Cont</h2>
-            {% if app.user %}
-              <a href="{{ path('dashboard') }}">Contul meu</a>
-            {% else %}
-              <a href="{{ path('login') }}">Autentificare</a>
-              <a href="{{ path('register') }}">Creează cont</a>
-            {% endif %}
-          </div>
+
+        <div>
+          <h4 class="font-display font-bold text-white text-sm uppercase tracking-wider mb-3">Module Rapide</h4>
+          <ul class="space-y-2 text-sm">
+            <li><a href="{{ path('apia') }}#calculator" class="hover:text-harvest-400 transition">Calculator Subvenții APIA</a></li>
+            <li><a href="{{ path('funding') }}" class="hover:text-harvest-400 transition">Apeluri de Finanțare Deschise</a></li>
+            <li><a href="{{ path('market') }}" class="hover:text-harvest-400 transition">Cotații Cereale & Agrometeo</a></li>
+            <li><a href="{{ path('events') }}" class="hover:text-harvest-400 transition">Calendar Târguri Agricole</a></li>
+            <li><a href="{{ path('organizations') }}" class="hover:text-harvest-400 transition">Organizații Agricole</a></li>
+            <li><a href="{{ path('forum') }}" class="hover:text-harvest-400 transition">Comunitate</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 class="font-display font-bold text-white text-sm uppercase tracking-wider mb-3">Suport Fermieri</h4>
+          <ul class="space-y-2 text-sm">
+            <li><a href="https://apia.org.ro/" target="_blank" rel="noopener" class="flex items-center gap-2 hover:text-harvest-400 transition">{{ icon('landmark', 'w-4 h-4 text-harvest-500') }} APIA — centrele județene</a></li>
+            <li><a href="https://oportunitati-ue.gov.ro/" target="_blank" rel="noopener" class="flex items-center gap-2 hover:text-harvest-400 transition">{{ icon('globe', 'w-4 h-4 text-harvest-500') }} oportunitati-ue.gov.ro</a></li>
+            {% if operator.email %}<li><a href="mailto:{{ operator.email }}" class="flex items-center gap-2 hover:text-harvest-400 transition">{{ icon('mail', 'w-4 h-4 text-harvest-500') }} {{ operator.email }}</a></li>{% endif %}
+            <li class="pt-2">
+              <a href="{{ path('funding') }}#apeluri" data-eligibility-open class="inline-block text-xs font-semibold bg-forest-700 hover:bg-forest-600 text-white px-3.5 py-2 rounded-xl transition">Verifică Eligibilitatea</a>
+            </li>
+          </ul>
         </div>
       </div>
-      <div class="footer-bottom">
-        <span>© {{ 'now'|date('Y', 'Europe/Bucharest') }} AgroNex · agronex.ro</span>
-        <nav class="footer-legal" aria-label="Informații legale">
-          <a href="{{ path('privacy') }}">Confidențialitate</a>
-          <a href="{{ path('cookies') }}">Cookie-uri</a>
-          <a href="{{ path('cookies') }}#alegerea-ta" data-consent-open>Setări cookie-uri</a>
+      <div class="border-t border-forest-800 mt-8 pt-6 flex flex-col lg:flex-row items-center justify-between text-xs text-forest-300/70 gap-3 text-center lg:text-left">
+        <p>© {{ 'now'|date('Y', 'Europe/Bucharest') }} AgroNex · agronex.ro. Informații din surse oficiale pentru sectorul agricol din România.</p>
+        <nav class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1" aria-label="Informații legale">
+          <a href="{{ path('privacy') }}" class="hover:text-harvest-400 transition">Confidențialitate</a>
+          <a href="{{ path('cookies') }}" class="hover:text-harvest-400 transition">Cookie-uri</a>
+          <a href="{{ path('cookies') }}#alegerea-ta" data-consent-open class="hover:text-harvest-400 transition">Setări cookie-uri</a>
         </nav>
+        <p>Datele afișate au scop informativ; verifică întotdeauna la sursă.</p>
       </div>
-      <p class="footer-note">Informațiile oficiale se verifică la sursă.</p>
     </div>
   </footer>
+
+  <!-- ==================== BARĂ DE NAVIGARE JOS (DOAR MOBIL) ==================== -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_15px_rgba(0,0,0,0.05)]" aria-label="Navigare rapidă">
+    {% for item in nav %}
+      <a href="{{ item.href }}"{% if route == item.route %} aria-current="page"{% endif %} class="flex flex-col items-center gap-0.5 p-1.5 text-[11px]{{ item.route == 'funding' ? ' relative' }} {{ route == item.route ? 'text-forest-700 font-semibold' : 'text-slate-500 hover:text-forest-700 font-medium' }}">
+        {% if item.route == 'funding' and open_count %}<span class="w-2 h-2 rounded-full bg-harvest-500 absolute top-1.5 right-2.5"></span>{% endif %}
+        {{ icon(item.bottom_icon, 'w-5 h-5') }}
+        <span>{{ item.bottom }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+
+  {% include '_eligibility.html.twig' %}
+
+  <!-- ==================== NOTIFICARE ==================== -->
+  <div id="toastNotification" class="fixed bottom-20 lg:bottom-6 right-4 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3.5 rounded-2xl shadow-xl border border-slate-700 flex items-center gap-3 text-sm" role="status" aria-live="polite">
+    {{ icon('circle-check', 'w-5 h-5 text-emerald-400 shrink-0') }}
+    <span id="toastMessage"></span>
+  </div>
+
   {% include '_consent.html.twig' %}
-  <script>
-    (function () {
-      var header = document.querySelector('header');
-      var toggle = header && header.querySelector('.nav-toggle');
-      if (!toggle) return;
-      function setOpen(open) {
-        header.classList.toggle('nav-open', open);
-        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-        toggle.setAttribute('aria-label', open ? 'Închide meniul' : 'Deschide meniul');
-      }
-      toggle.addEventListener('click', function () { setOpen(!header.classList.contains('nav-open')); });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
-      document.addEventListener('click', function (e) { if (!header.contains(e.target)) setOpen(false); });
-      window.matchMedia('(min-width: 861px)').addEventListener('change', function (e) { if (e.matches) setOpen(false); });
-    })();
-  </script>
+  <script src="/app.js?v={{ assets_version }}" defer></script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

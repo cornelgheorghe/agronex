@@ -1,0 +1,53 @@
+# Campania APIA afișată pe /apia și în calculatorul de pe prima pagină.
+# Se actualizează manual când MADR publică ordinul cu sumele (o dată sau de două ori pe an).
+# Toate cifrele de aici trebuie să aibă o sursă oficială, trecută la "source".
+campaign: 2026
+source:
+  # Ordinul care a stabilit avansul (75% din sumele estimate de mai jos).
+  act: 'OMADR nr. 288/09.10.2026 (Monitorul Oficial nr. 851/09.10.2026)'
+  url: 'https://apia.org.ro/'
+# Cursul folosit de APIA pentru plățile din FEGA: cursul BCE din 30.09.2026 (JO C/2026/4617).
+exchange_rate: 5.2788
+exchange_rate_label: 'curs BCE din 30.09.2026'
+advance_percent: 75
+# Sume estimate pe hectar (euro/ha). Avansul plătit = advance_percent din ele.
+schemes:
+  - code: BISS
+    intervention: PD-01
+    name: 'Sprijin de bază pentru venit'
+    note: 'Acordat pentru toate hectarele eligibile (minimum 1 ha)'
+    rate: 101.0346
+    mandatory: true
+  - code: CRISS
+    intervention: PD-02
+    name: 'Sprijin redistributiv (ferme 1–50 ha)'
+    note: 'Doar pentru fermele de cel mult 50 ha'
+    rate: 55.6955
+    max_farm_ha: 50
+    default: true
+  - code: PD-04
+    intervention: PD-04
+    name: 'Eco-schemă: practici benefice în teren arabil'
+    note: 'Pentru suprafețele de teren arabil cu angajament'
+    rate: 56.28
+    default: true
+  - code: CIS-YF
+    intervention: PD-03
+    name: 'Sprijin complementar tineri fermieri (sub 40 de ani)'
+    note: 'Se acordă pentru primele 50 ha'
+    rate: 55.3635
+    max_ha: 50
+# Etapele plăților pentru campania de mai sus. Bara arată cât a trecut din perioada de plată, nu cât s-a plătit.
+payments:
+  - label: 'Plata în avans (75% din cuantum)'
+    from: '2026-10-16'
+    to: '2026-11-30'
+  - label: 'Plata finală (BISS, CRISS, eco-scheme)'
+    from: '2026-12-01'
+    to: '2027-06-30'
+# Actele cerute de obicei la cererea unică de plată (lista completă e în ghidul APIA al campaniei).
+documents:
+  - text: 'Adeverință din Registrul agricol, eliberată de primărie'
+  - text: 'Parcelele desenate (digitizate) în aplicația IPA Online'
+  - text: 'Dovada contului bancar activ și caietul de evidență pentru eco-scheme'
+    highlight: true

@@ -1,18 +1,11 @@
 ---
 deployment:
   tasks:
-    - /bin/cp -f /home/fdjucanz/agronex/public/style.css /home/fdjucanz/public_html/style.css
+    - /bin/cp -f /home/fdjucanz/agronex/public/app.css /home/fdjucanz/public_html/app.css
+    - /bin/cp -f /home/fdjucanz/agronex/public/app.js /home/fdjucanz/public_html/app.js
     - /bin/cp -f /home/fdjucanz/agronex/public/favicon.svg /home/fdjucanz/public_html/favicon.svg
     - /bin/cp -f /home/fdjucanz/agronex/public/favicon.ico /home/fdjucanz/public_html/favicon.ico
     - /bin/mkdir -p /home/fdjucanz/public_html/fonts
-    - /bin/cp -f /home/fdjucanz/agronex/public/fonts/source-serif-4-ro.woff2 /home/fdjucanz/public_html/fonts/source-serif-4-ro.woff2
-    - /bin/mkdir -p /home/fdjucanz/public_html/img/teme
-    - /bin/cp -f /home/fdjucanz/agronex/public/img/teme/acvacultura.svg /home/fdjucanz/public_html/img/teme/acvacultura.svg
-    - /bin/cp -f /home/fdjucanz/agronex/public/img/teme/animale.svg /home/fdjucanz/public_html/img/teme/animale.svg
-    - /bin/cp -f /home/fdjucanz/agronex/public/img/teme/apicultura.svg /home/fdjucanz/public_html/img/teme/apicultura.svg
-    - /bin/cp -f /home/fdjucanz/agronex/public/img/teme/campie.svg /home/fdjucanz/public_html/img/teme/campie.svg
-    - /bin/cp -f /home/fdjucanz/agronex/public/img/teme/culturi.svg /home/fdjucanz/public_html/img/teme/culturi.svg
-    - /bin/cp -f /home/fdjucanz/agronex/public/img/teme/fonduri.svg /home/fdjucanz/public_html/img/teme/fonduri.svg
-    - /bin/cp -f /home/fdjucanz/agronex/public/img/teme/irigatii.svg /home/fdjucanz/public_html/img/teme/irigatii.svg
-    - /bin/cp -f /home/fdjucanz/agronex/public/img/teme/piata.svg /home/fdjucanz/public_html/img/teme/piata.svg
+    - /bin/cp -f /home/fdjucanz/agronex/public/fonts/inter-var.ttf /home/fdjucanz/public_html/fonts/inter-var.ttf
+    - /bin/mkdir -p /home/fdjucanz/agronex/var/data
     - /bin/rm -rf /home/fdjucanz/agronex/var/cache/prod

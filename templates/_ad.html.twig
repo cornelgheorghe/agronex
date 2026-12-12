@@ -2,8 +2,9 @@
    slot: billboard (970×250, 320×100 on phones) | mpu (300×250) | native (sponsored article) #}
 {% if ads_mode == 'placeholders' %}
   {% set sizes = {billboard: 'Billboard 970 × 250 · pe telefon 320 × 100', mpu: 'MPU 300 × 250', native: 'Articol sponsorizat'} %}
-  <aside class="ad ad--{{ slot }}" aria-label="Publicitate">
-    <span class="ad__label">Publicitate</span>
-    <span class="ad__size">{{ sizes[slot] }}</span>
+  {% set boxes = {billboard: 'h-[100px] sm:h-[250px] max-w-[970px] mx-auto', mpu: 'h-[250px] max-w-[300px] mx-auto', native: 'h-40'} %}
+  <aside class="{{ boxes[slot] }} w-full rounded-3xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center gap-1 text-slate-400" aria-label="Publicitate">
+    <span class="text-[11px] font-bold uppercase tracking-wider">Publicitate</span>
+    <span class="text-xs">{{ sizes[slot] }}</span>
   </aside>
 {% endif %}

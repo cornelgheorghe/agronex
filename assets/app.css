@@ -1,0 +1,152 @@
+/* AgroNex: fonts, base and components. bin/build-css adds the preflight before
+   this file and the utility classes after it, into public/app.css. */
+
+@font-face {
+  font-family: Inter;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/inter-var.ttf) format('truetype');
+}
+
+/* From the mockup */
+body {
+  background-color: #F8FAF9;
+  color: #1E293B;
+  overflow-x: hidden;
+}
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .5; transform: scale(1.25); }
+}
+.live-dot { animation: pulse-dot 2s infinite ease-in-out; }
+
+input[type=range] { -webkit-appearance: none; appearance: none; background: transparent; }
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  height: 22px; width: 22px; border-radius: 50%;
+  background: #1B4332; border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+  cursor: pointer; margin-top: -8px;
+}
+input[type=range]::-webkit-slider-runnable-track {
+  width: 100%; height: 6px; cursor: pointer;
+  background: #C2D9CC; border-radius: 999px;
+}
+/* Finishing: the same slider in Firefox */
+input[type=range]::-moz-range-thumb {
+  height: 16px; width: 16px; border-radius: 50%;
+  background: #1B4332; border: 3px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .25); cursor: pointer;
+}
+input[type=range]::-moz-range-track { height: 6px; background: #C2D9CC; border-radius: 999px; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px) scale(.98); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Finishing: keyboard focus, skip link, icons */
+:focus-visible { outline: 2px solid #D97706; outline-offset: 2px; }
+.skip-link { position: absolute; left: 12px; top: -48px; z-index: 60; background: #1B4332; color: #fff; padding: 8px 14px; border-radius: 12px; font-weight: 600; }
+.skip-link:focus { top: 12px; }
+svg.lucide { flex-shrink: 0; }
+[x-cloak], .js-hidden { display: none !important; }
+.no-js .js-only { display: none !important; }
+
+/* Legal pages and long texts */
+.prose-agro { color: #334155; font-size: .95rem; line-height: 1.7; }
+.prose-agro > * + * { margin-top: 1rem; }
+.prose-agro h2 { font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 700; font-size: 1.25rem; line-height: 1.4; color: #0f172a; margin-top: 2rem; }
+.prose-agro h3 { font-weight: 700; color: #0f172a; margin-top: 1.5rem; }
+.prose-agro a { color: #1B4332; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.prose-agro a:hover { color: #B45309; }
+.prose-agro ul { list-style: disc; padding-left: 1.25rem; }
+.prose-agro ol { list-style: decimal; padding-left: 1.25rem; }
+.prose-agro li + li { margin-top: .35rem; }
+.prose-agro strong { color: #0f172a; }
+.prose-agro table { width: 100%; font-size: .875rem; }
+.prose-agro th { text-align: left; font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; padding: .6rem .5rem; border-bottom: 1px solid #f1f5f9; }
+.prose-agro td { padding: .75rem .5rem; border-bottom: 1px solid #f1f5f9; vertical-align: top; }
+.prose-agro mark.todo { background: #FEF3C7; color: #B45309; padding: 0 .25rem; border-radius: .25rem; }
+@media (max-width: 639px) {
+  .prose-agro table, .prose-agro tbody, .prose-agro tr, .prose-agro td { display: block; width: 100%; }
+  .prose-agro thead { display: none; }
+  .prose-agro tr { border: 1px solid #e2e8f0; border-radius: 1rem; padding: .5rem .75rem; margin-bottom: .75rem; }
+  .prose-agro td { border: 0; padding: .35rem 0; }
+  .prose-agro td[data-label]::before { content: attr(data-label); display: block; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; }
+}
+
+/* An element hidden with the hidden attribute stays hidden even with a display class */
+[hidden] { display: none !important; }
+
+/* ---------------- Account pages and simple pages, in the mockup's components ---------------- */
+.auth { display: flex; justify-content: center; }
+.auth-card, .card { background: #fff; border: 1px solid rgb(226 232 240 / .8); border-radius: 1.5rem; box-shadow: 0 4px 20px -2px rgba(27, 67, 50, .06); }
+.auth-card { width: 100%; max-width: 32rem; padding: 1.5rem; }
+@media (min-width: 640px) { .auth-card { padding: 2rem; } }
+.card { padding: 1.5rem; display: block; }
+.eyebrow { display: inline-block; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #23533E; background: #E0ECE5; padding: .25rem .75rem; border-radius: 9999px; }
+.auth-card h1, .page-title { font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800; font-size: 1.75rem; line-height: 1.2; letter-spacing: -.025em; color: #0f172a; margin-top: .6rem; }
+.auth-lead, .muted { color: #475569; font-size: .95rem; line-height: 1.6; margin-top: .5rem; }
+.auth-form { display: flex; flex-direction: column; gap: .4rem; margin-top: 1.25rem; }
+.auth-form label, .form-label { font-size: .75rem; font-weight: 700; text-transform: uppercase; color: #475569; margin-top: .6rem; }
+.auth-form__row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-top: .6rem; }
+.auth-form__row label { margin-top: 0; }
+.auth-form__row a, .auth-switch a, .auth-note a { color: #1B4332; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.auth-form__row a { font-size: .8rem; }
+.auth-form input, .form input, .form select, .form textarea, .search input, .search select, .field {
+  width: 100%; padding: .75rem; border-radius: .75rem; border: 1px solid #e2e8f0; background: #fff;
+  font-size: .875rem; font-weight: 500; color: #0f172a; transition: border-color .15s;
+}
+.auth-form input:focus, .form input:focus, .form select:focus, .form textarea:focus, .search input:focus, .search select:focus, .field:focus { outline: none; border-color: #2D6A4F; }
+.auth-form button, .form button, .search button, .button, .detail-actions button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  padding: .7rem 1.25rem; border-radius: .75rem; background: #1B4332; color: #fff; font-weight: 600; font-size: .875rem;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / .1), 0 2px 4px -2px rgb(0 0 0 / .1); transition: background-color .15s;
+}
+.auth-form button:hover, .form button:hover, .search button:hover, .button:hover, .detail-actions button:hover { background: #143326; }
+.auth-form button { margin-top: 1rem; width: 100%; }
+.button--ghost { background: #fff; color: #334155; border: 1px solid #e2e8f0; box-shadow: none; }
+.button--ghost:hover { background: #f8fafc; }
+.auth-hint { font-size: .75rem; color: #64748b; }
+.auth-note { font-size: .8rem; color: #64748b; line-height: 1.6; margin-top: 1rem; }
+.auth-switch { font-size: .875rem; color: #475569; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid #f1f5f9; }
+.auth-actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1.25rem; }
+.auth-divider { display: flex; align-items: center; gap: .75rem; margin: 1.25rem 0 .25rem; font-size: .75rem; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: #e2e8f0; }
+.sso-list { display: grid; gap: .6rem; margin-top: 1.25rem; }
+.sso { display: flex; align-items: center; justify-content: center; gap: .6rem; padding: .7rem 1rem; border-radius: .75rem; border: 1px solid #e2e8f0; font-weight: 600; font-size: .9rem; color: #1e293b; background: #fff; transition: background-color .15s, border-color .15s; }
+.sso:hover { background: #F2F7F4; border-color: #93BBA5; }
+.sso--facebook { background: #1877F2; border-color: #1877F2; color: #fff; }
+.sso--facebook:hover { background: #166FE5; border-color: #166FE5; }
+.error, .notice { display: block; padding: .9rem 1rem; border-radius: 1rem; font-size: .875rem; font-weight: 500; }
+.error { background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; margin-top: 1rem; }
+.notice { background: rgb(255 251 235 / .7); border: 1px solid rgb(253 230 138 / .6); color: #1e293b; }
+
+/* Organisations, community, dashboard */
+.grid-cards { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); margin-top: 1.5rem; }
+.card h2, .card h3 { font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 700; font-size: 1.125rem; color: #0f172a; margin-top: .5rem; }
+.card p { color: #475569; font-size: .875rem; line-height: 1.6; margin-top: .4rem; }
+.card > a { display: inline-flex; margin-top: .9rem; font-weight: 600; font-size: .875rem; color: #1B4332; }
+.card > a:hover { color: #B45309; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+.chips a { padding: .5rem 1rem; border-radius: .75rem; font-size: .8rem; font-weight: 600; background: #fff; border: 1px solid #e2e8f0; color: #334155; }
+.chips a:hover, .chips a.active { background: #1B4332; border-color: #1B4332; color: #fff; }
+.form { display: grid; gap: .75rem; margin-top: 1.5rem; }
+.form textarea { min-height: 7rem; }
+.form button { justify-self: start; }
+.search { display: grid; gap: .75rem; margin-top: 1.25rem; grid-template-columns: 1fr; }
+@media (min-width: 640px) { .search { grid-template-columns: 1fr 14rem auto; } }
+.entry small { display: block; margin-top: .6rem; font-size: .75rem; color: #94a3b8; }
+.entries { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.dashboard { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+@media (min-width: 1024px) { .dashboard { grid-template-columns: 16rem 1fr; } }
+.dashboard-nav { display: grid; gap: .25rem; padding: .75rem; align-self: start; }
+.dashboard-nav a { padding: .65rem .85rem; border-radius: .75rem; font-size: .9rem; font-weight: 500; color: #334155; }
+.dashboard-nav a:hover { background: #f8fafc; color: #1B4332; }
+.dashboard-nav a.active { background: #F2F7F4; color: #143326; font-weight: 600; }
+.stat-big { font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800; font-size: 2.25rem; color: #143326; }

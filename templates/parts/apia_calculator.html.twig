@@ -1,0 +1,73 @@
+{# APIA subsidy simulator (mockup "Simulator Subvenții APIA"), with the amounts of config/apia.yaml. Needs: apia #}
+{% set start_ha = 45 %}
+{% set start_total = 0 %}
+{% for s in apia.schemes %}
+  {% if s.mandatory|default(false) or (s.default|default(false) and not (s.max_farm_ha is defined and start_ha > s.max_farm_ha)) %}
+    {% set start_total = start_total + (s.max_ha is defined ? min(start_ha, s.max_ha) : start_ha) * s.rate %}
+  {% endif %}
+{% endfor %}
+<div id="calculator" data-apia-calc data-rate="{{ apia.exchange_rate }}" data-rate-label="{{ apia.exchange_rate_label }}" data-campaign="{{ apia.campaign }}" data-advance="{{ apia.advance_percent }}" data-source="{{ apia.source.act }}" class="scroll-mt-24 lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 shadow-soft border border-slate-200/80">
+  <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-forest-100 text-forest-700 flex items-center justify-center">
+        {{ icon('calculator', 'w-5 h-5') }}
+      </div>
+      <div>
+        <h3 class="font-display font-bold text-lg text-slate-900">Simulator Subvenții APIA</h3>
+        <p class="text-xs text-slate-500">Estimează valoarea totală pentru suprafața exploatată</p>
+      </div>
+    </div>
+    <span class="hidden sm:inline-block text-xs font-semibold text-forest-700 bg-forest-50 px-3 py-1 rounded-lg">Cuantumuri estimate {{ apia.campaign }}</span>
+  </div>
+
+  <div class="mt-6 space-y-6">
+    <div>
+      <div class="flex items-center justify-between mb-2 gap-3">
+        <label for="hectareSlider" class="text-sm font-semibold text-slate-700">Suprafață eligibilă declarată (Hectare)</label>
+        <div class="flex items-center gap-1.5 bg-forest-50 border border-forest-200 px-3 py-1 rounded-xl">
+          <input type="number" id="hectareInput" value="{{ start_ha }}" min="1" max="5000" inputmode="decimal" aria-label="Hectare" class="w-16 text-right font-bold text-forest-800 bg-transparent focus:outline-none">
+          <span class="text-xs font-semibold text-forest-600">ha</span>
+        </div>
+      </div>
+      <input type="range" id="hectareSlider" min="1" max="500" value="{{ start_ha }}" class="w-full">
+      <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+        <span>1 ha</span>
+        <span>50 ha (prag CRISS)</span>
+        <span>250 ha</span>
+        <span>500+ ha</span>
+      </div>
+    </div>
+
+    <div class="space-y-3">
+      <p class="text-sm font-semibold text-slate-700">Selectează schemele aplicabile fermei:</p>
+      {% for s in apia.schemes %}
+        {% set mandatory = s.mandatory|default(false) %}
+        <label class="flex items-center justify-between gap-3 p-3.5 rounded-2xl border {{ mandatory ? 'border-forest-200 bg-forest-50/50' : 'border-slate-200 hover:border-forest-300 transition' }} cursor-pointer">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" data-scheme data-label="{{ s.code }} — {{ s.name }}" data-rate="{{ s.rate }}"{% if s.max_ha is defined %} data-max-ha="{{ s.max_ha }}"{% endif %}{% if s.max_farm_ha is defined %} data-max-farm="{{ s.max_farm_ha }}"{% endif %}{% if mandatory %} data-mandatory="1" checked disabled{% elseif s.default|default(false) %} checked{% endif %} class="w-4 h-4 accent-forest-700 rounded shrink-0">
+            <div>
+              <p class="text-sm font-semibold text-slate-900">{{ s.code }} — {{ s.name }}</p>
+              <p class="text-xs text-slate-500">{{ s.note }}</p>
+            </div>
+          </div>
+          <span class="text-sm font-bold {{ mandatory ? 'text-forest-800' : 'text-slate-800' }} whitespace-nowrap">{{ s.rate|ro_number(2) }} €/ha</span>
+        </label>
+      {% endfor %}
+    </div>
+
+    <div class="bg-forest-800 text-white rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <p class="text-xs uppercase tracking-wider text-forest-200 font-semibold">Total Subvenție Estimată</p>
+        <div class="flex flex-wrap items-baseline gap-x-2.5 mt-1">
+          <span id="totalEur" class="font-display text-2xl sm:text-3xl font-extrabold text-harvest-400">{{ start_total|ro_number }} €</span>
+          <span class="text-sm text-forest-200">≈ <strong id="totalLei" class="text-white">{{ (start_total * apia.exchange_rate)|ro_number }} LEI</strong></span>
+        </div>
+      </div>
+      <button type="button" data-calc-download class="js-only inline-flex items-center justify-center gap-2 bg-white text-forest-900 hover:bg-forest-50 font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition shrink-0">
+        {{ icon('download', 'w-4 h-4') }}
+        <span>Descarcă Fișa</span>
+      </button>
+    </div>
+    <p class="text-[11px] text-slate-400 leading-relaxed">Sume estimate pe hectar pentru campania {{ apia.campaign }}; avansul de {{ apia.advance_percent }}% s-a stabilit prin {{ apia.source.act }}. Conversia folosește {{ apia.exchange_rate_label }} ({{ apia.exchange_rate|ro_number(4) }} lei/€). Suma finală o stabilește APIA după verificarea cererii.</p>
+  </div>
+</div>

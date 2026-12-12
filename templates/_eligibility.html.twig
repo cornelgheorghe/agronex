@@ -1,0 +1,78 @@
+{# "Verifică eligibilitatea": matches the visitor's answers against the open and coming
+   calls (oportunitati-ue.gov.ro) in the browser. It suggests calls; the eligibility
+   itself is decided by each call's guide, and the window says so. #}
+<div id="eligibilityModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="eligibilityTitle">
+  <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 relative animate-[fadeIn_0.2s_ease-out] max-h-[92vh] overflow-y-auto">
+    <button type="button" data-eligibility-close class="absolute top-5 right-5 p-2 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition" aria-label="Închide">
+      {{ icon('x', 'w-5 h-5') }}
+    </button>
+
+    <div class="flex items-center gap-3 mb-4 pr-10">
+      <div class="w-11 h-11 rounded-2xl bg-harvest-100 text-harvest-700 flex items-center justify-center shrink-0">
+        {{ icon('clipboard-check', 'w-6 h-6') }}
+      </div>
+      <div>
+        <h3 id="eligibilityTitle" class="font-display font-bold text-xl text-slate-900">Verificare Rapidă Eligibilitate</h3>
+        <p class="text-xs text-slate-500">Află în 30 de secunde ce apeluri deschise ți se potrivesc</p>
+      </div>
+    </div>
+
+    <form id="eligibilityForm" class="space-y-4 mt-5">
+      <div>
+        <label for="eligEntity" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Forma de organizare a fermei</label>
+        <select id="eligEntity" class="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-forest-600 bg-white">
+          <option value="pfa">PFA / Întreprindere Individuală (II) / IF</option>
+          <option value="srl">SRL Agricol / Societate Agricolă</option>
+          <option value="coop">Cooperativă Agricolă / Grup de Producători</option>
+          <option value="fizica">Persoană fizică / Gospodărie</option>
+        </select>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label for="eligAge" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Vârsta administratorului</label>
+          <select id="eligAge" class="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-forest-600 bg-white">
+            <option value="under40">Sub 40 de ani (Tânăr fermier)</option>
+            <option value="over40">Peste 40 de ani</option>
+          </select>
+        </div>
+        <div>
+          <label for="eligSector" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Sectorul fermei</label>
+          <select id="eligSector" class="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-forest-600 bg-white">
+            <option value="vegetal">Culturi vegetale</option>
+            <option value="zootehnie">Zootehnie</option>
+            <option value="apicultura">Apicultură</option>
+            <option value="acvacultura">Acvacultură și pescuit</option>
+            <option value="procesare">Procesare alimentară</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="eligGoal" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Obiectivul principal</label>
+        <select id="eligGoal" class="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-forest-600 bg-white">
+          <option value="sprijin">Ajutoare și scheme de sprijin pentru activitatea curentă</option>
+          <option value="instalare">Instalare tânăr fermier / Preluare fermă</option>
+          <option value="utilaje">Achiziție tractoare, combine și utilaje agricole</option>
+          <option value="procesare">Procesare produse agricole / Depozitare & Silozuri</option>
+          <option value="irigatii">Sisteme moderne de irigații</option>
+        </select>
+      </div>
+
+      <div id="eligibilityResult" class="hidden p-4 rounded-2xl bg-forest-50 border border-forest-200 text-sm space-y-1.5" aria-live="polite">
+        <p class="font-bold text-forest-800 flex items-center gap-1.5">
+          {{ icon('sparkles', 'w-4 h-4 text-harvest-600') }}
+          <span id="eligMatchTitle"></span>
+        </p>
+        <ul id="eligMatchList" class="space-y-1.5 pt-1"></ul>
+        <p id="eligMatchDesc" class="text-xs text-slate-700 leading-relaxed"></p>
+      </div>
+
+      <div class="pt-2 flex items-center justify-end gap-3">
+        <button type="button" data-eligibility-close class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Închide</button>
+        <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-forest-700 hover:bg-forest-800 text-white shadow-md transition">Caută apelurile potrivite</button>
+      </div>
+    </form>
+  </div>
+</div>
+<script type="application/json" id="eligibilityData">{{ {calls: site.eligibilityCalls, funding: path('funding')}|json_encode(constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_HEX_TAG') b-or constant('JSON_UNESCAPED_SLASHES'))|raw }}</script>
