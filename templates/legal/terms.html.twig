@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Termeni și condiții — AgroNex{% endblock %}
+{% block description %}Regulile de folosire a AgroNex: ce oferă site-ul, contul tău, ce poți publica, publicitatea, răspunderea și cum ne contactezi.{% endblock %}
+
+{% block hero %}{% include 'parts/page_hero.html.twig' with {icon: 'scale', badge: 'AgroNex / Termeni', title: 'Termeni și condiții'} %}{% endblock %}
+
+{% block body %}
+{% set op_email %}{% include 'legal/_operator.html.twig' with {value: operator.email, what: 'email de contact'} %}{% endset %}
+{% set contact %}{% if operator.email %}<a href="mailto:{{ operator.email }}">{{ operator.email }}</a>{% else %}{{ op_email }}{% endif %}{% endset %}
+<article class="bg-white rounded-3xl p-6 sm:p-10 shadow-soft border border-slate-200/80 prose-agro max-w-4xl mx-auto">
+  <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Ultima actualizare: 12 decembrie 2026</p>
+
+  <p class="text-base sm:text-lg text-slate-700 font-medium leading-relaxed">Pe scurt: AgroNex este gratuit și strânge într-un singur loc informații publice utile fermierilor. Informațiile sunt orientative, deciziile îți aparțin, iar ce publici trebuie să respecte legea și pe ceilalți utilizatori.</p>
+
+  <h2 id="despre">Despre AgroNex</h2>
+  <p>AgroNex (agronex.ro) este un portal de informare pentru fermieri, cooperative și consultanți agricoli: plăți și subvenții APIA, finanțări nerambursabile, prețuri la cereale, prognoze agrometeo, evenimente și târguri agricole, plus o comunitate în care utilizatorii pot publica.</p>
+  <p>Site-ul este administrat de {% include 'legal/_operator.html.twig' with {value: operator.name, what: 'nume și prenume'} %}{% if operator.cui %}, CUI {{ operator.cui }}{% endif %}{% if operator.address %}, {{ operator.address }}{% endif %}, persoană fizică (numit în continuare „noi”). Ne poți scrie la {{ contact }}.</p>
+  <p><b>AgroNex nu este un site oficial</b> și nu reprezintă APIA, Ministerul Agriculturii și Dezvoltării Rurale, AFIR, Ministerul Investițiilor și Proiectelor Europene sau altă autoritate.</p>
+  <p>Folosind site-ul, accepți acești termeni. Dacă nu ești de acord cu ei, te rugăm să nu folosești AgroNex.</p>
+
+  <h2 id="informatii">Informațiile de pe site</h2>
+  <ul>
+    <li>Știrile, finanțările, evenimentele și prețurile sunt preluate automat sau adăugate de noi din surse publice: APIA, MADR, oportunitati-ue.gov.ro, Comisia Europeană, Open-Meteo și site-urile organizatorilor de evenimente. Sursa este indicată lângă fiecare informație.</li>
+    <li>Le preluăm cu grijă, dar ele se pot schimba la sursă, pot apărea întârzieri sau greșeli de preluare. <b>Înainte de orice decizie, verifică informația la sursa oficială</b>: ghidul solicitantului, anunțul APIA, pagina organizatorului.</li>
+    <li>Calculatorul de subvenții APIA dă o <b>estimare</b>, pe baza cuantumurilor publicate. Suma pe care o primești efectiv o stabilește APIA, după verificarea cererii tale.</li>
+    <li>Nimic de pe AgroNex nu este consultanță juridică, financiară, fiscală sau agronomică și nu înlocuiește un consultant autorizat.</li>
+  </ul>
+
+  <h2 id="cont">Contul tău</h2>
+  <ul>
+    <li>Contul este gratuit. Îl poți face cu email și parolă sau intrând cu Google ori Facebook. Când folosești Google sau Facebook, se aplică și condițiile lor.</li>
+    <li>Trebuie să ai cel puțin 16 ani și să dai o adresă de email care îți aparține.</li>
+    <li>Ține parola doar pentru tine. Răspunzi de ce se face din contul tău; dacă bănuiești că altcineva l-a folosit, schimbă parola și scrie-ne.</li>
+    <li>Poți cere oricând ștergerea contului, scriindu-ne la {{ contact }}. Ce se întâmplă cu datele tale scrie în <a href="{{ path('privacy') }}">Politica de confidențialitate</a>.</li>
+  </ul>
+
+  <h2 id="continut">Ce publici pe AgroNex</h2>
+  <p>În comunitate și în contul tău (profil, proiecte, servicii, evenimente) poți publica texte. Ele rămân ale tale. Publicându-le, ne permiți, gratuit și fără exclusivitate, să le afișăm pe AgroNex cât timp sunt publicate. Răspunzi de ce publici.</p>
+  <p>Nu este permis să publici:</p>
+  <ul>
+    <li>conținut ilegal, înșelător, defăimător, amenințător sau care instigă la ură ori discriminare;</li>
+    <li>date personale ale altor oameni fără acordul lor;</li>
+    <li>texte, imagini sau mărci pentru care nu ai drept de folosire;</li>
+    <li>reclame nesolicitate, spam, linkuri înșelătoare sau programe periculoase;</li>
+    <li>oferte de produse a căror vânzare este interzisă sau restricționată (de exemplu, produse fitosanitare neautorizate);</li>
+    <li>conținut prin care te dai drept altcineva, inclusiv drept o instituție sau un funcționar.</li>
+  </ul>
+  <p>Putem șterge conținutul care încalcă aceste reguli și putem suspenda sau închide conturile care le încalcă repetat sau grav. Dacă vezi un astfel de conținut, scrie-ne la {{ contact }}, cu adresa paginii; îl verificăm cât mai repede.</p>
+
+  <h2 id="folosire">Folosirea site-ului</h2>
+  <p>Nu este permis să încerci să ocolești măsurile de securitate, să accesezi conturile altora, să încarci serverul cu cereri automate în masă sau să copiezi sistematic conținutul site-ului pentru a-l republica.</p>
+
+  <h2 id="proprietate">Drepturi de autor</h2>
+  <p>Numele și sigla AgroNex, aspectul site-ului, textele și ilustrațiile noastre ne aparțin. Le poți cita, cu link spre AgroNex, dar nu le poți copia în întregime fără acordul nostru.</p>
+  <p>Titlurile și rezumatele știrilor oficiale, documentele și datele publice rămân ale instituțiilor care le-au publicat; le afișăm cu indicarea sursei și cu link spre textul complet. Prognozele meteo sunt de la Open-Meteo.com (licență CC BY 4.0), iar prețurile, de la Comisia Europeană.</p>
+
+  <h2 id="publicitate">Publicitate</h2>
+  <p>AgroNex se poate susține din publicitate. Reclamele sunt marcate „Publicitate” sau „Articol sponsorizat”, ca să nu le confunzi cu informațiile noastre. De produsele și serviciile din reclame răspund cei care le oferă. Reclamele personalizate apar doar dacă ți-ai dat acordul, cum scrie în <a href="{{ path('cookies') }}">Politica de cookie-uri</a>.</p>
+
+  <h2 id="linkuri">Linkuri spre alte site-uri</h2>
+  <p>Multe pagini trimit spre site-uri oficiale sau ale organizatorilor. Nu răspundem de conținutul și de regulile acelor site-uri.</p>
+
+  <h2 id="disponibilitate">Disponibilitate</h2>
+  <p>Ne străduim ca site-ul să funcționeze permanent, dar pot exista întreruperi pentru întreținere sau din cauze pe care nu le controlăm, de exemplu când sursele oficiale nu răspund. Putem schimba, adăuga sau scoate funcții ale site-ului.</p>
+
+  <h2 id="raspundere">Răspundere</h2>
+  <p>Informațiile sunt oferite gratuit, așa cum sunt. În limitele permise de lege, nu răspundem pentru pierderi rezultate din decizii luate doar pe baza informațiilor de pe AgroNex, fără verificarea lor la sursă, nici pentru întreruperi ale site-ului. Această limitare nu se aplică pagubelor produse cu intenție sau din culpă gravă și nu îți restrânge drepturile pe care ți le dă legea ca utilizator.</p>
+
+  <h2 id="modificari">Modificarea termenilor</h2>
+  <p>Putem actualiza acești termeni; data de sus arată ultima schimbare. Dacă schimbarea e importantă, îi anunțăm pe email pe cei care au cont, înainte să se aplice.</p>
+
+  <h2 id="lege">Legea aplicabilă</h2>
+  <p>Acești termeni se supun legii române. Dacă apare o neînțelegere, scrie-ne întâi la {{ contact }} și încercăm să o rezolvăm amiabil. Dacă nu reușim, ea se soluționează de instanțele competente din România.</p>
+
+  <p>Vezi și <a href="{{ path('privacy') }}">Politica de confidențialitate</a> și <a href="{{ path('cookies') }}">Politica de cookie-uri</a>.</p>
+</article>
+{% endblock %}

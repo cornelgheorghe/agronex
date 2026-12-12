@@ -30,13 +30,21 @@ Dacă site-ul se deschide și pe `www.agronex.ro`, ori redirecționezi `www` spr
 1. https://console.cloud.google.com → proiect nou „AgroNex”.
 2. **APIs & Services → OAuth consent screen**: tip *External*, nume aplicație AgroNex, logo, email de suport,
    domeniu `agronex.ro`, link la politica de confidențialitate. Scopes: `openid`, `email`, `profile`. Publică aplicația (*In production*).
+   - Logo: pătrat 120 × 120 px, PNG, sub 1 MB (emblema din `public/favicon.svg`). Încărcarea unui logo cere verificarea
+     brandului de către Google (câteva zile); fără logo, aplicația cu scopes de bază merge fără verificare.
+   - Home page: `https://agronex.ro`
+   - Privacy policy: `https://agronex.ro/politica-de-confidentialitate` (secțiunea „Datele primite de la Google și
+     Facebook” acoperă cerințele Google API Services User Data Policy / Limited Use)
+   - Terms of service: `https://agronex.ro/termeni-si-conditii`
+   - Authorized domains: `agronex.ro`
 3. **Credentials → Create credentials → OAuth client ID**, tip *Web application*, Authorized redirect URI de mai sus.
 4. Copiază *Client ID* și *Client secret*.
 
 ### Facebook
 1. https://developers.facebook.com → **Create App** → *Authenticate and request data from users with Facebook Login*.
 2. **Facebook Login → Settings**: Valid OAuth Redirect URIs = adresa de mai sus; *Enforce HTTPS* activ.
-3. **App settings → Basic**: App domains `agronex.ro`, Privacy Policy URL, categorie, icon. Copiază *App ID* și *App Secret*.
+3. **App settings → Basic**: App domains `agronex.ro`, Privacy Policy URL (`https://agronex.ro/politica-de-confidentialitate`),
+   Terms of Service URL (`https://agronex.ro/termeni-si-conditii`), categorie, icon (1024 × 1024 px). Copiază *App ID* și *App Secret*.
 4. Permisiunile `email` și `public_profile` nu cer review. Pentru publicul larg aplicația trebuie trecută în modul *Live*,
    ceea ce poate cere **verificarea business** în Meta Business Manager.
 
