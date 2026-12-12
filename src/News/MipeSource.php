@@ -6,7 +6,7 @@ namespace App\News;
  * Ministry of Investments and European Projects (mfe.gov.ro): EU funding
  * calls, through the site's public WordPress REST API.
  */
-class MipeSource implements NewsSource
+class MipeSource implements NewsSource, FullTextSource
 {
     private const HOST = 'mfe.gov.ro';
     private const API = 'https://mfe.gov.ro/wp-json/wp/v2/posts';
@@ -37,7 +37,7 @@ class MipeSource implements NewsSource
         $url = self::API.'?'.http_build_query([
             'categories' => implode(',', self::CATEGORIES),
             'per_page' => 20,
-            '_fields' => 'link,title,excerpt,date_gmt',
+            '_fields' => 'link,title,excerpt,content,date_gmt',
         ]);
         $posts = json_decode(ltrim($this->http->get($url), "\xEF\xBB\xBF"), true, 16, JSON_THROW_ON_ERROR);
         if (!\is_array($posts)) {
@@ -53,9 +53,27 @@ class MipeSource implements NewsSource
             if ($link === null || $title === '' || $date === null || preg_match(self::SKIP_TITLE, $title)) {
                 continue;
             }
-            $items[] = new NewsItem($this->key(), $link, $title, (string) ($post['excerpt']['rendered'] ?? ''), $date);
+            $items[] = new NewsItem($this->key(), $link, $title, (string) ($post['excerpt']['rendered'] ?? ''), $date, (string) ($post['content']['rendered'] ?? ''));
         }
 
         return $items;
+    }
+
+    /** One post again, found by the last part of its link (WordPress slug). */
+    public function body(string $url): ?string
+    {
+        if (NewsItem::safeUrl($url, self::HOST) === null || !preg_match('#/([a-z0-9%-]+)/?$#i', $url, $m)) {
+            return null;
+        }
+        $posts = json_decode(ltrim($this->http->get(self::API.'?'.http_build_query(['slug' => urldecode($m[1]), '_fields' => 'link,content'])), "\xEF\xBB\xBF"), true);
+        foreach (\is_array($posts) ? $posts : [] as $post) {
+            if (rtrim((string) ($post['link'] ?? ''), '/') === rtrim($url, '/')) {
+                $content = (string) ($post['content']['rendered'] ?? '');
+
+                return trim($content) !== '' ? $content : null;
+            }
+        }
+
+        return null;
     }
 }

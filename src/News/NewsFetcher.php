@@ -2,6 +2,7 @@
 
 namespace App\News;
 
+use App\Articles\ArticleImporter;
 use App\Repository\NewsRepository;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
@@ -17,6 +18,7 @@ class NewsFetcher
         #[AutowireIterator('app.news_source')] iterable $sources,
         private NewsRepository $news,
         private ?LoggerInterface $logger = null,
+        private ?ArticleImporter $articles = null,
     ) {
         foreach ($sources as $source) {
             $this->sources[$source->key()] = $source;
@@ -60,6 +62,7 @@ class NewsFetcher
                 foreach ($source->fetch($this->news->isKnown(...)) as $item) {
                     if ($item->publishedAt <= $tomorrow && $item->publishedAt >= $oldest && $this->news->save($item)) {
                         ++$new;
+                        $this->article($item);
                     }
                 }
                 $report[$key] = ['new' => $new, 'error' => null];
@@ -69,7 +72,23 @@ class NewsFetcher
             }
         }
         $this->news->prune();
+        // A few older entries per run, until every saved release has its article.
+        try {
+            $this->articles?->backfill();
+        } catch (\Throwable $e) {
+            $this->logger?->warning('Articles not completed: {reason}', ['reason' => $e->getMessage()]);
+        }
 
         return $report;
+    }
+
+    /** Every new release becomes an article at once; a failure here never stops the news. */
+    private function article(NewsItem $item): void
+    {
+        try {
+            $this->articles?->import($item);
+        } catch (\Throwable $e) {
+            $this->logger?->warning('Article from {url} not created: {reason}', ['url' => $item->url, 'reason' => $e->getMessage()]);
+        }
     }
 }

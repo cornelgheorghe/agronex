@@ -2,7 +2,7 @@
 
 namespace App\News;
 
-/** One news entry from an official source: we keep title, short summary and link, never the full text. */
+/** One news entry from an official source: title, short summary, link and, when it can be read, the full text for the article. */
 final class NewsItem
 {
     private const SUMMARY_LENGTH = 300;
@@ -16,6 +16,8 @@ final class NewsItem
         string $title,
         string $summary,
         public readonly \DateTimeImmutable $publishedAt,
+        /** the full text as the source publishes it (HTML), for the article; null when it could not be read */
+        public readonly ?string $body = null,
     ) {
         $this->title = self::shorten(self::clean($title), 400);
         $this->summary = self::shorten(self::clean($summary), self::SUMMARY_LENGTH);

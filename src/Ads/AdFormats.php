@@ -10,23 +10,24 @@ final class AdFormats
 {
     /** slot => label, banner size, phone size (optional second image), where it appears */
     public const SLOTS = [
-        'billboard' => ['label' => 'Billboard', 'size' => [970, 250], 'mobile' => [320, 100], 'where' => 'sus pe Acasă, APIA, Piață, Fonduri europene și Evenimente, pe toată lățimea'],
+        'billboard' => ['label' => 'Billboard', 'size' => [970, 250], 'mobile' => [320, 100], 'where' => 'sus pe Acasă, APIA, Piață, Fonduri europene, Evenimente și lista de articole, pe toată lățimea'],
         'leaderboard' => ['label' => 'Leaderboard', 'size' => [728, 90], 'mobile' => [320, 100], 'where' => 'între secțiuni, pe aproape toate paginile, și deasupra listelor de anunțuri'],
         'halfpage' => ['label' => 'Half page (vertical)', 'size' => [300, 600], 'mobile' => [300, 250], 'where' => 'în coloana din dreapta, rămâne pe ecran la derulare: Acasă (lângă evenimente), Evenimente, Anunțuri, Fermier Info'],
-        'mpu' => ['label' => 'MPU (dreptunghi)', 'size' => [300, 250], 'mobile' => null, 'where' => 'lângă fiecare anunț și fiecare informație din Fermier Info, sub datele de contact'],
-        'native' => ['label' => 'Articol sponsorizat', 'size' => null, 'mobile' => null, 'where' => 'între secțiuni pe Acasă, APIA, Fonduri europene și Evenimente: poză, titlu și text'],
+        'mpu' => ['label' => 'MPU (dreptunghi)', 'size' => [300, 250], 'mobile' => null, 'where' => 'în coloana din dreapta a fiecărui articol, lângă fiecare anunț și fiecare informație din Fermier Info'],
+        'native' => ['label' => 'Articol sponsorizat', 'size' => null, 'mobile' => null, 'where' => 'în textul articolelor (până la trei pe articol) și între secțiuni pe Acasă, APIA, Fonduri europene și Evenimente: poză, titlu și text'],
     ];
 
     /** section => label; a campaign with no section is shown everywhere */
     public const SECTIONS = [
         'home' => 'Acasă', 'apia' => 'Plăți APIA', 'piata' => 'Piață & meteo', 'finantari' => 'Fonduri europene',
-        'evenimente' => 'Evenimente', 'anunturi' => 'Anunțuri fermieri', 'fermier-info' => 'Fermier Info', 'cautare' => 'Căutare',
+        'evenimente' => 'Evenimente', 'articole' => 'Articole', 'anunturi' => 'Anunțuri fermieri', 'fermier-info' => 'Fermier Info', 'cautare' => 'Căutare',
     ];
 
     /** route => section */
     public const ROUTES = [
         'home' => 'home', 'apia' => 'apia', 'market' => 'piata', 'funding' => 'finantari', 'events' => 'evenimente',
         'ads' => 'anunturi', 'ad_show' => 'anunturi', 'info' => 'fermier-info', 'info_show' => 'fermier-info', 'search' => 'cautare',
+        'articles' => 'articole', 'article_category' => 'articole', 'article_tag' => 'articole', 'article_show' => 'articole',
     ];
 
     public const MAX_BYTES = 1024 * 1024;

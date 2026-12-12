@@ -1,0 +1,69 @@
+{% extends 'base.html.twig' %}
+{# The articles for the editors. Needs: section, items, total, page, pages, status, source, error #}
+{% import 'articles/_macros.html.twig' as a %}
+{% block title %}Articole — administrare — AgroNex{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block hero %}{% include 'parts/page_hero.html.twig' with {icon: 'newspaper', badge: 'Administrare', title: 'Articole', text: 'Comunicatele APIA, MADR și MIPE se publică automat, cu sursa. Aici le poți ascunde, le poți schimba titlul, categoria și etichetele, le poți adăuga o notă a redacției sau poți scrie articole proprii.'} %}{% endblock %}
+{% block body %}
+{% set here = path('admin_articles', {stare: status, sursa: source, pagina: page}|filter(v => v)) %}
+<section>
+  <div class="dashboard">
+    {% include 'parts/dashboard_nav.html.twig' %}
+    <div class="space-y-5 min-w-0">
+      {% if error %}<p class="error" role="alert">Tabelele articolelor nu există încă. Rulează în phpMyAdmin <code>infra/migrations/2026-12-15_articles.sql</code>, apoi <code>php bin/console app:articles:import</code> (vezi docs/articole.md).</p>{% endif %}
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <form method="get" class="flex flex-wrap items-center gap-2" data-filters>
+          <span class="block w-full sm:w-56"><select name="sursa" class="field" aria-label="Sursa">
+            <option value="">Toate sursele</option>
+            {% for key, label in {apia: 'APIA', madr: 'MADR', mipe: 'Fonduri UE (MIPE)', agronex: 'Scrise de redacție'} %}<option value="{{ key }}"{% if source == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select></span>
+          <span class="block w-full sm:w-56"><select name="stare" class="field" aria-label="Starea">
+            <option value="">Publicate și ascunse</option>
+            <option value="published"{% if status == 'published' %} selected{% endif %}>Doar publicate</option>
+            <option value="hidden"{% if status == 'hidden' %} selected{% endif %}>Doar ascunse</option>
+          </select></span>
+          <button type="submit" class="button button--ghost">{{ icon('filter', 'w-4 h-4') }} Filtrează</button>
+        </form>
+        <a href="{{ path('admin_article_new') }}" class="button">{{ icon('plus', 'w-4 h-4') }} Articol nou</a>
+      </div>
+      <p class="text-sm text-slate-600">{{ total|ro_count('articol', 'articole') }}{{ pages > 1 ? ' · pagina ' ~ page ~ ' din ' ~ pages : '' }}</p>
+      {% if items is empty and not error %}
+        <div class="bg-white p-8 rounded-3xl text-center border border-slate-200 text-slate-600" data-empty>Niciun articol încă. Primele apar la următoarea preluare a știrilor (din oră în oră) sau după comanda <code>app:articles:import</code>.</div>
+      {% endif %}
+      <ul class="space-y-3">
+        {% for item in items %}
+          <li class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-4 sm:p-5 space-y-2" data-article-row="{{ item.id }}" data-status="{{ item.status }}">
+            <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              {% if item.status == 'hidden' %}<span class="px-2 py-0.5 rounded-md font-bold bg-amber-100 text-amber-800">Ascuns</span>{% endif %}
+              {{ a.badge(item.category, true, false) }}
+              <span>{{ item.published_at|ro_date }}</span>
+              <span class="text-slate-300">·</span>
+              <span>{{ item.source ? 'Preluat: ' ~ item.source|upper : 'Scris de redacție' }}</span>
+              {% if item.has_intro %}<span class="text-slate-300">·</span><span class="text-harvest-700 font-semibold">cu notă a redacției</span>{% endif %}
+              {% if not item.full_text %}<span class="text-slate-300">·</span><span>doar rezumat</span>{% endif %}
+            </div>
+            <p class="font-semibold text-slate-900"><a href="{{ path('article_show', {id: item.id, slug: item.slug}) }}" class="hover:text-forest-700">{{ item.title }}</a></p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <a href="{{ path('admin_article_edit', {id: item.id}) }}" class="button button--ghost">{{ icon('pencil', 'w-4 h-4') }} Modifică</a>
+              <form method="post" action="{{ path('admin_article_action', {id: item.id, action: item.status == 'hidden' ? 'publica' : 'ascunde'}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('article' ~ item.id) }}"><input type="hidden" name="back" value="{{ here }}">
+                <button type="submit" class="button button--ghost">{{ icon(item.status == 'hidden' ? 'rotate-ccw' : 'eye-off', 'w-4 h-4') }} {{ item.status == 'hidden' ? 'Publică' : 'Ascunde' }}</button>
+              </form>
+              <form method="post" action="{{ path('admin_article_action', {id: item.id, action: 'sterge'}) }}" data-confirm="Ștergi articolul „{{ item.title }}”?{{ item.source ? ' Nu va mai fi preluat din sursă.' : '' }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('article' ~ item.id) }}"><input type="hidden" name="back" value="{{ here }}">
+                <button type="submit" class="button button--ghost text-rose-700">{{ icon('trash-2', 'w-4 h-4') }} Șterge</button>
+              </form>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if pages > 1 %}
+        <nav class="flex items-center justify-center gap-2" aria-label="Pagini">
+          {% if page > 1 %}<a href="{{ path('admin_articles', {stare: status, sursa: source, pagina: page - 1}|filter(v => v)) }}" class="button button--ghost">{{ icon('chevron-left', 'w-4 h-4') }} Mai noi</a>{% endif %}
+          {% if page < pages %}<a href="{{ path('admin_articles', {stare: status, sursa: source, pagina: page + 1}|filter(v => v)) }}" class="button button--ghost">Mai vechi {{ icon('chevron-right', 'w-4 h-4') }}</a>{% endif %}
+        </nav>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

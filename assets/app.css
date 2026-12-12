@@ -80,6 +80,23 @@ svg.lucide { flex-shrink: 0; }
   .prose-agro td[data-label]::before { content: attr(data-label); display: block; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; }
 }
 
+/* Articles: the text of the releases (templates/articles/show.html.twig) */
+.article-body { font-size: 1rem; line-height: 1.8; }
+.article-body > p:first-child { font-weight: 500; color: #0f172a; font-size: 1.0625rem; line-height: 1.75; }
+.article-body h2 { font-size: 1.375rem; }
+.article-body blockquote { border-left: 4px solid #D97706; padding-left: 1rem; color: #475569; font-style: italic; }
+.article-body .article-ad { margin-top: 1.75rem; margin-bottom: 1.75rem; }
+.article-body a { overflow-wrap: anywhere; }
+@media (min-width: 640px) {
+  .article-body table { display: block; overflow-x: auto; }
+}
+.aspect-art { aspect-ratio: 12 / 5; }
+.font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.facts-row { display: grid; grid-template-columns: 1fr; gap: .25rem; }
+@media (min-width: 640px) { .facts-row { grid-template-columns: 130px 1fr; gap: 1rem; } }
+.mini-range::-webkit-slider-runnable-track { background: rgba(255, 255, 255, .25); }
+.mini-range::-moz-range-track { background: rgba(255, 255, 255, .25); }
+
 /* An element hidden with the hidden attribute stays hidden even with a display class */
 [hidden] { display: none !important; }
 

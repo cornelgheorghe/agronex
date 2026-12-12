@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+{# Write or change an article. Needs: section, article (null for new), own, values, errors #}
+{% block title %}{{ article ? 'Modifică articolul' : 'Articol nou' }} — AgroNex{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block hero %}{% include 'parts/page_hero.html.twig' with {icon: 'newspaper', badge: 'Articole', title: article ? 'Modifică articolul' : 'Articol nou', text: own ? 'Articolul apare semnat „Redacția AgroNex”.' : 'Comunicat preluat de la ' ~ article.source|upper ~ ': textul instituției rămâne neschimbat; tu poți schimba titlul, categoria, etichetele și poți adăuga o notă a redacției.'} %}{% endblock %}
+{% block body %}
+<section>
+  <div class="dashboard">
+    {% include 'parts/dashboard_nav.html.twig' %}
+    <div class="min-w-0 space-y-5">
+      <form method="post" class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-5 sm:p-7 space-y-6" data-article-form novalidate>
+        {% include 'account/_errors.html.twig' %}
+
+        <label class="block"><span class="form-label">Titlul</span><input type="text" name="title" value="{{ values.title }}" maxlength="200" required class="field mt-1.5"><small class="auth-hint">Un titlu care spune ce înseamnă vestea pentru fermier ajută și la găsirea articolului pe Google.</small></label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="block"><span class="form-label">Categoria</span>
+            <select name="category" required class="field mt-1.5">
+              <option value="">Alege…</option>
+              {% for key, def in article_categories() %}<option value="{{ key }}"{% if values.category == key %} selected{% endif %}>{{ def.name }}</option>{% endfor %}
+            </select>
+          </label>
+          <label class="block"><span class="form-label">Data publicării</span><input type="datetime-local" name="published_at" value="{{ values.published_at }}" required class="field mt-1.5"></label>
+        </div>
+
+        <label class="block"><span class="form-label">Etichete <span class="normal-case font-medium text-slate-400">(separate prin virgulă)</span></span><input type="text" name="tags" value="{{ values.tags }}" maxlength="600" placeholder="ex.: APIA, Eco-scheme, Tineri fermieri" class="field mt-1.5"></label>
+
+        <label class="block">
+          <span class="form-label">{{ own ? 'Introducerea' : 'Nota redacției' }} <span class="normal-case font-medium text-slate-400">(opțional)</span></span>
+          <textarea name="intro" rows="4" maxlength="2000" class="field mt-1.5" placeholder="{{ own ? 'Unul-două paragrafe care rezumă articolul.' : 'Ce înseamnă comunicatul pentru fermieri: cine e vizat, ce au de făcut, până când. Apare deasupra textului, marcat „Nota redacției AgroNex”.' }}">{{ values.intro }}</textarea>
+          <small class="auth-hint">{{ own ? 'Apare îngroșat, deasupra textului.' : 'Textul scris de tine face articolul unic pentru Google: comunicatul în sine există și pe site-ul instituției.' }} Un rând gol începe un paragraf nou.</small>
+        </label>
+
+        {% if own %}
+          <label class="block">
+            <span class="form-label">Textul articolului</span>
+            <textarea name="body_markup" rows="16" class="field mt-1.5 font-mono text-sm" required>{{ values.body_markup }}</textarea>
+            <small class="auth-hint">Un rând gol = paragraf nou · <code>## Subtitlu</code> · <code>### Subtitlu mic</code> · rânduri care încep cu <code>- </code> = listă · <code>**îngroșat**</code> · <code>[text](https://adresa)</code> = link.</small>
+          </label>
+        {% else %}
+          <p class="text-sm text-slate-600 p-4 rounded-2xl bg-slate-50 border border-slate-100">Textul preluat de la {{ article.source|upper }} nu se modifică aici, ca să rămână identic cu originalul: <a href="{{ article.source_url }}" target="_blank" rel="noopener nofollow" class="underline font-semibold">{{ article.source_url|split('/')[2] }}</a>. Dacă nu vrei să apară pe site, folosește „Ascunde”.</p>
+        {% endif %}
+
+        <input type="hidden" name="_token" value="{{ csrf_token('article-form') }}">
+        <div class="flex flex-wrap gap-3">
+          <button type="submit" class="button">{{ icon('check', 'w-4 h-4') }} {{ article ? 'Salvează' : 'Publică' }}</button>
+          <a href="{{ article ? path('article_show', {id: article.id, slug: article.slug}) : path('admin_articles') }}" class="button button--ghost">Renunță</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -354,6 +354,43 @@
     });
   });
 
+  /* ---------- Article page: reading progress, copy link, mini APIA calculator ---------- */
+  var progress = $('[data-reading-progress]'), articleBox = $('[data-article]');
+  if (progress && articleBox) {
+    var onScroll = function () {
+      var rect = articleBox.getBoundingClientRect(), total = rect.height - window.innerHeight;
+      var done = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : (rect.top < 0 ? 1 : 0);
+      progress.style.width = (done * 100).toFixed(1) + '%';
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+  $$('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var label = $('[data-copy-label]', btn);
+      var done = function () { if (label) { label.textContent = 'Link copiat'; setTimeout(function () { label.textContent = 'Copiază linkul'; }, 2500); } };
+      if (navigator.clipboard) navigator.clipboard.writeText(btn.dataset.copy).then(done, function () { window.prompt('Copiază linkul:', btn.dataset.copy); });
+      else window.prompt('Copiază linkul:', btn.dataset.copy);
+    });
+  });
+  var mini = $('[data-mini-calc]');
+  if (mini) {
+    var miniSlider = $('[data-mini-slider]', mini), miniRate = parseFloat(mini.dataset.rate);
+    var miniCalc = function () {
+      var ha = parseInt(miniSlider.value, 10) || 1, total = 0;
+      $$('[data-mini-scheme]', mini).forEach(function (s) {
+        var maxFarm = parseFloat(s.dataset.maxFarm || '0'), maxHa = parseFloat(s.dataset.maxHa || '0');
+        if (maxFarm && ha > maxFarm) return;
+        total += (maxHa ? Math.min(ha, maxHa) : ha) * parseFloat(s.dataset.rate);
+      });
+      $('[data-mini-ha]', mini).textContent = ha + ' ha';
+      $('[data-mini-eur]', mini).textContent = formatRo(total) + ' €';
+      $('[data-mini-lei]', mini).textContent = '≈ ' + formatRo(total * miniRate) + ' lei';
+    };
+    miniSlider.addEventListener('input', miniCalc);
+    miniCalc();
+  }
+
   /* ---------- Print buttons (ad reports) ---------- */
   $$('[data-print]').forEach(function (btn) { btn.addEventListener('click', function () { window.print(); }); });
 

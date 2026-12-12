@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+{# All articles, a category or a tag. Needs: heading, text, items, total, page, pages, counts, tags, labels, failed,
+   category, tag, route, route_params; optional highlight #}
+{% import 'articles/_macros.html.twig' as a %}
+{% set all = counts|reduce((sum, n) => sum + n, 0) %}
+
+{% block title %}{{ tag ? 'Articole despre ' ~ tag.name : (category ? heading ~ ' — articole' : 'Articole și comunicate pentru fermieri') }}{{ page > 1 ? ' — pagina ' ~ page : '' }} — AgroNex{% endblock %}
+{% block description %}{{ text }}{% endblock %}
+{% block head %}
+  {% if page > 1 %}<link rel="prev" href="{{ path(route, route_params|merge(page > 2 ? {pagina: page - 1} : {})) }}">{% endif %}
+  {% if page < pages %}<link rel="next" href="{{ path(route, route_params|merge({pagina: page + 1})) }}">{% endif %}
+{% endblock %}
+{% block hero %}{% include 'parts/page_hero.html.twig' with {icon: tag ? 'tag' : (category ? article_categories()[category].icon : 'newspaper'), badge: tag ? 'Etichetă' : (category ? 'Categorie' : 'Știri și comunicate oficiale'), title: heading, highlight: highlight ?? null, text: text} %}{% endblock %}
+
+{% block body %}
+<section class="space-y-8">
+  <nav class="flex gap-2 overflow-x-auto no-scrollbar pb-1" aria-label="Categorii">
+    <a href="{{ path('articles') }}" class="shrink-0 px-4 py-2 rounded-xl text-sm font-semibold border transition {{ not category and not tag ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-slate-700 border-slate-200 hover:border-forest-300' }}"{% if not category and not tag %} aria-current="page"{% endif %}>Toate{% if all %} <span class="opacity-70">{{ all }}</span>{% endif %}</a>
+    {% for key, def in article_categories() %}
+      <a href="{{ path('article_category', {category: key}) }}" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold border transition {{ category == key ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-slate-700 border-slate-200 hover:border-forest-300' }}"{% if category == key %} aria-current="page"{% endif %}>{{ icon(def.icon, 'w-4 h-4') }} {{ def.name }}{% if counts[key] ?? 0 %} <span class="opacity-70">{{ counts[key] }}</span>{% endif %}</a>
+    {% endfor %}
+  </nav>
+
+  {% include '_ad.html.twig' with {slot: 'leaderboard'} %}
+
+  {% if failed %}
+    <p class="error" role="alert">Articolele nu pot fi afișate acum. Te rugăm să revii în câteva minute.</p>
+  {% elseif items is empty %}
+    <div class="bg-white p-8 rounded-3xl text-center border border-slate-200 text-slate-600" data-empty>Niciun articol aici încă. Articolele apar pe măsură ce APIA, Ministerul Agriculturii și Fondurile UE publică noi comunicate.</div>
+  {% else %}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-9 space-y-6">
+        <p class="text-sm text-slate-600">{{ total|ro_count('articol', 'articole') }}{{ pages > 1 ? ' · pagina ' ~ page ~ ' din ' ~ pages : '' }}</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5" data-article-list>
+          {% for item in items %}{{ a.card(item, labels, loop.index > 3) }}{% endfor %}
+        </div>
+        {% if pages > 1 %}
+          <nav class="flex flex-wrap items-center justify-center gap-2 pt-2" aria-label="Pagini">
+            {% if page > 1 %}<a href="{{ path(route, route_params|merge(page > 2 ? {pagina: page - 1} : {})) }}" class="button button--ghost">{{ icon('chevron-left', 'w-4 h-4') }} Mai noi</a>{% endif %}
+            <span class="text-sm text-slate-600 px-2">Pagina {{ page }} din {{ pages }}</span>
+            {% if page < pages %}<a href="{{ path(route, route_params|merge({pagina: page + 1})) }}" class="button button--ghost">Mai vechi {{ icon('chevron-right', 'w-4 h-4') }}</a>{% endif %}
+          </nav>
+        {% endif %}
+      </div>
+      <aside class="lg:col-span-3 space-y-6 lg:sticky lg:top-28">
+        {% if tags is not empty %}
+          <div class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-5 space-y-3">
+            <h2 class="font-display font-bold text-base text-slate-900">Etichete</h2>
+            <div class="flex flex-wrap gap-2">
+              {% for t in tags %}
+                <a href="{{ path('article_tag', {tag: t.slug}) }}" class="text-xs font-medium px-3 py-1.5 rounded-full transition {{ tag and tag.slug == t.slug ? 'bg-forest-800 text-white' : 'bg-slate-100 text-slate-700 hover:bg-forest-50 hover:text-forest-800' }}">#{{ t.name }}</a>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+        {% include '_ad.html.twig' with {slot: 'mpu'} %}
+      </aside>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

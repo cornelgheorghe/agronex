@@ -69,8 +69,8 @@
   {% include '_ad.html.twig' with {slot: 'leaderboard'} %}
 
   <section id="anunturi" class="scroll-mt-24" aria-labelledby="anunturi-title">
-    {% set link %}<a href="https://apia.org.ro/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-700 hover:text-harvest-700">apia.org.ro {{ icon('arrow-up-right', 'w-4 h-4') }}</a>{% endset %}
-    {% include 'parts/section_head.html.twig' with {tone: 'sky', label: 'Anunțuri oficiale', title: 'Ultimele știri APIA', heading_id: 'anunturi-title', text: 'Preluate automat de pe site-ul APIA, în fiecare oră.', aside: link} %}
+    {% set link %}<a href="{{ path('article_category', {category: 'plati-apia'}) }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-700 hover:text-harvest-700">Toate articolele {{ icon('arrow-right', 'w-4 h-4') }}</a>{% endset %}
+    {% include 'parts/section_head.html.twig' with {tone: 'sky', label: 'Anunțuri oficiale', title: 'Ultimele știri APIA', heading_id: 'anunturi-title', text: 'Comunicatele despre plăți și subvenții, publicate integral pe AgroNex, cu sursa. Actualizate în fiecare oră.', aside: link} %}
     {% if news is null %}
       <div class="bg-white p-8 rounded-3xl text-center text-slate-500 border border-slate-200">Știrile nu se pot încărca momentan. Revino în câteva minute.</div>
     {% elseif news is empty %}

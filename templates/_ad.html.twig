@@ -12,7 +12,7 @@
   {% set box = 'w-full rounded-3xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center gap-1 text-slate-400' %}
   {% set sizes = {billboard: 'Billboard 970 × 250 · pe telefon 320 × 100', leaderboard: 'Leaderboard 728 × 90 · pe telefon 320 × 100', mpu: 'MPU 300 × 250', halfpage: 'Half page 300 × 600 · pe telefon 300 × 250', native: 'Articol sponsorizat'} %}
   {% set boxes = {billboard: 'h-[100px] sm:h-[250px] max-w-[970px] mx-auto', leaderboard: 'h-[100px] sm:h-[90px] max-w-[728px] mx-auto', mpu: 'h-[250px] max-w-[300px] mx-auto', halfpage: 'h-[250px] lg:h-[600px] max-w-[300px] mx-auto', native: 'h-40'} %}
-  <aside class="{{ boxes[slot] }} {{ box }}" aria-label="Publicitate">
+  <aside class="{{ boxes[slot] }} {{ box }}" aria-label="Publicitate" data-ad-placeholder="{{ slot }}">
     <span class="{{ label }}">Publicitate</span>
     <span class="text-xs">{{ sizes[slot] }}</span>
   </aside>

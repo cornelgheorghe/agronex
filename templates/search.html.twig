@@ -43,7 +43,7 @@
   {% set state_chip = {open: ['Deschis', 'bg-emerald-100 text-emerald-700'], upcoming: ['În curând', 'bg-sky-100 text-sky-700'], closed: ['Închis', 'bg-slate-100 text-slate-600'], next: ['Urmează', 'bg-purple-100 text-purple-700'], past: ['A avut loc', 'bg-slate-100 text-slate-600']} %}
   {% set groups = [
     {key: 'calls', title: 'Finanțări nerambursabile', icon: 'euro'},
-    {key: 'news', title: 'Știri oficiale', icon: 'newspaper'},
+    {key: 'news', title: 'Articole', icon: 'newspaper'},
     {key: 'events', title: 'Evenimente', icon: 'calendar-days'},
     {key: 'programs', title: 'Programe de finanțare', icon: 'briefcase'}
   ] %}
@@ -63,13 +63,17 @@
               {% elseif g.key == 'events' %}
                 {% set chip = state_chip[item.ends_at >= now_ro ? 'next' : 'past'] %}
               {% elseif g.key == 'news' %}
-                {% set chip = [labels[item.source] ?? item.source, 'bg-forest-100 text-forest-700'] %}
+                {% set chip = [item.source ? (labels[item.source] ?? item.source) : 'AgroNex', 'bg-forest-100 text-forest-700'] %}
               {% else %}
                 {% set chip = null %}
               {% endif %}
               {% if chip %}<span class="text-xs font-semibold px-2.5 py-1 rounded-lg self-start sm:self-center whitespace-nowrap {{ chip[1] }}">{{ chip[0] }}</span>{% endif %}
               <div class="min-w-0 flex-1">
-                <a href="{{ item.url }}" target="_blank" rel="noopener" class="font-semibold text-slate-900 hover:text-forest-700 transition">{{ item.title }}</a>
+                {% if item.slug is defined and g.key == 'news' %}
+                  <a href="{{ path('article_show', {id: item.id, slug: item.slug}) }}" class="font-semibold text-slate-900 hover:text-forest-700 transition">{{ item.title }}</a>
+                {% else %}
+                  <a href="{{ item.url }}" target="_blank" rel="noopener" class="font-semibold text-slate-900 hover:text-forest-700 transition">{{ item.title }}</a>
+                {% endif %}
                 <p class="text-xs text-slate-500 mt-0.5">
                   {% if g.key == 'calls' %}{% if item.program %}{{ item.program }} · {% endif %}{% if item.closes_at %}termen {{ item.closes_at|ro_date(true) }}{% endif %}{% if item.budget %} · {{ item.budget }}{% endif %}
                   {% elseif g.key == 'news' %}{{ item.published_at|ro_date(true) }}

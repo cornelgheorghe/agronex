@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Events\EventCalendar;
 use App\News\NewsFetcher;
 use App\Repository\FundingRepository;
+use App\Repository\ArticleRepository;
 use App\Repository\NewsRepository;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -25,7 +26,7 @@ final class SearchController extends AbstractController
     }
 
     #[Route('/cautare', name: 'search', methods: ['GET'])]
-    public function search(Request $request, NewsRepository $news, NewsFetcher $fetcher, FundingRepository $funding, EventCalendar $calendar): Response
+    public function search(Request $request, NewsRepository $news, NewsFetcher $fetcher, FundingRepository $funding, EventCalendar $calendar, ArticleRepository $articles): Response
     {
         $query = trim(preg_replace('/\s+/u', ' ', mb_substr($request->query->getString('q'), 0, 100)) ?? '');
         $words = self::words($query);
@@ -33,13 +34,23 @@ final class SearchController extends AbstractController
         $failed = false;
         if ($words !== []) {
             $results = ['calls' => [], 'news' => [], 'events' => [], 'programs' => []];
+            // Each part on its own: one table missing or down does not hide the others.
             try {
                 $results['calls'] = $funding->searchCalls($words);
                 $results['programs'] = $funding->searchPrograms($words);
-                $results['news'] = $news->search($words);
             } catch (\Doctrine\DBAL\Exception $e) {
-                $this->logger?->error('Search unavailable: {reason}', ['reason' => $e->getMessage()]);
+                $this->logger?->error('Search unavailable (funding): {reason}', ['reason' => $e->getMessage()]);
                 $failed = true;
+            }
+            try {
+                $results['news'] = $articles->search($words);
+            } catch (\Doctrine\DBAL\Exception) {
+                try {
+                    $results['news'] = $news->search($words);
+                } catch (\Doctrine\DBAL\Exception $e) {
+                    $this->logger?->error('Search unavailable (news): {reason}', ['reason' => $e->getMessage()]);
+                    $failed = true;
+                }
             }
             $results['events'] = $calendar->search($words);
         }

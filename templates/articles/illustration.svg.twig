@@ -1,0 +1,144 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500" preserveAspectRatio="xMidYMid slice">
+{# AgroNex's own illustrations, one per article category (served by /ilustratii/{category}.svg).
+   The landscape is shared; the foreground says what the category is about. #}
+{% set green = category in ['zootehnie', 'fonduri-europene', 'politici-agricole', 'legislatie'] %}
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6F2EC"/><stop offset=".6" stop-color="#F6FAF7"/><stop offset="1" stop-color="#FEF9EC"/></linearGradient>
+    <linearGradient id="back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FC0A9"/><stop offset="1" stop-color="#68A388"/></linearGradient>
+    <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A8B6E"/><stop offset="1" stop-color="#2D6A4F"/></linearGradient>
+    {% if green %}
+    <linearGradient id="field" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7CB342"/><stop offset=".5" stop-color="#8BC34A"/><stop offset="1" stop-color="#689F38"/></linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9CCC65"/><stop offset="1" stop-color="#558B2F"/></linearGradient>
+    {% else %}
+    <linearGradient id="field" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#F6C85F"/><stop offset=".5" stop-color="#FBBF24"/><stop offset="1" stop-color="#E59A24"/></linearGradient>
+    <linearGradient id="front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FDE08D"/><stop offset="1" stop-color="#D97706"/></linearGradient>
+    {% endif %}
+  </defs>
+  <rect width="1200" height="500" fill="url(#sky)"/>
+  <circle cx="190" cy="115" r="40" fill="#FDE68A" opacity=".85"/><circle cx="190" cy="115" r="26" fill="#FBBF24"/>
+  <g fill="#fff" opacity=".85">
+    <rect x="340" y="92" width="110" height="22" rx="11"/><circle cx="375" cy="90" r="16"/><circle cx="405" cy="88" r="19"/>
+    <rect x="850" y="104" width="125" height="24" rx="12"/><circle cx="890" cy="100" r="18"/><circle cx="922" cy="98" r="20"/>
+  </g>
+  <path d="M0 270 Q240 185 520 245 T1000 225 T1200 240 V500 H0 Z" fill="url(#back)"/>
+  <path d="M0 305 Q330 225 680 282 T1200 262 V500 H0 Z" fill="url(#mid)"/>
+  <path d="M0 335 Q380 292 760 338 T1200 318 V500 H0 Z" fill="url(#field)"/>
+  <g stroke="{{ green ? '#558B2F' : '#D97706' }}" stroke-width="2" opacity=".35" fill="none">
+    <path d="M120 500 Q320 400 520 322"/><path d="M290 500 Q460 400 620 326"/><path d="M470 500 Q610 400 720 330"/>
+  </g>
+
+{% if category == 'fonduri-europene' %}
+  {# EU stars in the sky, an institution, a modern greenhouse #}
+  <g transform="translate(960 120)">
+    <circle r="56" fill="#1E3A8A"/>
+    <g fill="#FBBF24"><circle cx="36.0" cy="0.0" r="4.5"/><circle cx="31.2" cy="18.0" r="4.5"/><circle cx="18.0" cy="31.2" r="4.5"/><circle cx="0.0" cy="36.0" r="4.5"/><circle cx="-18.0" cy="31.2" r="4.5"/><circle cx="-31.2" cy="18.0" r="4.5"/><circle cx="-36.0" cy="0.0" r="4.5"/><circle cx="-31.2" cy="-18.0" r="4.5"/><circle cx="-18.0" cy="-31.2" r="4.5"/><circle cx="-0.0" cy="-36.0" r="4.5"/><circle cx="18.0" cy="-31.2" r="4.5"/><circle cx="31.2" cy="-18.0" r="4.5"/></g>
+  </g>
+  <g transform="translate(470 218)">
+    <path d="M-10 40 L110 0 L230 40 Z" fill="#1B4332"/>
+    <rect x="0" y="40" width="220" height="12" fill="#E2E8F0"/>
+    {% for x in [14, 58, 102, 146, 190] %}<rect x="{{ x }}" y="52" width="16" height="78" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>{% endfor %}
+    <rect x="-8" y="130" width="236" height="14" fill="#CBD5E1"/>
+    <text x="110" y="34" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="700" fill="#FBBF24">€</text>
+  </g>
+  <g transform="translate(790 290)">
+    <path d="M0 50 V20 Q50 -14 100 20 V50 Z" fill="#E0F2FE" stroke="#0E7490" stroke-width="3"/>
+    <path d="M25 50 V8 M50 50 V2 M75 50 V8" stroke="#0E7490" stroke-width="2"/>
+  </g>
+{% elseif category == 'zootehnie' %}
+  {# barn and cows on pasture #}
+  <g transform="translate(250 200)">
+    <rect x="0" y="50" width="130" height="90" fill="#B91C1C"/>
+    <path d="M-12 52 L65 0 L142 52 Z" fill="#7F1D1D"/>
+    <rect x="45" y="80" width="40" height="60" fill="#FEF3C7"/><path d="M45 80 L85 140 M85 80 L45 140" stroke="#B91C1C" stroke-width="4"/>
+    <rect x="150" y="30" width="40" height="110" rx="4" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/><path d="M146 30 Q170 8 194 30 Z" fill="#64748B"/>
+  </g>
+  {% for cow in [{x: 600, y: 330, s: 1}, {x: 800, y: 350, s: 0.85}] %}
+  <g transform="translate({{ cow.x }} {{ cow.y }}) scale({{ cow.s }})">
+    <rect x="10" y="40" width="9" height="34" fill="#334155"/><rect x="30" y="42" width="9" height="32" fill="#334155"/>
+    <rect x="86" y="40" width="9" height="34" fill="#334155"/><rect x="104" y="42" width="9" height="32" fill="#334155"/>
+    <ellipse cx="62" cy="34" rx="62" ry="30" fill="#F8FAFC" stroke="#334155" stroke-width="3"/>
+    <ellipse cx="44" cy="26" rx="16" ry="11" fill="#1E293B"/><ellipse cx="84" cy="40" rx="13" ry="9" fill="#1E293B"/>
+    <ellipse cx="134" cy="22" rx="20" ry="16" fill="#F8FAFC" stroke="#334155" stroke-width="3"/>
+    <ellipse cx="146" cy="28" rx="9" ry="7" fill="#FBCFE8"/><path d="M124 8 l-6 -10 M140 6 l4 -11" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  {% endfor %}
+{% elseif category == 'piata' %}
+  {# silos, sacks and a rising price chart #}
+  <g transform="translate(250 180)">
+    <rect x="0" y="40" width="34" height="90" rx="2" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5"/><path d="M-2 40 L17 22 L36 40 Z" fill="#64748B"/>
+    <rect x="40" y="30" width="38" height="100" rx="2" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5"/><path d="M38 30 L59 10 L80 30 Z" fill="#475569"/>
+  </g>
+  <g transform="translate(520 190)">
+    <rect x="0" y="0" width="240" height="150" rx="14" fill="#fff" stroke="#CBD5E1" stroke-width="2"/>
+    <rect x="30" y="90" width="34" height="40" rx="4" fill="#82BBA3"/><rect x="82" y="70" width="34" height="60" rx="4" fill="#529B7E"/>
+    <rect x="134" y="48" width="34" height="82" rx="4" fill="#317E61"/><rect x="186" y="26" width="34" height="104" rx="4" fill="#1B4332"/>
+    <path d="M30 70 L100 52 L150 34 L214 14" stroke="#D97706" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M200 8 L218 12 L210 28" stroke="#D97706" stroke-width="5" fill="none" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(820 330)">
+    <path d="M0 60 Q-6 20 18 6 L50 6 Q74 20 68 60 Z" fill="#FEF3C7" stroke="#B45309" stroke-width="3"/><path d="M14 6 Q34 -6 54 6" stroke="#B45309" stroke-width="3" fill="none"/>
+    <path d="M80 62 Q74 26 96 14 L124 14 Q146 26 140 62 Z" fill="#FDE68A" stroke="#B45309" stroke-width="3"/>
+  </g>
+{% elseif category == 'legislatie' %}
+  {# official document with a seal #}
+  <g transform="translate(500 150) rotate(-4)">
+    <rect x="0" y="0" width="200" height="250" rx="10" fill="#fff" stroke="#CBD5E1" stroke-width="3"/>
+    <rect x="30" y="34" width="140" height="12" rx="6" fill="#1B4332"/>
+    {% for y in [72, 96, 120, 144, 168] %}<rect x="30" y="{{ y }}" width="{{ y == 168 ? 90 : 140 }}" height="8" rx="4" fill="#CBD5E1"/>{% endfor %}
+    <circle cx="150" cy="208" r="28" fill="#D97706"/><circle cx="150" cy="208" r="19" fill="none" stroke="#FEF3C7" stroke-width="3"/>
+    <path d="M140 230 l-8 26 l18 -10 l18 10 l-8 -26" fill="#B45309"/>
+  </g>
+  <g transform="translate(780 260)">
+    <rect x="0" y="0" width="90" height="34" rx="8" fill="#78350F" transform="rotate(-30 45 17)"/>
+    <rect x="36" y="20" width="14" height="110" rx="6" fill="#92400E" transform="rotate(-30 43 75)"/>
+  </g>
+{% elseif category == 'politici-agricole' %}
+  {# the ministry, with the Romanian flag #}
+  <g transform="translate(460 205)">
+    <path d="M-14 46 L140 0 L294 46 Z" fill="#1B4332"/>
+    <rect x="0" y="46" width="280" height="14" fill="#E2E8F0"/>
+    {% for x in [16, 70, 124, 178, 232] %}<rect x="{{ x }}" y="60" width="20" height="92" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>{% endfor %}
+    <rect x="-10" y="152" width="300" height="16" fill="#CBD5E1"/>
+  </g>
+  <g transform="translate(800 150)">
+    <rect x="0" y="0" width="5" height="200" fill="#475569"/>
+    <rect x="5" y="6" width="30" height="58" fill="#002B7F"/><rect x="35" y="6" width="30" height="58" fill="#FCD116"/><rect x="65" y="6" width="30" height="58" fill="#CE1126"/>
+  </g>
+{% else %}
+  {# plati-apia and culturi: silos, farm and the tractor at work #}
+  <g transform="translate(250 175)">
+    <rect x="0" y="24" width="28" height="66" rx="2" fill="#E2E8F0" stroke="#94A3B8" stroke-width="1.5"/><path d="M-2 24 L14 10 L30 24 Z" fill="#64748B"/>
+    <rect x="32" y="18" width="32" height="72" rx="2" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5"/><path d="M30 18 L48 2 L66 18 Z" fill="#475569"/>
+    <rect x="68" y="46" width="64" height="44" fill="#fff" stroke="#CBD5E1" stroke-width="1.5"/><path d="M64 46 L100 26 L136 46 Z" fill="#1B4332"/><rect x="86" y="60" width="26" height="30" rx="2" fill="#D8EBE2"/>
+  </g>
+  <g transform="translate(950 180)">
+    <rect x="14" y="38" width="62" height="42" fill="#FFFBEB" stroke="#CBD5E1" stroke-width="1.5"/><path d="M8 38 L45 16 L82 38 Z" fill="#B45309"/>
+    <rect x="36" y="54" width="16" height="26" fill="#143628"/><circle cx="92" cy="54" r="14" fill="#2D6A4F"/><rect x="90" y="64" width="4" height="16" fill="#78350F"/>
+  </g>
+  <g transform="translate(640 262)">
+    {% if category == 'culturi' %}
+      <rect x="115" y="44" width="68" height="16" rx="3" fill="#1B4332"/><rect x="122" y="34" width="52" height="12" rx="2" fill="#0EA5E9"/>
+    {% else %}
+      <rect x="115" y="44" width="68" height="16" rx="3" fill="#1B4332"/><rect x="122" y="34" width="52" height="12" rx="2" fill="#D97706"/>
+    {% endif %}
+    <line x1="98" y1="54" x2="118" y2="54" stroke="#334155" stroke-width="4"/><circle cx="132" cy="64" r="7" fill="#0F172A"/><circle cx="168" cy="64" r="7" fill="#0F172A"/>
+    <rect x="24" y="28" width="76" height="30" rx="6" fill="#1B4332"/><rect x="16" y="34" width="24" height="22" rx="4" fill="#23634B"/><rect x="32" y="10" width="5" height="20" rx="2" fill="#334155"/>
+    <path d="M52 28 L58 4 H92 L98 28 Z" fill="#E0F2FE" stroke="#143628" stroke-width="3"/><line x1="74" y1="4" x2="74" y2="28" stroke="#143628" stroke-width="2.5"/><rect x="53" y="1" width="43" height="5" rx="2.5" fill="#143628"/>
+    <circle cx="16" cy="41" r="3.5" fill="#FEF08A"/>
+    <circle cx="84" cy="58" r="22" fill="#0F172A"/><circle cx="84" cy="58" r="11" fill="#F59E0B"/><circle cx="84" cy="58" r="4" fill="#143628"/>
+    <circle cx="32" cy="64" r="15" fill="#0F172A"/><circle cx="32" cy="64" r="7.5" fill="#F59E0B"/><circle cx="32" cy="64" r="3" fill="#143628"/>
+  </g>
+  {% if category == 'plati-apia' %}
+  <g transform="translate(560 150)">
+    <circle r="30" fill="#FBBF24" stroke="#B45309" stroke-width="3"/><text y="10" text-anchor="middle" font-family="sans-serif" font-size="28" font-weight="800" fill="#78350F">€</text>
+  </g>
+  {% endif %}
+{% endif %}
+
+  <path d="M0 410 Q330 378 680 415 T1200 398 V500 H0 Z" fill="url(#front)"/>
+  <g fill="{{ green ? '#33691E' : '#B45309' }}" opacity=".45">
+    <ellipse cx="90" cy="430" rx="3" ry="8" transform="rotate(-18 90 430)"/><ellipse cx="102" cy="434" rx="3" ry="8" transform="rotate(15 102 434)"/>
+    <ellipse cx="240" cy="424" rx="3" ry="8" transform="rotate(-15 240 424)"/><ellipse cx="252" cy="428" rx="3" ry="8" transform="rotate(18 252 428)"/>
+    <ellipse cx="940" cy="432" rx="3" ry="8" transform="rotate(-18 940 432)"/><ellipse cx="952" cy="436" rx="3" ry="8" transform="rotate(15 952 436)"/>
+    <ellipse cx="1090" cy="426" rx="3" ry="8" transform="rotate(-15 1090 426)"/>
+  </g>
+</svg>

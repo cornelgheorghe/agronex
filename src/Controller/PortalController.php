@@ -3,6 +3,7 @@ namespace App\Controller;
 use App\Service\CatalogService;
 use App\Service\CommunityService;
 use App\Repository\EntryRepository;
+use App\Repository\ArticleRepository;
 use App\Repository\NewsRepository;
 use App\Repository\FundingRepository;
 use App\Repository\PostRepository;
@@ -37,20 +38,27 @@ class PortalController extends AbstractController {
    'latest_ads'=>$ads,'latest_info'=>$info,
   ]);
  }
- #[Route('/apia',name:'apia')] public function apia(ApiaCampaign $apia,NewsRepository $news,NewsFetcher $fetcher): Response {
+ #[Route('/apia',name:'apia')] public function apia(ApiaCampaign $apia,NewsRepository $news,NewsFetcher $fetcher,ArticleRepository $articles): Response {
   $labels=$fetcher->labels();
-  try { $items=$news->latest(isset($labels['apia'])?['apia']:array_keys($labels),12); }
-  catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('News unavailable: {reason}',['reason'=>$e->getMessage()]); $items=null; }
+  // Our articles in "Plăți & APIA"; before the articles migration, the news entries linking to the source.
+  try { $items=$articles->latest(['category'=>'plati-apia'],12); }
+  catch(\Doctrine\DBAL\Exception) {
+   try { $items=$news->latest(isset($labels['apia'])?['apia']:array_keys($labels),12); }
+   catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('News unavailable: {reason}',['reason'=>$e->getMessage()]); $items=null; }
+  }
   return $this->render('apia.html.twig',['apia'=>$apia->all(),'payments'=>$apia->payments(),'news'=>$items,'labels'=>$labels]);
  }
  #[Route('/piata',name:'market')] public function market(MarketData $market): Response {
   return $this->render('market.html.twig',['prices'=>$market->prices(),'weather'=>$market->weather(),'rate'=>$market->rate(),'prices_saved'=>$market->savedAt('prices'),'weather_saved'=>$market->savedAt('weather')]);
  }
  #[Route('/organizatii',name:'organizations')] public function organizations(Request $r): Response { return $this->render('listing.html.twig',['heading'=>'Descoperă organizații','kind'=>'organizations','items'=>$this->catalog->list('organizations',$r->query->getString('q'),$r->query->getString('region')),'catalog_down'=>$this->catalog->isUnavailable()]); }
- #[Route('/finantari',name:'funding')] public function funding(Request $r,NewsRepository $news,NewsFetcher $fetcher,FundingRepository $funding): Response {
+ #[Route('/finantari',name:'funding')] public function funding(Request $r,NewsRepository $news,NewsFetcher $fetcher,FundingRepository $funding,ArticleRepository $articles): Response {
   $labels=$fetcher->labels(); $source=$r->query->getString('sursa'); if(!isset($labels[$source]))$source='';
   $allNews=$r->query->getString('stiri')==='toate';
-  try { $items=$news->latest($source!==''?[$source]:array_keys($labels),$allNews?40:11); $updated=$news->lastFetchedAt(); }
+  try { $updated=$news->lastFetchedAt();
+   try { $items=$articles->latest(['sources'=>$source!==''?[$source]:[...array_keys($labels),null]],$allNews?40:11); }
+   catch(\Doctrine\DBAL\Exception) { $items=$news->latest($source!==''?[$source]:array_keys($labels),$allNews?40:11); }
+  }
   catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('News unavailable: {reason}',['reason'=>$e->getMessage()]); $items=null; $updated=null; }
   $states=['deschise'=>FundingRepository::OPEN,'curand'=>FundingRepository::UPCOMING,'inchise'=>FundingRepository::CLOSED];
   $tab=$r->query->getString('stare',$r->query->getString('apeluri')); if(!isset($states[$tab]))$tab='deschise';

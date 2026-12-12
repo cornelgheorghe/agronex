@@ -30,6 +30,7 @@ class AppExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
+            new TwigFunction('article_categories', static fn () => \App\Articles\Topics::CATEGORIES),
             new TwigFunction('icon', $this->icon(...), ['is_safe' => ['html']]),
             new TwigFunction('call_card', self::callCard(...)),
             new TwigFunction('today_ro', self::todayRo(...)),

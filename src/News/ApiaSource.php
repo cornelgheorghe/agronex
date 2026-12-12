@@ -10,7 +10,7 @@ namespace App\News;
  * each new one is read once for the title, summary and date that the page
  * publishes for sharing (Open Graph / schema.org).
  */
-class ApiaSource implements NewsSource
+class ApiaSource implements NewsSource, FullTextSource
 {
     private const INDEX = 'https://apia.org.ro/sitemap_index.xml';
     private const HOST = 'apia.org.ro';
@@ -85,6 +85,33 @@ class ApiaSource implements NewsSource
         return $entries;
     }
 
+    public function body(string $url): ?string
+    {
+        return NewsItem::safeUrl($url, self::HOST) === null ? null : self::content($this->http->get($url, extraCa: true));
+    }
+
+    /** The text of a release: the post content widget of the page (Elementor), without the rest of the page. */
+    public static function content(string $html): ?string
+    {
+        $dom = new \DOMDocument();
+        $previous = libxml_use_internal_errors(true);
+        $dom->loadHTML('<?xml encoding="UTF-8">'.$html, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previous);
+        $xpath = new \DOMXPath($dom);
+        $node = $xpath->query("//*[contains(concat(' ', normalize-space(@class), ' '), ' elementor-widget-theme-post-content ')]")->item(0)
+            ?? $xpath->query("//*[contains(concat(' ', normalize-space(@class), ' '), ' entry-content ')]")->item(0);
+        if ($node === null) {
+            return null;
+        }
+        $inner = '';
+        foreach ($node->childNodes as $child) {
+            $inner .= $dom->saveHTML($child);
+        }
+
+        return trim($inner) !== '' ? $inner : null;
+    }
+
     private function article(string $url, string $lastmod): ?NewsItem
     {
         $html = $this->http->get($url, extraCa: true);
@@ -107,6 +134,6 @@ class ApiaSource implements NewsSource
             return null;
         }
 
-        return new NewsItem($this->key(), $url, $title, $meta('og:description'), $date);
+        return new NewsItem($this->key(), $url, $title, $meta('og:description'), $date, self::content($html));
     }
 }

@@ -1,0 +1,181 @@
+{% extends 'base.html.twig' %}
+{# One article. Needs: article (with tags), blocks, facts, fact_labels, intro, minutes, related, labels, apia, editor #}
+{% import 'articles/_macros.html.twig' as a %}
+{% set og_type = 'article' %}
+{% set def = article_categories()[article.category] %}
+{% set path_url = path('article_show', {id: article.id, slug: article.slug}) %}
+{% set url = 'https://agronex.ro' ~ path_url %}
+{% set source_label = article.source ? (labels[article.source] ?? article.source|upper) : null %}
+{% set source_host = article.source_url ? (article.source_url|split('/'))[2]|replace({'www.': ''}) : null %}
+{% set picture = 'https://agronex.ro' ~ path('article_illustration', {category: article.category}) %}
+
+{% block title %}{{ article.title }} — AgroNex{% endblock %}
+{% block description %}{{ (intro is not empty ? intro|first : article.excerpt)|slice(0, 158) }}{% endblock %}
+{% block head %}
+  <meta property="article:published_time" content="{{ article.published_at|date('c') }}">
+  <meta property="article:modified_time" content="{{ article.updated_at|date('c') }}">
+  <meta property="article:section" content="{{ def.name }}">
+  {% for t in article.tags %}<meta property="article:tag" content="{{ t.name }}">{% endfor %}
+  <script type="application/ld+json">{{ {
+    '@context': 'https://schema.org', '@type': 'NewsArticle',
+    'headline': article.title|slice(0, 110), 'description': article.excerpt, 'image': [picture],
+    'datePublished': article.published_at|date('c'), 'dateModified': article.updated_at|date('c'),
+    'author': {'@type': 'Organization', 'name': 'Redacția AgroNex', 'url': 'https://agronex.ro/articole'},
+    'publisher': {'@type': 'Organization', 'name': 'AgroNex', 'logo': {'@type': 'ImageObject', 'url': 'https://agronex.ro/favicon.svg'}},
+    'mainEntityOfPage': url, 'articleSection': def.name, 'keywords': article.tags|map(t => t.name)|join(', '),
+    'wordCount': article.words, 'inLanguage': 'ro-RO',
+  }|merge(article.source_url ? {'isBasedOn': article.source_url} : {})|json_encode(constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_UNESCAPED_SLASHES') b-or constant('JSON_HEX_TAG'))|raw }}</script>
+{% endblock %}
+
+{% block body %}
+<div class="fixed top-0 inset-x-0 h-1 z-50 pointer-events-none js-only" aria-hidden="true"><div class="h-full w-0 bg-harvest-600 transition-all" data-reading-progress></div></div>
+
+<div class="space-y-8">
+  {% if editor %}
+    <div class="flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200" data-editor-bar>
+      <span class="text-sm font-semibold text-slate-700 mr-2">Redacție:</span>
+      {% if article.status == 'hidden' %}<span class="text-xs font-bold px-2 py-1 rounded-md bg-amber-100 text-amber-800">Ascuns: nu apare pe site</span>{% endif %}
+      <a href="{{ path('admin_article_edit', {id: article.id}) }}" class="button button--ghost">{{ icon('pencil', 'w-4 h-4') }} Modifică</a>
+      <form method="post" action="{{ path('admin_article_action', {id: article.id, action: article.status == 'hidden' ? 'publica' : 'ascunde'}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('article' ~ article.id) }}">
+        <input type="hidden" name="back" value="{{ path('admin_articles') }}">
+        <button type="submit" class="button button--ghost">{{ icon(article.status == 'hidden' ? 'rotate-ccw' : 'eye-off', 'w-4 h-4') }} {{ article.status == 'hidden' ? 'Publică din nou' : 'Ascunde' }}</button>
+      </form>
+      <a href="{{ path('admin_articles') }}" class="button button--ghost">{{ icon('newspaper', 'w-4 h-4') }} Toate articolele</a>
+    </div>
+  {% endif %}
+
+  <header class="max-w-4xl space-y-4">
+    <nav aria-label="Unde te afli" class="flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+      <a href="{{ path('home') }}" class="hover:text-forest-800 transition">Acasă</a>
+      {{ icon('chevron-right', 'w-3.5 h-3.5 text-slate-400') }}
+      <a href="{{ path('articles') }}" class="hover:text-forest-800 transition">Articole</a>
+      {{ icon('chevron-right', 'w-3.5 h-3.5 text-slate-400') }}
+      <a href="{{ path('article_category', {category: article.category}) }}" class="text-slate-700 font-medium hover:text-forest-800 transition">{{ def.name }}</a>
+    </nav>
+    <div>{{ a.badge(article.category) }}</div>
+    <h1 class="font-display font-extrabold text-2xl sm:text-3xl lg:text-[38px] text-slate-900 tracking-tight leading-tight">{{ article.title }}</h1>
+    <div class="flex flex-col gap-3 pt-3 border-t border-slate-200/80">
+      <div class="flex flex-wrap items-center gap-2.5 text-xs text-slate-600">
+        <span class="w-8 h-8 rounded-full bg-forest-800 text-white font-display font-bold text-xs flex items-center justify-center shrink-0" aria-hidden="true">AN</span>
+        <span>De <strong class="text-slate-900 font-semibold">Redacția AgroNex</strong></span>
+        <span class="text-slate-300">•</span>
+        <span>Publicat: <time datetime="{{ article.published_at|date('c') }}" class="font-medium text-slate-700">{{ article.published_at|ro_date(true) }}</time></span>
+        <span class="text-slate-300">•</span>
+        <span class="inline-flex items-center gap-1 text-slate-500">{{ icon('clock', 'w-3.5 h-3.5 text-forest-600') }} {{ minutes }} min. citire</span>
+        {% if source_label %}<span class="text-slate-300">•</span><span>Sursa: <strong class="font-semibold text-slate-700">{{ source_label }}</strong></span>{% endif %}
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5" data-share>
+        <a href="https://www.facebook.com/sharer/sharer.php?u={{ url|url_encode }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-600 transition">{{ icon('share-2', 'w-3.5 h-3.5 text-blue-600') }} Facebook</a>
+        <a href="https://wa.me/?text={{ (article.title ~ ' ' ~ url)|url_encode }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-600 transition">{{ icon('message-circle', 'w-3.5 h-3.5 text-emerald-600') }} WhatsApp</a>
+        <a href="mailto:?subject={{ article.title|url_encode }}&amp;body={{ (article.title ~ "\n\n" ~ url)|url_encode }}" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-600 transition">{{ icon('mail', 'w-3.5 h-3.5 text-slate-500') }} Email</a>
+        <button type="button" data-copy="{{ url }}" class="js-only inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-amber-50 text-xs font-medium text-slate-600 transition">{{ icon('copy', 'w-3.5 h-3.5 text-harvest-600') }} <span data-copy-label>Copiază linkul</span></button>
+      </div>
+    </div>
+  </header>
+
+  <figure>
+    <img src="{{ path('article_illustration', {category: article.category}) }}" alt="Ilustrație AgroNex: {{ def.name }}" width="1200" height="500" class="w-full h-48 sm:h-72 lg:h-[360px] object-cover rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-soft bg-forest-50">
+    <figcaption class="text-xs text-slate-500 mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
+      <span>Ilustrație AgroNex · {{ def.name }}</span>
+      <span class="text-slate-400">Ilustrație: Redacția AgroNex</span>
+    </figcaption>
+  </figure>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+    <article class="lg:col-span-8 bg-white rounded-3xl p-5 sm:p-8 lg:p-10 shadow-soft border border-slate-200/80 min-w-0" data-article="{{ article.id }}">
+      {% if intro is not empty %}
+        <div class="{{ article.source ? 'border-l-4 border-harvest-500 pl-4 mb-6' : 'mb-6' }} space-y-3" data-intro>
+          {% if article.source %}<p class="text-[11px] font-bold uppercase tracking-wider text-harvest-700">Nota redacției AgroNex</p>{% endif %}
+          {% for p in intro %}<p class="font-medium text-slate-900 text-base sm:text-[17px] leading-relaxed">{{ p }}</p>{% endfor %}
+        </div>
+      {% endif %}
+
+      {% if facts is not empty %}
+        <section class="mb-8 rounded-2xl bg-forest-50 border border-forest-100 p-5 sm:p-6" data-facts aria-labelledby="pe-scurt">
+          <h2 id="pe-scurt" class="font-display font-bold text-lg text-forest-900 flex items-center gap-2 mb-3">{{ icon('list-checks', 'w-5 h-5 text-forest-700') }} Pe scurt</h2>
+          <dl class="space-y-3 text-[15px] leading-relaxed">
+            {% for key, list in facts %}
+              <div class="facts-row" data-fact="{{ key }}">
+                <dt class="text-xs font-bold uppercase tracking-wider text-forest-700 sm:pt-1">{{ fact_labels[key] ?? key }}</dt>
+                <dd class="text-slate-800 space-y-1.5">
+                  {% if key == 'acts' %}{{ list|join(' · ') }}{% else %}{% for f in list %}<p>{{ f }}</p>{% endfor %}{% endif %}
+                </dd>
+              </div>
+            {% endfor %}
+          </dl>
+          <p class="text-xs text-slate-500 mt-4">{{ article.source ? 'Fraze citate din comunicatul de mai jos, alese automat după termene, sume și beneficiari.' : 'Fraze citate din articol.' }}</p>
+        </section>
+      {% endif %}
+
+      {% if not article.full_text %}
+        <p class="notice mb-6" data-summary-only>{{ source_label }} a publicat doar acest rezumat; detaliile sunt în documentele de pe <a href="{{ article.source_url }}" target="_blank" rel="noopener nofollow" class="underline font-semibold">{{ source_host }}</a>.</p>
+      {% endif %}
+
+      <div class="prose-agro article-body" data-article-body>
+        {% for block in blocks %}
+          {{ block.html|raw }}
+          {% if block.ad %}<div class="article-ad my-7">{% include '_ad.html.twig' with {slot: 'native'} %}</div>{% endif %}
+        {% endfor %}
+      </div>
+      {% if blocks|filter(b => b.ad == 2) is empty and blocks|length > 1 %}<div class="my-7">{% include '_ad.html.twig' with {slot: 'native'} %}</div>{% endif %}
+      <div class="mt-7">{% include '_ad.html.twig' with {slot: 'native'} %}</div>
+
+      {% if article.source %}
+        <div class="mt-8 rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 text-sm text-slate-700 space-y-1.5" data-source>
+          <p class="flex flex-wrap items-center gap-x-2 gap-y-1"><strong class="text-slate-900">Sursa: {{ source_label }}</strong> <span class="text-slate-400">·</span> comunicat publicat pe {{ article.published_at|ro_date(true) }} pe <a href="{{ article.source_url }}" target="_blank" rel="noopener nofollow" class="inline-flex items-center gap-1 font-semibold text-forest-700 underline">{{ source_host }} {{ icon('external-link', 'w-3.5 h-3.5') }}</a></p>
+          <p class="text-slate-500">Textul este comunicatul oficial, preluat integral. AgroNex a adăugat categoria, etichetele, ilustrația{{ facts is not empty ? ' și rezumatul „Pe scurt”, cu fraze citate din text' : '' }}{{ intro is not empty ? ', plus nota redacției' : '' }}.</p>
+        </div>
+      {% endif %}
+
+      {% if article.tags is not empty %}
+        <div class="mt-8 pt-6 border-t border-slate-200/80 flex flex-wrap items-center gap-2" data-tags>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 mr-1">Etichete:</span>
+          {% for t in article.tags %}<a href="{{ path('article_tag', {tag: t.slug}) }}" class="text-xs font-medium px-3 py-1.5 rounded-full bg-slate-100 hover:bg-forest-50 text-slate-700 hover:text-forest-800 transition">#{{ t.name }}</a>{% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="mt-6 rounded-2xl bg-cream border border-slate-200/80 p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4" data-author>
+        <span class="w-14 h-14 rounded-2xl bg-forest-800 text-white font-display font-extrabold text-lg flex items-center justify-center shrink-0" aria-hidden="true">AN</span>
+        <div class="space-y-1">
+          <p class="flex flex-wrap items-center gap-2"><strong class="font-display font-bold text-base text-slate-900">Redacția AgroNex</strong> <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-forest-50 text-forest-800 border border-forest-200/70">Știri pentru fermieri</span></p>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">Urmărim zilnic comunicatele APIA, ale Ministerului Agriculturii și ale Ministerului Investițiilor și Proiectelor Europene și le publicăm integral, cu sursa, ca să găsești într-un singur loc tot ce privește plățile, finanțările și regulile pentru ferma ta.</p>
+        </div>
+      </div>
+    </article>
+
+    <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
+      {% set schemes = apia.schemes|filter(s => (s.mandatory ?? false) or (s.default ?? false)) %}
+      {% if schemes is not empty %}
+        <div class="rounded-3xl bg-forest-800 text-white p-5 sm:p-6 shadow-soft space-y-4" data-mini-calc data-rate="{{ apia.exchange_rate }}">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="font-display font-bold text-base tracking-tight">Mini-calculator subvenții APIA</h2>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/15 text-harvest-300">{{ apia.campaign }}</span>
+          </div>
+          <label class="block space-y-2">
+            <span class="flex items-center justify-between text-xs"><span class="text-forest-100">Suprafață</span><strong class="font-display font-extrabold text-sm" data-mini-ha>50 ha</strong></span>
+            <input type="range" min="1" max="500" value="50" class="w-full mini-range" aria-label="Suprafața în hectare" data-mini-slider>
+          </label>
+          {% for s in schemes %}<input type="hidden" data-mini-scheme data-rate="{{ s.rate }}" data-max-farm="{{ s.max_farm_ha ?? 0 }}" data-max-ha="{{ s.max_ha ?? 0 }}">{% endfor %}
+          <div class="pt-2 border-t border-white/15 flex items-baseline justify-between gap-2">
+            <span class="text-xs text-forest-100">Total estimat</span>
+            <span class="text-right"><span class="font-display font-extrabold text-lg text-harvest-400" data-mini-eur>–</span><span class="block text-[11px] text-forest-100/80" data-mini-lei></span></span>
+          </div>
+          <p class="text-[11px] text-forest-100/80 leading-snug">{{ schemes|map(s => s.code)|join(' + ') }}, cuantumurile campaniei {{ apia.campaign }} ({{ apia.source.act ?? 'APIA' }}). Estimare; suma finală o stabilește APIA.</p>
+          <a href="{{ path('apia') }}#calculator" class="block text-center py-2.5 px-4 rounded-xl bg-harvest-600 hover:bg-harvest-700 text-white font-display font-bold text-xs transition">Calculează detaliat</a>
+        </div>
+      {% endif %}
+
+      {% include '_ad.html.twig' with {slot: 'mpu'} %}
+
+      {% if related is not empty %}
+        <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-soft border border-slate-200/80 space-y-4" data-related>
+          <h2 class="font-display font-bold text-base text-slate-900 border-b border-slate-100 pb-3">Articole recomandate</h2>
+          <div class="space-y-3.5">{% for item in related %}{{ a.line(item) }}{% endfor %}</div>
+          <a href="{{ path('article_category', {category: article.category}) }}" class="inline-flex items-center gap-1 text-sm font-semibold text-forest-700 hover:text-forest-800">Toate din {{ def.name }} {{ icon('arrow-right', 'w-4 h-4') }}</a>
+        </div>
+      {% endif %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

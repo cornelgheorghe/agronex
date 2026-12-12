@@ -1,19 +1,27 @@
 {# Official news, each in its own soft green-grey card with a stripe in the source's colour (white cards on
-   the light page were too bright). Needs: items, labels #}
+   the light page were too bright). Needs: items, labels. Items are articles (id, slug, excerpt: our own page) or,
+   before the articles migration, news entries (url to the source). #}
 {% set tones = {apia: 'bg-forest-100 text-forest-800', madr: 'bg-harvest-100 text-harvest-800', mipe: 'bg-sky-100 text-sky-800'} %}
 {% set stripes = {apia: 'border-l-forest-500', madr: 'border-l-harvest-500', mipe: 'border-l-sky-500'} %}
 <div class="space-y-3">
   {% for item in items %}
-    <article data-news-item data-source="{{ item.source }}" class="bg-forest-50 border border-forest-100 border-l-4 {{ stripes[item.source] ?? 'border-l-slate-400' }} rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-5 hover:bg-forest-100/60 transition">
+    {% set own = item.slug is defined %}
+    {% set source = item.source ?? 'agronex' %}
+    <article data-news-item data-source="{{ source }}" class="bg-forest-50 border border-forest-100 border-l-4 {{ stripes[source] ?? 'border-l-slate-400' }} rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-5 hover:bg-forest-100/60 transition">
       <div class="flex sm:flex-col items-center sm:items-start gap-2 sm:w-28 shrink-0">
-        <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg {{ tones[item.source] ?? 'bg-slate-200 text-slate-700' }}">{{ labels[item.source] ?? item.source }}</span>
+        <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg {{ tones[source] ?? 'bg-slate-200 text-slate-700' }}">{{ labels[source] ?? (own and not item.source ? 'AgroNex' : source) }}</span>
         <time class="text-xs font-medium text-slate-600" datetime="{{ item.published_at|date('Y-m-d') }}">{{ item.published_at|ro_date }}</time>
       </div>
       <div class="min-w-0">
         <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 leading-snug">
-          <a href="{{ item.url }}" target="_blank" rel="noopener" class="hover:text-forest-700 transition">{{ item.title }}</a>
+          {% if own %}
+            <a href="{{ path('article_show', {id: item.id, slug: item.slug}) }}" class="hover:text-forest-700 transition">{{ item.title }}</a>
+          {% else %}
+            <a href="{{ item.url }}" target="_blank" rel="noopener" class="hover:text-forest-700 transition">{{ item.title }}</a>
+          {% endif %}
         </h3>
-        {% if item.summary %}<p class="text-sm text-slate-700 leading-relaxed mt-1 line-clamp-2">{{ item.summary }}</p>{% endif %}
+        {% set summary = own ? item.excerpt : item.summary %}
+        {% if summary %}<p class="text-sm text-slate-700 leading-relaxed mt-1 line-clamp-2">{{ summary }}</p>{% endif %}
       </div>
     </article>
   {% endfor %}

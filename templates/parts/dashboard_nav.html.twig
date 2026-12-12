@@ -1,4 +1,4 @@
-{# The account's sections. Needs: section (overview, anunt, info, moderation, ads, admin) #}
+{# The account's sections. Needs: section (overview, anunt, info, moderation, articles, ads, admin) #}
 <nav class="card dashboard-nav" aria-label="Secțiuni cont">
   {% set kinds = post_kinds() %}
   {% for key, item in {overview: {label: 'Contul meu', href: path('dashboard'), icon: 'layout-dashboard'}, anunt: {label: kinds.anunt.mine, href: path('my_posts', {segment: kinds.anunt.segment}), icon: kinds.anunt.icon}, info: {label: kinds.info.mine, href: path('my_posts', {segment: kinds.info.segment}), icon: kinds.info.icon}} %}
@@ -11,6 +11,7 @@
     <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">Administrare</p>
     <a class="flex items-center gap-2.5 {{ section == 'moderation' ? 'active' }}" href="{{ path('admin_moderation') }}"{% if section == 'moderation' %} aria-current="page"{% endif %}>{{ icon('shield-check', 'w-4 h-4 text-forest-600') }} Moderare postări</a>
     {% if is_granted('ROLE_SUPER_ADMIN') %}
+      <a class="flex items-center gap-2.5 {{ section == 'articles' ? 'active' }}" href="{{ path('admin_articles') }}"{% if section == 'articles' %} aria-current="page"{% endif %}>{{ icon('newspaper', 'w-4 h-4 text-forest-600') }} Articole</a>
       <a class="flex items-center gap-2.5 {{ section == 'ads' ? 'active' }}" href="{{ path('admin_ads') }}"{% if section == 'ads' %} aria-current="page"{% endif %}>{{ icon('megaphone', 'w-4 h-4 text-forest-600') }} Reclame</a>
       <a class="flex items-center gap-2.5 {{ section == 'admin' ? 'active' }}" href="{{ path('admin_security') }}"{% if section == 'admin' %} aria-current="page"{% endif %}>{{ icon('lock', 'w-4 h-4 text-forest-600') }} Jurnal de securitate</a>
     {% endif %}

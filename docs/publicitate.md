@@ -24,6 +24,8 @@ Unde sunt:
 | /cautare | leaderboard deasupra rezultatelor · leaderboard după ele (doar când există rezultate) |
 | /anunturi, /fermier-info | leaderboard deasupra filtrelor · halfpage în coloana din dreapta |
 | pagina unui anunț sau a unei informații | mpu sub caseta de contact |
+| /articole, o categorie, o etichetă | leaderboard deasupra listei · mpu în coloana din dreapta |
+| pagina unui articol | native după primul paragraf · native după al patrulea (la textele scurte, la final) · native la sfârșit · mpu în coloana din dreapta |
 
 Reclamele stau câte una pe rând, niciodată mai multe alăturate. Paginile de cont și cele legale (confidențialitate, cookie-uri) nu au reclame.
 
@@ -69,6 +71,8 @@ Pentru Google AdSense sau Ad Manager ar trebui un mod nou și un banner de consi
   adresă canonică pe `https://agronex.ro` și etichete Open Graph pentru distribuirea pe rețele.
 - Prima pagină declară site-ul și organizația în JSON-LD (schema.org).
 - Știrile, apelurile și evenimentele sunt în HTML, nu încărcate din JavaScript: Google le vede direct.
+- Articolele au date structurate `NewsArticle`, sunt în `sitemap.xml` (anunțat în `robots.txt`) și au URL cu titlul
+  (vezi [articole.md](articole.md)).
 
 ## SATI (BRAT)
 

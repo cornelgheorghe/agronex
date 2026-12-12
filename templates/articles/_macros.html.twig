@@ -1,0 +1,54 @@
+{# Article pieces shared by the lists, the article page and the home page. #}
+
+{# The category's colours: the class names are written out here so the CSS build finds them. #}
+{% macro tone(category) -%}
+  {{- {
+    'plati-apia': 'bg-forest-50 text-forest-800 border-forest-200',
+    'fonduri-europene': 'bg-sky-50 text-sky-800 border-sky-200',
+    'zootehnie': 'bg-rose-50 text-rose-800 border-rose-200',
+    'culturi': 'bg-harvest-50 text-harvest-800 border-harvest-200',
+    'piata': 'bg-amber-50 text-amber-800 border-amber-200',
+    'legislatie': 'bg-slate-100 text-slate-700 border-slate-200',
+    'politici-agricole': 'bg-emerald-50 text-emerald-800 border-emerald-200',
+  }[category] ?? 'bg-slate-100 text-slate-700 border-slate-200' -}}
+{%- endmacro %}
+
+{% macro badge(category, small = false, link = true) %}
+  {% set def = article_categories()[category] ?? null %}
+  {% if def %}
+    {% set cls = 'inline-flex items-center gap-1.5 ' ~ (small ? 'text-[11px] px-2.5 py-0.5' : 'text-xs px-3 py-1') ~ ' font-bold rounded-full border ' ~ _self.tone(category) %}
+    {% if link %}
+      <a href="{{ path('article_category', {category: category}) }}" class="{{ cls }}">{{ icon(def.icon, small ? 'w-3 h-3' : 'w-3.5 h-3.5') }} {{ small ? def.short : def.name }}</a>
+    {% else %}
+      <span class="{{ cls }}">{{ icon(def.icon, small ? 'w-3 h-3' : 'w-3.5 h-3.5') }} {{ small ? def.short : def.name }}</span>
+    {% endif %}
+  {% endif %}
+{% endmacro %}
+
+{# A card: picture, category, source, date, title, excerpt. The whole card is the link. #}
+{% macro card(item, labels, lazy = true) %}
+  <a href="{{ path('article_show', {id: item.id, slug: item.slug}) }}" class="group flex flex-col bg-white rounded-3xl border border-slate-200/80 shadow-soft overflow-hidden hover:border-forest-300 transition" data-article-card="{{ item.id }}">
+    <img src="{{ path('article_illustration', {category: item.category}) }}" alt="" width="1200" height="500" class="w-full aspect-art object-cover bg-forest-50"{% if lazy %} loading="lazy"{% endif %}>
+    <span class="flex flex-col gap-2 p-5 flex-1">
+      <span class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+        {{ _self.badge(item.category, true, false) }}
+        <time datetime="{{ item.published_at|date('Y-m-d') }}">{{ item.published_at|ro_date }}</time>
+        <span class="text-slate-300">·</span>
+        <span>{{ item.source ? 'Sursa: ' ~ (labels[item.source] ?? item.source|upper) : 'Redacția AgroNex' }}</span>
+      </span>
+      <span class="font-display font-bold text-base sm:text-lg text-slate-900 leading-snug group-hover:text-forest-700 transition line-clamp-3">{{ item.title }}</span>
+      {% if item.excerpt %}<span class="text-sm text-slate-600 leading-relaxed line-clamp-3">{{ item.excerpt }}</span>{% endif %}
+    </span>
+  </a>
+{% endmacro %}
+
+{# A compact line: small picture and title (sidebar, home). #}
+{% macro line(item) %}
+  <a href="{{ path('article_show', {id: item.id, slug: item.slug}) }}" class="flex items-start gap-3 group" data-article-line="{{ item.id }}">
+    <img src="{{ path('article_illustration', {category: item.category}) }}" alt="" width="1200" height="500" loading="lazy" class="w-20 h-14 rounded-xl object-cover shrink-0 border border-slate-100">
+    <span class="min-w-0">
+      <span class="block text-[10px] font-bold uppercase tracking-wider text-forest-700">{{ (article_categories()[item.category] ?? {short: ''}).short }}</span>
+      <span class="block font-display font-bold text-[13px] text-slate-800 group-hover:text-forest-700 leading-snug line-clamp-3 mt-0.5">{{ item.title }}</span>
+    </span>
+  </a>
+{% endmacro %}

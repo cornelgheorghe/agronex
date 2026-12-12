@@ -11,12 +11,13 @@ Pagina **/finantari** are trei secțiuni, toate actualizate automat o dată pe o
 
 | Sursă | De unde | Cum |
 |---|---|---|
-| **APIA** | apia.org.ro: comunicate de presă și noutăți | sitemap-ul public al site-ului (RSS-ul și API-ul APIA sunt dezactivate); fiecare pagină nouă e citită o singură dată pentru titlu, rezumat și dată |
+| **APIA** | apia.org.ro: comunicate de presă și noutăți | sitemap-ul public al site-ului (RSS-ul și API-ul APIA sunt dezactivate); fiecare pagină nouă e citită o singură dată pentru titlu, rezumat, dată și text |
 | **MADR** | madr.ro: comunicate | feed-ul RSS oficial |
 | **Fonduri UE (MIPE)** | mfe.gov.ro: „Ultimele apeluri” (toate programele) și „Anunțuri AMPDD” (Programul Dezvoltare Durabilă) | API-ul public WordPress al site-ului; listele zilnice de plăți sunt omise |
 
-Păstrăm doar titlul, un rezumat scurt și linkul. Textul complet se deschide pe site-ul sursei. Același anunț publicat
-și de MADR, și de APIA apare o singură dată. Știrile mai vechi de ~13 luni se șterg automat.
+Fiecare știre nouă devine imediat un **articol AgroNex**, cu textul complet, sursa și link spre original (vezi
+[articole.md](articole.md)). Același anunț publicat și de MADR, și de APIA apare o singură dată. Înregistrările din
+tabelul `news_items` mai vechi de ~13 luni se șterg automat; articolele rămân.
 
 Apelurile gestionate direct de Comisia Europeană (de exemplu AGRIP) nu apar în listă: pe portal ele trimit doar spre
 site-ul Comisiei, fără termene. Apelurile regionale pentru primării (Programe Regionale) sunt omise intenționat.

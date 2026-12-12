@@ -4,7 +4,9 @@ namespace App\Site;
 
 use App\News\NewsFetcher;
 use App\Repository\FundingRepository;
+use App\Repository\ArticleRepository;
 use App\Repository\NewsRepository;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use App\Twig\AppExtension;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Service\ResetInterface;
@@ -25,21 +27,33 @@ class SiteData implements ResetInterface
         private FundingRepository $funding,
         private NewsFetcher $fetcher,
         private ?LoggerInterface $logger = null,
+        private ?ArticleRepository $articles = null,
+        private ?UrlGeneratorInterface $urls = null,
     ) {
     }
 
-    /** @return array{title: string, url: string, source: string, published_at: string}|null */
+    /** @return array{title: string, url: string, source: string, published_at: string, internal: bool}|null */
     public function ticker(): ?array
     {
         return $this->remember('ticker', function () {
             $labels = $this->fetcher->labels();
+            // The latest APIA release, as our article; before the articles migration, the entry linking to the source.
+            try {
+                $article = $this->articles?->latest(['sources' => ['apia']], 1)[0] ?? $this->articles?->latest([], 1)[0] ?? null;
+                if ($article !== null && $this->urls !== null) {
+                    return ['title' => (string) $article['title'], 'url' => $this->urls->generate('article_show', ['id' => $article['id'], 'slug' => $article['slug']]),
+                        'source' => $article['source'] !== null ? ($labels[$article['source']] ?? strtoupper((string) $article['source'])) : 'AgroNex',
+                        'published_at' => (string) $article['published_at'], 'internal' => true];
+                }
+            } catch (\Doctrine\DBAL\Exception) {
+            }
             $item = $this->news->latest(isset($labels['apia']) ? ['apia'] : array_keys($labels), 1)[0]
                 ?? $this->news->latest(array_keys($labels), 1)[0] ?? null;
             if ($item === null) {
                 return null;
             }
 
-            return ['title' => (string) $item['title'], 'url' => (string) $item['url'], 'source' => $labels[$item['source']] ?? (string) $item['source'], 'published_at' => (string) $item['published_at']];
+            return ['title' => (string) $item['title'], 'url' => (string) $item['url'], 'source' => $labels[$item['source']] ?? (string) $item['source'], 'published_at' => (string) $item['published_at'], 'internal' => false];
         });
     }
 
