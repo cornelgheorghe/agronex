@@ -4,6 +4,7 @@
 use App\Kernel;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 
+require_once dirname(__DIR__).'/config/console_polyfill.php';
 require_once dirname(__DIR__).'/vendor/autoload_runtime.php';
 
 return function (array $context) {

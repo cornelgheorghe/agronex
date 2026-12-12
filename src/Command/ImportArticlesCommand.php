@@ -32,8 +32,15 @@ class ImportArticlesCommand extends Command
         try {
             $created = $this->importer->backfill(max(1, (int) $input->getOption('limit')), max(1, (int) $input->getOption('days')));
             $output->writeln(sprintf('%d articole create.', $created));
-        } catch (\Doctrine\DBAL\Exception $e) {
+            foreach ($this->importer->errors as $error) {
+                $output->writeln('Nu s-a putut crea: '.$error);
+            }
+        } catch (\Doctrine\DBAL\Exception\TableNotFoundException) {
             $output->writeln('<error>Tabelele articolelor lipsesc: rulează infra/migrations/2026-12-15_articles.sql.</error>');
+        } catch (\Throwable $e) {
+            // Shown here: an error left to the console would be hidden behind "escapeshellarg" (disabled on Hostico).
+            $output->writeln(sprintf('<error>Eroare: %s</error>', $e->getMessage()));
+            $output->writeln(sprintf('%s, %s:%d', $e::class, $e->getFile(), $e->getLine()));
         }
 
         // Always 0, as app:news:fetch: Hostico disables escapeshellarg(), used on errors by the console.

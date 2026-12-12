@@ -52,8 +52,12 @@ class ArticleImporter
      *
      * @return int articles created
      */
+    /** @var list<string> the releases the last backfill() could not make into articles, with the reason */
+    public array $errors = [];
+
     public function backfill(int $limit = 5, int $days = 120): int
     {
+        $this->errors = [];
         $created = 0;
         $reads = 0;
         foreach ($this->articles->missingFromNews($days, $limit * 6) as $row) {
@@ -73,9 +77,17 @@ class ArticleImporter
                     continue;
                 }
             }
-            $item = new NewsItem((string) $row['source'], (string) $row['url'], (string) $row['title'], (string) ($row['summary'] ?? ''), new \DateTimeImmutable((string) $row['published_at']), $body);
-            if ($this->import($item) !== null) {
-                ++$created;
+            try {
+                $item = new NewsItem((string) $row['source'], (string) $row['url'], (string) $row['title'], (string) ($row['summary'] ?? ''), new \DateTimeImmutable((string) $row['published_at']), $body);
+                if ($this->import($item) !== null) {
+                    ++$created;
+                }
+            } catch (\Doctrine\DBAL\Exception $e) {
+                throw $e;
+            } catch (\Throwable $e) {
+                // One release that cannot be made into an article does not stop the others.
+                $this->errors[] = $row['url'].': '.$e->getMessage();
+                $this->logger?->warning('Article from {url} not created: {reason}', ['url' => $row['url'], 'reason' => $e->getMessage()]);
             }
         }
 
