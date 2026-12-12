@@ -13,17 +13,12 @@
 
     <form method="post" action="{{ path('register') }}" class="auth-form" novalidate>
       <label for="reg-email">Email</label>
-      <input id="reg-email" type="email" name="email" value="{{ email }}" autocomplete="email" maxlength="190" required>
+      <input id="reg-email" type="email" name="email" value="{{ email }}" autocomplete="email" maxlength="190" required aria-describedby="reg-email-hint">
 
-      <label for="reg-password">Parolă</label>
-      <input id="reg-password" type="password" name="password" autocomplete="new-password" minlength="{{ min_length }}" required aria-describedby="reg-password-hint">
-      <small id="reg-password-hint" class="auth-hint">Cel puțin {{ min_length }} caractere. O frază ușor de reținut e cea mai bună parolă.</small>
-
-      <label for="reg-password-confirm">Confirmă parola</label>
-      <input id="reg-password-confirm" type="password" name="password_confirm" autocomplete="new-password" minlength="{{ min_length }}" required>
+      <small id="reg-email-hint" class="auth-hint">Îți trimitem un link pe email. Îl deschizi, îți alegi parola și contul e gata.</small>
 
       <input type="hidden" name="_token" value="{{ csrf_token('register') }}">
-      <button type="submit">Creează contul</button>
+      <button type="submit">Trimite-mi linkul</button>
     </form>
 
     {% if providers is not empty %}
@@ -31,7 +26,7 @@
       {% include '_sso_buttons.html.twig' %}
     {% endif %}
 
-    <p class="auth-note">După ce trimiți formularul, primești un email cu un link de confirmare. Contul devine activ după ce apeși pe link.</p>
+    <p class="auth-note">Parola o alegi pe pagina deschisă de linkul din email, ca nimeni să nu-ți poată face cont pe adresă în locul tău.</p>
     <p class="auth-note">Creând contul, accepți <a href="{{ path('terms') }}">Termenii și condițiile</a>. Datele contului le prelucrăm cum scrie în <a href="{{ path('privacy') }}">Politica de confidențialitate</a>.</p>
     <p class="auth-switch">Ai deja cont? <a href="{{ path('login') }}">Intră în cont</a></p>
   </div>

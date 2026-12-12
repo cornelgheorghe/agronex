@@ -41,6 +41,7 @@ class AppExtension extends AbstractExtension
     {
         return [
             new TwigFilter('ro_date', self::roDate(...)),
+            new TwigFilter('device', \App\Repository\AuthEventRepository::device(...)),
             new TwigFilter('ro_long_date', self::roLongDate(...)),
             new TwigFilter('ro_month_tile', static fn ($v) => self::MONTHS_TILE[(int) self::date($v)->format('n') - 1]),
             new TwigFilter('ro_number', static fn ($v, int $decimals = 0) => number_format((float) $v, $decimals, ',', '.')),

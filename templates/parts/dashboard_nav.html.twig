@@ -1,0 +1,11 @@
+{# The account's sections. Needs: section (the current one) #}
+<nav class="card dashboard-nav" aria-label="Secțiuni cont">
+  {% for key, label in {profile: 'Gestionare profil', messages: 'Mesaje / Networking', projects: 'Proiecte', services: 'Servicii', events: 'Evenimente', stats: 'Statistici'} %}
+    <a class="{{ section == key ? 'active' }}" href="{{ path('dashboard', {section: key}) }}"{% if section == key %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+  <a class="{{ section == 'securitate' ? 'active' }}" href="{{ path('account_security') }}"{% if section == 'securitate' %} aria-current="page"{% endif %}>Securitate</a>
+  {% if is_granted('ROLE_ADMIN') %}
+    <a class="{{ section == 'admin' ? 'active' }}" href="{{ path('admin_security') }}"{% if section == 'admin' %} aria-current="page"{% endif %}>Jurnal de securitate (admin)</a>
+  {% endif %}
+  <a href="{{ path('logout', {_csrf_token: csrf_token('logout')}) }}">Deconectare</a>
+</nav>

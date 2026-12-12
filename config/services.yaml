@@ -70,6 +70,10 @@ services:
     App\Command\:
         resource: '../src/Command/'
 
+    # Security headers and the www → bare domain move
+    App\EventSubscriber\:
+        resource: '../src/EventSubscriber/'
+
     App\Security\:
         resource: '../src/Security/'
         exclude: '../src/Security/{User.php,OAuth/OAuthProfile.php,OAuth/OAuthException.php}'

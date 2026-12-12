@@ -9,9 +9,10 @@ use Doctrine\DBAL\Connection;
  * password reset ("reset"). Only a SHA-256 of each token is stored, so a
  * leaked database does not leak usable links.
  *
- * A pending registration keeps its password hash here, not on an account:
- * the account is created only when the address owner opens the link, so
- * nobody can pre-create an account on someone else's email.
+ * A pending registration is only a link: the account is created, with a
+ * password chosen on the page the link opens, by whoever controls the mailbox,
+ * so nobody can pre-create an account on someone else's email. (The
+ * password_hash column is left from an earlier design and stays empty.)
  */
 class EmailTokenRepository
 {
@@ -40,6 +41,12 @@ class EmailTokenRepository
         ]);
 
         return $token;
+    }
+
+    /** Account emails of any kind sent since a moment, for every address together. */
+    public function countAllSince(\DateTimeImmutable $since): int
+    {
+        return (int) $this->db->fetchOne('SELECT COUNT(*) FROM email_tokens WHERE created_at >= ?', [$since->format('Y-m-d H:i:s')]);
     }
 
     /** @return array<string, mixed>|null the unused, unexpired row for this token */

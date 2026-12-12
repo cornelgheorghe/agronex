@@ -15,4 +15,6 @@ security:
       entry_point: App\Security\OAuthAuthenticator
       logout: { path: logout, target: home, enable_csrf: true }
   access_control:
+    # The security log of all accounts: ROLE_ADMIN is given in the users table (docs/autentificare.md).
+    - { path: '^/admin', roles: ROLE_ADMIN }
     - { path: '^/dashboard', roles: ROLE_USER }

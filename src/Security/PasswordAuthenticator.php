@@ -28,6 +28,13 @@ final class PasswordAuthenticator extends AbstractAuthenticator
 {
     use TargetPathTrait;
 
+    /**
+     * Checked against when the address has no account or no password, so those answers take as
+     * long as a wrong password and the timing does not tell who has an account. Bcrypt, cost 13,
+     * like the "auto" hasher; the password behind it is irrelevant.
+     */
+    private const DUMMY_HASH = '$2y$13$F1mFa6bg8/FBOQnrCdwHxuBY1RRHBXlKW2a22kKdCVAOIhkNjteCi';
+
     public function __construct(
         private UserRepository $users,
         private UserProvider $provider,
@@ -57,7 +64,14 @@ final class PasswordAuthenticator extends AbstractAuthenticator
         }
 
         return new Passport(
-            new UserBadge($email, fn (string $identifier): User => $this->users->findByEmail($identifier) ?? throw new UserNotFoundException()),
+            new UserBadge($email, function (string $identifier) use ($password): User {
+                $user = $this->users->findByEmail($identifier);
+                if ($user === null || $user->getPassword() === null) {
+                    password_verify($password, self::DUMMY_HASH);
+                }
+
+                return $user ?? throw new UserNotFoundException();
+            }),
             new PasswordCredentials($password),
             [
                 new CsrfTokenBadge('authenticate', $request->request->getString('_csrf_token')),

@@ -85,13 +85,19 @@ sau completat cu aceleași chei. După modificare, golește cache-ul (`var/cache
 ## 5. Cum funcționează
 
 ### Email + parolă
-- La înregistrare **nu se creează încă niciun cont**. Parola aleasă (doar hash-ul ei) stă lângă linkul de confirmare,
-  în `email_tokens`. Contul apare abia când proprietarul adresei deschide linkul (valabil 48 h, o singură dată). Astfel
-  nimeni nu poate ocupa adresa altcuiva.
+- La înregistrare se cere **doar adresa de email** și nu se creează încă niciun cont. Linkul din email (valabil 48 h)
+  deschide pagina „Alege-ți parola”; contul se creează abia când formularul de acolo este trimis, cu parola aleasă de
+  cine are acces la căsuța de email. Astfel nimeni nu poate face un cont pe adresa altcuiva cu o parolă știută de el,
+  iar un program care scanează linkurile din emailuri (Outlook Safe Links etc.) nu creează nimic deschizând linkul.
 - Paginile nu dezvăluie dacă o adresă are deja cont. Mesajul de pe ecran e mereu „verifică-ți emailul”, iar emailul
   îi spune proprietarului ce să facă.
-- Se trimit cel mult 3 emailuri pe oră către aceeași adresă. După 5 parole greșite în 15 minute, contul se blochează
-  temporar (tabela `login_attempts`); resetarea parolei deblochează.
+- Se trimit cel mult 3 emailuri pe oră către aceeași adresă, cel mult 10 cereri (înregistrare sau resetare) pe oră de
+  la aceeași adresă IP și cel mult 100 de emailuri de cont pe oră în total, ca să nu se consume cota de email a găzduirii.
+- După 5 parole greșite în 15 minute **de la același IP** pentru o adresă, logarea se blochează temporar pentru acel IP
+  (tabela `login_attempts`); un străin nu poate bloca astfel contul altcuiva. Peste 50 de încercări pe adresă sau 30 pe
+  IP în 15 minute blochează oricum. Resetarea parolei deblochează.
+- Un cont inexistent sau fără parolă răspunde la fel de încet ca o parolă greșită (se verifică o parolă de formă), ca
+  timpul de răspuns să nu arate cine are cont.
 - Cine a intrat până acum doar cu Google sau Facebook își poate seta o parolă din „Ai uitat parola?”.
 - Linkurile sunt stocate doar ca hash SHA-256. Parolele sunt salvate cu algoritmul implicit al Symfony (bcrypt sau argon2).
 
@@ -101,6 +107,50 @@ sau completat cu aceleași chei. După modificare, golește cache-ul (`var/cache
   într-un cookie semnat, valabil 10 minute.
 - `/connect/{furnizor}/check` primește răspunsul și verifică `state`. Apoi schimbă codul pe token direct cu furnizorul
   și, la Google, verifică emitentul, audiența, expirarea și `nonce` din ID token. La Facebook profilul se citește din Graph API. Contul se găsește sau se creează (`App\Security\AccountLinker`).
-- O metodă nouă de logare se leagă automat de un cont existent cu același email **doar dacă furnizorul confirmă
-  că emailul este verificat**. Altfel utilizatorul primește un mesaj și trebuie să intre cu metoda inițială.
+- O metodă nouă de logare se leagă automat de un cont existent cu același email **doar dacă furnizorul garantează
+  cine deține adresa**: la Google, adresele @gmail.com și cele ale unui domeniu Google Workspace (`hd`); Facebook
+  niciodată. Altfel utilizatorul primește un mesaj și trebuie să intre cu metoda inițială. Un cont nou primește totuși
+  adresa, dacă furnizorul spune că e verificată.
+- La Google se verifică și `azp` (tokenul trebuie emis pentru clientul AgroNex). La Facebook, schimbul codului se face
+  prin POST, iar tokenul de acces merge în antet, ca secretul aplicației și tokenul să nu apară în adrese sau loguri.
+
+### Protecții ale întregului site
+
+- În producție, site-ul răspunde doar pentru `agronex.ro` și `www.agronex.ro` (`trusted_hosts`, în
+  `config/packages/framework.yaml`): o cerere cu alt antet Host primește 400, deci nimeni nu poate face ca emailul de
+  resetare să trimită spre alt site. `www.agronex.ro` se mută permanent pe `agronex.ro`.
+- Antete pe toate paginile (`App\EventSubscriber\SecurityHeadersSubscriber`): paginile nu pot fi încadrate în alt site
+  (`frame-ancestors 'none'`, `X-Frame-Options: DENY`), `nosniff`, `Referrer-Policy`, `Permissions-Policy` și, pe HTTPS,
+  HSTS (un an).
 - Conturi: tabela `users`. Metode de logare legate: tabela `user_identities` (furnizor + id-ul stabil al utilizatorului la furnizor).
+
+## Jurnalul de securitate (audit)
+
+Fiecare autentificare reușită sau eșuată, deconectare și schimbare de cont (cont creat, email confirmat, metodă
+Google/Facebook legată, cerere de resetare, parolă schimbată) se scrie în tabela `auth_events`, cu metoda, adresa IP,
+browserul și ora. Se păstrează 90 de zile (`app:privacy:cleanup`) și se șterge odată cu contul.
+
+- O încercare eșuată cu o adresă care are cont apare în jurnalul acelui cont. Pentru o adresă fără cont se păstrează
+  doar IP-ul și browserul, nu și adresa tastată.
+- Scrierea în jurnal nu blochează niciodată logarea: dacă tabela lipsește, evenimentul ajunge doar în logul PHP.
+
+**Instalare (o singură dată):** phpMyAdmin → SQL → conținutul `infra/migrations/2026-12-12d_auth_events.sql`.
+
+**Unde se vede:**
+- Fiecare utilizator: Contul meu → **Securitate** (`/dashboard/securitate`), ultimele 30 de evenimente ale contului.
+- Administratorul: **`/admin/securitate`**, toate conturile, cu filtre (perioadă, eveniment, email, IP) și adresele
+  cu cele mai multe încercări eșuate. Rolul de administrator se dă din phpMyAdmin, după ce ai intrat o dată în cont:
+
+  ```sql
+  UPDATE users SET roles = 'ROLE_USER,ROLE_ADMIN' WHERE email = 'adresa-ta@exemplu.ro';
+  ```
+
+  Ieși din cont și intră din nou, ca rolul să se aplice.
+- În terminal (cPanel → Terminal):
+
+  ```
+  cd ~/agronex && php bin/console app:auth:audit              # ultimele 7 zile
+  php bin/console app:auth:audit --days=1 --failed            # încercările eșuate din ultima zi
+  php bin/console app:auth:audit --email=adresa@exemplu.ro    # un singur cont
+  php bin/console app:auth:audit --ip=1.2.3.4                 # o singură adresă IP
+  ```

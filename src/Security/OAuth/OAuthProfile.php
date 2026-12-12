@@ -12,11 +12,13 @@ final class OAuthProfile
         public readonly bool $emailVerified,
         public readonly ?string $name,
         public readonly ?string $avatarUrl = null,
+        /** The provider vouches for who owns the address, enough to join an existing account. */
+        public readonly bool $emailAuthoritative = false,
     ) {
     }
 
     /** Normalizes raw provider values: trims, lowercases the email, drops invalid or oversized values. */
-    public static function create(string $provider, string $subject, mixed $email, bool $emailVerified, mixed $name, mixed $avatarUrl = null): self
+    public static function create(string $provider, string $subject, mixed $email, bool $emailVerified, mixed $name, mixed $avatarUrl = null, bool $emailAuthoritative = false): self
     {
         if ($subject === '' || strlen($subject) > 190) {
             throw new OAuthException(sprintf('Invalid subject from %s.', $provider));
@@ -30,6 +32,8 @@ final class OAuthProfile
 
         $avatarUrl = is_string($avatarUrl) && str_starts_with($avatarUrl, 'https://') && strlen($avatarUrl) <= 500 ? $avatarUrl : null;
 
-        return new self($provider, $subject, $email, $email !== null && $emailVerified, $name, $avatarUrl);
+        $verified = $email !== null && $emailVerified;
+
+        return new self($provider, $subject, $email, $verified, $name, $avatarUrl, $verified && $emailAuthoritative);
     }
 }

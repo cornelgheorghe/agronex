@@ -2,3 +2,13 @@ framework:
   secret: '%env(APP_SECRET)%'
   session: true
   csrf_protection: true
+
+when@prod:
+  framework:
+    # Only these hosts are answered: a request with another Host header (used to make
+    # password-reset emails link to a foreign site) gets a 400. www. is moved to the bare
+    # domain by App\EventSubscriber\SecurityHeadersSubscriber.
+    trusted_hosts: ['^(www\.)?agronex\.ro$']
+    router:
+      # Absolute links made outside a web request (commands) point to the real site.
+      default_uri: 'https://agronex.ro'

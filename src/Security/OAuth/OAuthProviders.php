@@ -79,7 +79,9 @@ final class OAuthProviders
                 'facebook' => $this->facebook($c, $code, $redirect),
             };
         } catch (HttpException $e) {
-            throw new OAuthException(sprintf('%s request failed: %s', $provider, $e->getMessage()), 0, $e);
+            // Network errors quote the URL: drop its query, which may carry a token.
+            $reason = preg_replace('/\?[^\s"\']*/', '?…', $e->getMessage()) ?? 'request failed';
+            throw new OAuthException(sprintf('%s request failed: %s', $provider, $reason), 0, $e);
         }
     }
 
@@ -93,14 +95,21 @@ final class OAuthProviders
         $claims = $this->idToken($token, $c['client_id'], $nonce,
             static fn (string $iss): bool => in_array($iss, ['https://accounts.google.com', 'accounts.google.com'], true));
 
+        // Google only vouches for who owns a Gmail address or one of a Workspace domain (hd);
+        // other addresses on a Google account were verified once and may have changed hands since.
+        $email = is_string($claims['email'] ?? null) ? strtolower($claims['email']) : '';
+        $authoritative = str_ends_with($email, '@gmail.com') || str_ends_with($email, '@googlemail.com')
+            || (is_string($claims['hd'] ?? null) && $claims['hd'] !== '');
+
         return OAuthProfile::create('google', (string) ($claims['sub'] ?? ''), $claims['email'] ?? null,
-            ($claims['email_verified'] ?? false) === true, $claims['name'] ?? null, $claims['picture'] ?? null);
+            ($claims['email_verified'] ?? false) === true, $claims['name'] ?? null, $claims['picture'] ?? null, $authoritative);
     }
 
     /** @param array<string, string> $c */
     private function facebook(array $c, string $code, string $redirect): OAuthProfile
     {
-        $token = $this->get('https://graph.facebook.com/oauth/access_token', [
+        // POST, so the app secret is not part of a URL that could end up in a log.
+        $token = $this->post('https://graph.facebook.com/oauth/access_token', [
             'client_id' => $c['client_id'], 'client_secret' => $c['client_secret'], 'redirect_uri' => $redirect, 'code' => $code,
         ]);
         $accessToken = (string) ($token['access_token'] ?? '');
@@ -109,13 +118,13 @@ final class OAuthProviders
         }
         $me = $this->get('https://graph.facebook.com/me', [
             'fields' => 'id,name,email,picture.width(256).height(256)',
-            'access_token' => $accessToken,
             'appsecret_proof' => hash_hmac('sha256', $accessToken, $c['client_secret']),
-        ]);
+        ], ['Authorization' => 'Bearer '.$accessToken]);
 
-        // Facebook only returns an email address once its owner has confirmed it.
+        // Facebook returns an email its owner confirmed at some point, but does not promise it is
+        // still theirs: good for a new account, not for joining an existing one.
         return OAuthProfile::create('facebook', (string) ($me['id'] ?? ''), $me['email'] ?? null, true,
-            $me['name'] ?? null, $me['picture']['data']['url'] ?? null);
+            $me['name'] ?? null, $me['picture']['data']['url'] ?? null, false);
     }
 
     /**
@@ -137,6 +146,8 @@ final class OAuthProviders
         $problems = array_filter([
             'issuer' => !is_string($claims['iss'] ?? null) || !$issuerOk($claims['iss']),
             'audience' => !(is_array($aud) ? in_array($clientId, $aud, true) : $aud === $clientId),
+            // With several audiences, the token must have been issued to us (OIDC Core 3.1.3.7).
+            'authorized-party' => (is_array($aud) && count($aud) > 1 || isset($claims['azp'])) && ($claims['azp'] ?? null) !== $clientId,
             'expiry' => !is_numeric($claims['exp'] ?? null) || $claims['exp'] < $now - 60,
             'issued-at' => is_numeric($claims['iat'] ?? null) && $claims['iat'] > $now + 300,
             'nonce' => !hash_equals($nonce, (string) ($claims['nonce'] ?? '')),
@@ -162,13 +173,14 @@ final class OAuthProviders
 
     /**
      * @param array<string, string> $query
+     * @param array<string, string> $headers
      *
      * @return array<string, mixed>
      */
-    private function get(string $url, array $query): array
+    private function get(string $url, array $query, array $headers = []): array
     {
         return $this->decode($this->http->request('GET', $url, [
-            'query' => $query, 'timeout' => 10, 'headers' => ['Accept' => 'application/json'],
+            'query' => $query, 'timeout' => 10, 'headers' => ['Accept' => 'application/json'] + $headers,
         ]), $url);
     }
 

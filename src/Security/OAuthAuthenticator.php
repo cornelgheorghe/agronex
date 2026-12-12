@@ -61,7 +61,7 @@ final class OAuthAuthenticator extends AbstractAuthenticator implements Authenti
         try {
             $profile = $this->providers->fetchProfile($provider, $params->getString('code'), $state['verifier'], $state['nonce']);
         } catch (OAuthException $e) {
-            $this->logger?->error('OAuth login failed', ['provider' => $provider, 'reason' => $e->getMessage()]);
+            $this->logger?->error('OAuth login failed ({provider}): {reason}', ['provider' => $provider, 'reason' => $e->getMessage()]);
             throw new CustomUserMessageAuthenticationException('Nu am putut finaliza autentificarea. Te rugăm să încerci din nou.');
         }
 

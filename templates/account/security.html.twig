@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+{% block title %}Securitatea contului — AgroNex{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block hero %}{% include 'parts/page_hero.html.twig' with {icon: 'shield-check', badge: 'Contul meu', title: 'Securitatea', highlight: 'contului', text: 'Ultimele autentificări și schimbări din contul tău, ca să vezi dacă a intrat cineva în locul tău.'} %}{% endblock %}
+
+{% block body %}
+{% set events_labels = constant('App\\Repository\\AuthEventRepository::EVENTS') %}
+{% set methods = constant('App\\Repository\\AuthEventRepository::METHODS') %}
+{% set details = constant('App\\Repository\\AuthEventRepository::DETAILS') %}
+<section>
+  <div class="dashboard">
+    {% include 'parts/dashboard_nav.html.twig' %}
+    <div class="space-y-6 min-w-0">
+      <div class="flex items-start gap-3 p-4 sm:p-5 rounded-2xl bg-amber-50/70 border border-amber-200/60 text-sm text-slate-800">
+        {{ icon('info', 'w-5 h-5 text-harvest-600 shrink-0 mt-0.5') }}
+        <p>Nu recunoști o autentificare? Schimbă-ți parola din <a class="font-semibold text-forest-700 underline" href="{{ path('forgot_password') }}">Ai uitat parola</a>{% if operator.email %} și scrie-ne la <a class="font-semibold text-forest-700 underline" href="mailto:{{ operator.email }}">{{ operator.email }}</a>{% endif %}. Dacă intri cu Google sau Facebook, verifică și securitatea contului de acolo.</p>
+      </div>
+
+      <article class="bg-white rounded-3xl shadow-soft border border-slate-200/80">
+        <h2 class="px-5 sm:px-6 pt-5 sm:pt-6 font-display font-bold text-lg text-slate-900">Activitatea recentă</h2>
+        <p class="px-5 sm:px-6 text-xs text-slate-500 mt-1">Ultimele {{ events|length }} evenimente din ultimele {{ constant('App\\Repository\\AuthEventRepository::KEEP_DAYS') }} de zile.</p>
+        {% if events is empty %}
+          <p class="p-6 text-sm text-slate-500">Nu avem încă evenimente înregistrate pentru contul tău.</p>
+        {% else %}
+          <ul class="mt-4 divide-y divide-slate-100">
+            {% for e in events %}
+              {% set failed = e.event == 'login_failed' %}
+              <li data-auth-event="{{ e.event }}" class="px-5 sm:px-6 py-3.5 flex items-start gap-3">
+                <span class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 {{ failed ? 'bg-rose-50 text-rose-600' : (e.event == 'login' ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-500') }}">
+                  {{ icon(failed ? 'circle-alert' : (e.event == 'login' ? 'log-in' : (e.event == 'logout' ? 'log-out' : 'key-round')), 'w-4 h-4') }}
+                </span>
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-semibold {{ failed ? 'text-rose-700' : 'text-slate-900' }}">
+                    {{ events_labels[e.event] ?? e.event }}{% if e.method %} · {{ methods[e.method] ?? e.method }}{% endif %}{% if e.detail and details[e.detail] is defined %} <span class="font-normal text-slate-500">({{ details[e.detail] }})</span>{% endif %}
+                  </p>
+                  <p class="text-xs text-slate-500 mt-0.5">{{ e.user_agent|device }}{% if e.ip %} · IP {{ e.ip }}{% endif %}</p>
+                </div>
+                <time class="text-xs text-slate-500 whitespace-nowrap shrink-0" datetime="{{ e.created_at|date('c') }}">{{ e.created_at|ro_date }}, {{ e.created_at|date('H:i') }}</time>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}

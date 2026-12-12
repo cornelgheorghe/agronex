@@ -23,8 +23,8 @@
    30 3 * * * /usr/local/bin/php /home/fdjucanz/agronex/bin/console app:privacy:cleanup --no-debug >/dev/null 2>&1
    ```
 
-   Șterge linkurile din emailuri și înscrierile neconfirmate mai vechi de 7 zile și încercările greșite de
-   autentificare mai vechi de o zi, cum promite politica.
+   Șterge linkurile din emailuri și înscrierile neconfirmate mai vechi de 7 zile, încercările greșite de
+   autentificare mai vechi de o zi și jurnalul de securitate (`auth_events`) mai vechi de 90 de zile, cum promite politica.
 
 ## Ce mai trebuie verificat (o singură dată)
 
@@ -54,9 +54,11 @@ sau CSV) și trimite-l ca atașament:
 SELECT id, email, name, avatar_url, created_at, last_login_at FROM users WHERE id = 123;
 SELECT provider, email, created_at, last_login_at FROM user_identities WHERE user_id = 123;
 SELECT kind, title, body, created_at FROM entries WHERE owner = '123';
+SELECT event, method, detail, ip, user_agent, created_at FROM auth_events WHERE user_id = 123;
 ```
 
-**Ștergerea contului**: identitățile Google/Facebook și linkurile din emailuri se șterg odată cu contul.
+**Ștergerea contului**: identitățile Google/Facebook, linkurile din emailuri și jurnalul de securitate al contului
+se șterg odată cu contul.
 
 ```sql
 DELETE FROM entries WHERE owner = '123';           -- sau, dacă vrea să rămână textele:

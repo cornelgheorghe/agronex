@@ -1,0 +1,87 @@
+{% extends 'base.html.twig' %}
+{% block title %}Jurnal de securitate — AgroNex{% endblock %}
+{% block head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block hero %}{% include 'parts/page_hero.html.twig' with {icon: 'shield-check', badge: 'Administrare', title: 'Jurnal de', highlight: 'securitate', text: 'Autentificările, încercările eșuate și schimbările din conturi, pentru toate conturile AgroNex.'} %}{% endblock %}
+
+{% block body %}
+{% set labels = constant('App\\Repository\\AuthEventRepository::EVENTS') %}
+{% set methods = constant('App\\Repository\\AuthEventRepository::METHODS') %}
+{% set details = constant('App\\Repository\\AuthEventRepository::DETAILS') %}
+<section>
+  <div class="dashboard">
+    {% include 'parts/dashboard_nav.html.twig' %}
+    <div class="space-y-6 min-w-0">
+      {% if error %}
+        <p class="flex items-start gap-2.5 p-4 rounded-2xl bg-amber-50/70 border border-amber-200/60 text-sm text-slate-800" role="status">{{ icon('circle-alert', 'w-5 h-5 text-harvest-600 shrink-0') }} Jurnalul nu se poate citi. Rulează în phpMyAdmin <code>infra/migrations/2026-12-12d_auth_events.sql</code>, apoi reîncarcă pagina.</p>
+      {% endif %}
+
+      <form method="get" class="bg-white rounded-3xl shadow-soft border border-slate-200/80 p-5 sm:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end" aria-label="Filtre">
+        <label class="text-xs font-semibold text-slate-600">Perioada
+          <select name="zile" class="mt-1 w-full p-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+            {% for d, l in {1: 'Ultima zi', 7: 'Ultimele 7 zile', 30: 'Ultimele 30 de zile', 90: 'Ultimele 90 de zile'} %}<option value="{{ d }}"{% if d == days %} selected{% endif %}>{{ l }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="text-xs font-semibold text-slate-600">Eveniment
+          <select name="eveniment" class="mt-1 w-full p-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+            <option value="">Toate</option>
+            {% for k, l in labels %}<option value="{{ k }}"{% if k == event %} selected{% endif %}>{{ l }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="text-xs font-semibold text-slate-600">Email cont
+          <input type="email" name="email" value="{{ email }}" maxlength="190" class="mt-1 w-full p-2.5 rounded-xl border border-slate-200 text-sm">
+        </label>
+        <label class="text-xs font-semibold text-slate-600">Adresă IP
+          <input type="text" name="ip" value="{{ ip }}" maxlength="45" class="mt-1 w-full p-2.5 rounded-xl border border-slate-200 text-sm">
+        </label>
+        <button type="submit" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-forest-700 hover:bg-forest-800 text-white transition">{{ icon('filter', 'w-4 h-4') }} Filtrează</button>
+      </form>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {% for k in ['login', 'login_failed', 'account_created', 'password_changed'] %}
+          <div data-summary="{{ k }}" class="bg-white rounded-2xl border border-slate-200/80 p-4">
+            <p class="text-xs text-slate-500">{{ labels[k] }}</p>
+            <p class="font-display text-2xl font-bold {{ k == 'login_failed' and (summary.events[k] ?? 0) > 0 ? 'text-rose-600' : 'text-slate-900' }}">{{ summary.events[k] ?? 0 }}</p>
+          </div>
+        {% endfor %}
+      </div>
+
+      {% if summary.failing_ips is not empty %}
+        <article class="bg-white rounded-3xl shadow-soft border border-slate-200/80 p-5 sm:p-6">
+          <h2 class="font-display font-bold text-lg text-slate-900">Adresele cu cele mai multe încercări eșuate</h2>
+          <p class="text-xs text-slate-500 mt-1">Multe încercări pe multe conturi de la aceeași adresă înseamnă de obicei un robot care ghicește parole. Le poți bloca din cPanel → IP Blocker.</p>
+          <div class="mt-4 overflow-x-auto">
+            <table class="w-full text-sm">
+              <thead><tr class="text-left text-xs text-slate-500"><th class="py-2 pr-4 font-semibold">IP</th><th class="py-2 pr-4 font-semibold">Încercări</th><th class="py-2 pr-4 font-semibold">Conturi încercate</th><th class="py-2 font-semibold">Ultima</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                {% for r in summary.failing_ips %}
+                  <tr><td class="py-2 pr-4"><a class="font-semibold text-forest-700 underline" href="{{ path('admin_security', {zile: days, ip: r.ip}) }}">{{ r.ip }}</a></td><td class="py-2 pr-4">{{ r.failures }}</td><td class="py-2 pr-4">{{ r.accounts }}</td><td class="py-2 whitespace-nowrap">{{ r.last|date('d.m.Y H:i') }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </article>
+      {% endif %}
+
+      <article class="bg-white rounded-3xl shadow-soft border border-slate-200/80">
+        <h2 class="px-5 sm:px-6 pt-5 sm:pt-6 font-display font-bold text-lg text-slate-900">Evenimente</h2>
+        <p class="px-5 sm:px-6 text-xs text-slate-500 mt-1">{{ rows|length }} {{ rows|length == 1 ? 'eveniment' : 'evenimente' }}{% if rows|length >= 300 %} (primele 300; restrânge filtrele){% endif %}. Se păstrează {{ constant('App\\Repository\\AuthEventRepository::KEEP_DAYS') }} de zile.</p>
+        {% if rows is empty %}
+          <p class="p-6 text-sm text-slate-500">Niciun eveniment pentru filtrele alese.</p>
+        {% else %}
+          <ul class="mt-4 divide-y divide-slate-100">
+            {% for r in rows %}
+              {% set failed = r.event == 'login_failed' %}
+              <li data-admin-event="{{ r.event }}" class="px-5 sm:px-6 py-3 grid grid-cols-1 md:grid-cols-12 gap-1 md:gap-4 text-sm">
+                <time class="md:col-span-2 text-xs text-slate-500 whitespace-nowrap" datetime="{{ r.created_at|date('c') }}">{{ r.created_at|date('d.m.Y H:i:s') }}</time>
+                <span class="md:col-span-4 font-semibold {{ failed ? 'text-rose-700' : 'text-slate-900' }}">{{ labels[r.event] ?? r.event }}{% if r.method %} · {{ methods[r.method] ?? r.method }}{% endif %}{% if r.detail %} <span class="font-normal text-slate-500">({{ details[r.detail] ?? r.detail }})</span>{% endif %}</span>
+                <span class="md:col-span-3 text-slate-700 truncate" title="{{ r.email }}">{% if r.email %}<a class="underline hover:text-forest-700" href="{{ path('admin_security', {zile: days, email: r.email}) }}">{{ r.email }}</a>{% elseif r.user_id %}cont #{{ r.user_id }}{% else %}<span class="text-slate-400">fără cont</span>{% endif %}</span>
+                <span class="md:col-span-3 text-xs text-slate-500">{% if r.ip %}<a class="underline hover:text-forest-700" href="{{ path('admin_security', {zile: days, ip: r.ip}) }}">{{ r.ip }}</a> · {% endif %}{{ r.user_agent|device }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}
