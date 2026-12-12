@@ -63,6 +63,13 @@ class AppExtension extends AbstractExtension
             new TwigFilter('county_slug', \App\Community\Counties::slug(...)),
             new TwigFilter('post_category', static fn (array $post) => \App\Community\PostTypes::categoryLabel((string) $post['kind'], $post['category'] ?? null) ?? ''),
             new TwigFilter('ro_number', static fn ($v, int $decimals = 0) => number_format((float) $v, $decimals, ',', '.')),
+            // Romanian counts: 1 clic, 2 clicuri, 20 de clicuri, 101 clicuri, 1.020 de clicuri.
+            new TwigFilter('ro_count', static function ($n, string $one, string $many): string {
+                $n = (int) $n;
+                $de = $n >= 20 && ($n % 100 === 0 || $n % 100 >= 20) ? 'de ' : '';
+
+                return number_format($n, 0, ',', '.').' '.($n === 1 ? $one : $de.$many);
+            }),
         ];
     }
 

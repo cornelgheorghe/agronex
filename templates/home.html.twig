@@ -206,7 +206,7 @@
       <div class="bg-white p-8 rounded-3xl text-center text-slate-500 border border-slate-200">Nu avem evenimente anunțate în perioada următoare.</div>
     {% else %}
       {# With ads: four events in two columns and a half-page ad beside them. Without: three in a row. #}
-      {% if ads_mode == 'placeholders' %}
+      {% if ads_mode in ['placeholders', 'direct'] %}
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6" id="eventsGrid">
             {% for event in events %}{% include 'parts/event_card.html.twig' %}{% endfor %}
@@ -221,7 +221,7 @@
     {% endif %}
     <div class="mt-6 text-center">
       <a href="{{ path('events') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-forest-700 hover:text-harvest-700 transition">
-        <span>{{ events_total > (ads_mode == 'placeholders' ? events|length : min(events|length, 3)) ? 'Vezi calendarul complet (' ~ events_total ~ ' evenimente)' : 'Vezi calendarul de evenimente' }}</span>
+        <span>{{ events_total > (ads_mode in ['placeholders', 'direct'] ? events|length : min(events|length, 3)) ? 'Vezi calendarul complet (' ~ events_total ~ ' evenimente)' : 'Vezi calendarul de evenimente' }}</span>
         {{ icon('arrow-right', 'w-4 h-4') }}
       </a>
     </div>

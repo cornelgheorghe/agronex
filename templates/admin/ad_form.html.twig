@@ -1,0 +1,96 @@
+{% extends 'base.html.twig' %}
+{# Add or change a campaign. Needs: section, ad (null for new), values, errors #}
+{% block title %}{{ ad ? 'Modifică campania' : 'Campanie nouă' }} — AgroNex{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block hero %}{% include 'parts/page_hero.html.twig' with {icon: 'megaphone', badge: 'Reclame', title: ad ? 'Modifică campania' : 'Campanie nouă', text: 'Reclama apare marcată „Publicitate” și duce la linkul clientului.'} %}{% endblock %}
+{% block body %}
+{% set formats = ad_formats() %}
+{% set pages = (values.pages ?? '') ? values.pages|split(',') : [] %}
+<section>
+  <div class="dashboard">
+    {% include 'parts/dashboard_nav.html.twig' %}
+    <div class="min-w-0 space-y-5">
+      <form method="post" enctype="multipart/form-data" class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-5 sm:p-7 space-y-6" data-ad-form novalidate>
+        {% include 'account/_errors.html.twig' %}
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="block"><span class="form-label">Numele campaniei</span><input type="text" name="name" value="{{ values.name ?? '' }}" maxlength="120" required placeholder="ex.: Agro SRL – semințe primăvară 2027" class="field mt-1.5"></label>
+          <label class="block"><span class="form-label">Clientul</span><input type="text" name="advertiser" value="{{ values.advertiser ?? '' }}" maxlength="120" required placeholder="ex.: Agro SRL" class="field mt-1.5"></label>
+        </div>
+
+        <fieldset>
+          <legend class="form-label">Formatul</legend>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2">
+            {% for key, f in formats %}
+              <label class="deal-option flex items-start gap-3 p-3 rounded-xl border border-slate-200 cursor-pointer">
+                <input type="radio" name="slot" value="{{ key }}" class="mt-1"{% if (values.slot ?? '') == key %} checked{% endif %} required>
+                <span class="text-sm"><span class="font-semibold text-slate-900">{{ f.label }}</span> · {{ ad_size(f.size) }}{% if f.mobile %} <span class="text-slate-500">(pe telefon {{ ad_size(f.mobile) }})</span>{% endif %}<span class="block text-xs text-slate-500 mt-0.5">{{ f.where }}</span></span>
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="block">
+            <span class="form-label">Imaginea{% if ad %} <span class="normal-case font-medium text-slate-400">(alege alta doar dacă o schimbi)</span>{% endif %}</span>
+            <input type="file" name="image" accept="image/jpeg,image/png,image/gif,image/webp" class="field mt-1.5"{% if not ad %} required{% endif %}>
+            <small class="auth-hint">JPG, PNG, GIF sau WebP, cel mult 1 MB, în mărimea formatului sau dublă.</small>
+          </label>
+          <label class="block">
+            <span class="form-label">Imaginea pentru telefon <span class="normal-case font-medium text-slate-400">(opțional)</span></span>
+            <input type="file" name="mobile_image" accept="image/jpeg,image/png,image/gif,image/webp" class="field mt-1.5">
+            <small class="auth-hint">Doar la Billboard și Leaderboard (320 × 100) și Half page (300 × 250). Fără ea, pe telefon se micșorează imaginea mare.</small>
+          </label>
+        </div>
+        {% if values.image is defined and values.image %}
+          <div class="flex flex-wrap items-end gap-4 p-4 rounded-2xl bg-slate-50 border border-slate-100" data-current-images>
+            <figure><img src="{{ path('ad_image', {file: values.image}) }}" alt="Imaginea actuală" class="max-h-32 max-w-full rounded-lg"><figcaption class="text-xs text-slate-500 mt-1">Actuală: {{ values.image_w }} × {{ values.image_h }} px</figcaption></figure>
+            {% if values.mobile_image %}
+              <figure><img src="{{ path('ad_image', {file: values.mobile_image}) }}" alt="Imaginea actuală pentru telefon" class="max-h-24 max-w-full rounded-lg"><figcaption class="text-xs text-slate-500 mt-1">Telefon: {{ values.mobile_w }} × {{ values.mobile_h }} px · <label class="inline-flex items-center gap-1"><input type="checkbox" name="remove_mobile" value="1"> scoate-o</label></figcaption></figure>
+            {% endif %}
+          </div>
+        {% endif %}
+
+        <label class="block"><span class="form-label">Linkul clientului</span><input type="url" name="link_url" value="{{ values.link_url ?? '' }}" maxlength="500" required placeholder="https://exemplu.ro/oferta" class="field mt-1.5"></label>
+        <label class="block"><span class="form-label">Textul alternativ <span class="normal-case font-medium text-slate-400">(opțional: ce scrie pe banner, pentru cititoarele de ecran)</span></span><input type="text" name="alt" value="{{ values.alt ?? '' }}" maxlength="150" class="field mt-1.5"></label>
+
+        <fieldset class="grid grid-cols-1 gap-4 p-4 rounded-2xl border border-dashed border-slate-200">
+          <legend class="form-label px-1">Doar pentru Articol sponsorizat</legend>
+          <label class="block"><span class="text-sm text-slate-600">Titlul</span><input type="text" name="headline" value="{{ values.headline ?? '' }}" maxlength="90" placeholder="ex.: Semințe certificate de porumb, livrare în toată țara" class="field mt-1.5"></label>
+          <label class="block"><span class="text-sm text-slate-600">Textul <span class="text-slate-400">(cel mult 200 de caractere)</span></span><input type="text" name="body" value="{{ values.body ?? '' }}" maxlength="200" class="field mt-1.5"></label>
+        </fieldset>
+
+        <fieldset>
+          <legend class="form-label">Paginile <span class="normal-case font-medium text-slate-400">(nimic bifat = toate paginile cu reclame)</span></legend>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">
+            {% for key, label in ad_sections() %}
+              <label class="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" name="pages[]" value="{{ key }}"{% if key in pages %} checked{% endif %}> {{ label }}</label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <label class="block"><span class="form-label">De la</span><input type="date" name="starts_on" value="{{ values.starts_on ?? '' }}" required class="field mt-1.5"></label>
+          <label class="block"><span class="form-label">Până la <span class="normal-case font-medium text-slate-400">(inclusiv; gol = fără sfârșit)</span></span><input type="date" name="ends_on" value="{{ values.ends_on ?? '' }}" class="field mt-1.5"></label>
+          <label class="block"><span class="form-label">Pondere</span><input type="number" name="weight" value="{{ values.weight ?? 1 }}" min="1" max="10" class="field mt-1.5"><small class="auth-hint">Cu mai multe campanii pe același format, una cu pondere 2 apare de două ori mai des.</small></label>
+        </div>
+
+        <label class="flex items-center gap-2 text-sm font-semibold text-slate-800"><input type="checkbox" name="active" value="1"{% if values.active ?? false %} checked{% endif %}> Activă (debifează ca s-o oprești fără s-o ștergi)</label>
+
+        <input type="hidden" name="_token" value="{{ csrf_token('ad-form') }}">
+        <div class="flex flex-wrap gap-3">
+          <button type="submit" class="button">{{ icon('check', 'w-4 h-4') }} Salvează</button>
+          <a href="{{ path('admin_ads') }}" class="button button--ghost">Renunță</a>
+        </div>
+      </form>
+
+      {% if ad %}
+        <form method="post" action="{{ path('admin_ad_delete', {id: ad.id}) }}" data-confirm="Ștergi campania „{{ ad.name }}”, cu statistici și imagini?" class="flex justify-end">
+          <input type="hidden" name="_token" value="{{ csrf_token('ad' ~ ad.id) }}">
+          <button type="submit" class="button button--ghost text-rose-700">{{ icon('trash-2', 'w-4 h-4') }} Șterge campania</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

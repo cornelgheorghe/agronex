@@ -1,0 +1,53 @@
+{% extends 'base.html.twig' %}
+{# The campaigns. Needs: section, rows, error, mode, today #}
+{% block title %}Reclame — AgroNex{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block hero %}{% include 'parts/page_hero.html.twig' with {icon: 'megaphone', badge: 'Administrare', title: 'Reclame', highlight: 'vândute direct', text: 'Bannerele clienților: încarci imaginea, alegi formatul, paginile și perioada. Afișările și clicurile se numără zilnic, fără cookie-uri.'} %}{% endblock %}
+{% block body %}
+<section>
+  <div class="dashboard">
+    {% include 'parts/dashboard_nav.html.twig' %}
+    <div class="space-y-5 min-w-0">
+      {% if mode != 'direct' %}
+        <p class="notice" data-mode-warning>Reclamele de aici nu apar încă pe site: în <code>.env.local</code> de pe server, <code>ADS_MODE</code> este <strong>{{ mode }}</strong>. Pune <code>ADS_MODE=direct</code> (vezi docs/publicitate.md).</p>
+      {% endif %}
+      {% if error %}<p class="error" role="alert">Tabelele reclamelor nu există încă. Rulează în phpMyAdmin <code>infra/migrations/2026-12-14_ads.sql</code>.</p>{% endif %}
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-slate-600">{{ rows|length }} {{ rows|length == 1 ? 'campanie' : 'campanii' }} · <a href="{{ path('advertise') }}" class="font-semibold text-forest-700 underline">pagina de ofertă pentru clienți</a></p>
+        <a href="{{ path('admin_ad_new') }}" class="button">{{ icon('plus', 'w-4 h-4') }} Campanie nouă</a>
+      </div>
+
+      {% if rows is empty and not error %}
+        <div class="bg-white p-8 rounded-3xl text-center border border-slate-200 text-slate-600" data-empty>Nicio campanie încă. Până vinzi un spațiu, în coloana din dreapta apare reclama AgroNex „Promovează-ți afacerea”.</div>
+      {% endif %}
+
+      <ul class="space-y-3">
+        {% for ad in rows %}
+          {% set state = not ad.active ? 'oprită' : (ad.starts_on > today ? 'programată' : (ad.ends_on and ad.ends_on < today ? 'încheiată' : 'activă')) %}
+          {% set tone = {'activă': 'bg-emerald-100 text-emerald-800', 'programată': 'bg-sky-100 text-sky-800', 'încheiată': 'bg-slate-100 text-slate-600', 'oprită': 'bg-amber-100 text-amber-800'}[state] %}
+          <li class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-4 flex flex-col sm:flex-row gap-4" data-ad-row="{{ ad.id }}" data-state="{{ state }}">
+            <div class="w-full sm:w-44 h-24 rounded-2xl bg-slate-50 border border-slate-100 flex items-center justify-center overflow-hidden shrink-0">
+              <img src="{{ path('ad_image', {file: ad.image}) }}" alt="" class="max-w-full max-h-full object-contain" loading="lazy">
+            </div>
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="px-2 py-0.5 rounded-md font-bold {{ tone }}">{{ state|capitalize }}</span>
+                <span class="font-semibold text-slate-600">{{ ad_formats()[ad.slot].label ?? ad.slot }}</span>
+                <span class="text-slate-500">{{ ad.starts_on|date('d.m.Y') }} – {{ ad.ends_on ? ad.ends_on|date('d.m.Y') : 'fără sfârșit' }}</span>
+              </div>
+              <p class="font-semibold text-slate-900 truncate">{{ ad.name }} <span class="font-normal text-slate-500">· {{ ad.advertiser }}</span></p>
+              <p class="text-xs text-slate-500">{{ ad.pages ? ad.pages|split(',')|map(p => ad_sections()[p] ?? p)|join(', ') : 'Toate paginile cu reclame' }}</p>
+              <p class="text-sm text-slate-700">{{ ad.impressions|ro_count('afișare', 'afișări') }} · {{ ad.clicks|ro_count('clic', 'clicuri') }}{% if ad.impressions > 0 %} · {{ (ad.clicks / ad.impressions * 100)|ro_number(2) }}% CTR{% endif %}</p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <a href="{{ path('admin_ad_report', {id: ad.id}) }}" class="button button--ghost">{{ icon('bar-chart-3', 'w-4 h-4') }} Raport</a>
+                <a href="{{ path('admin_ad_edit', {id: ad.id}) }}" class="button button--ghost">{{ icon('pencil', 'w-4 h-4') }} Modifică</a>
+              </div>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -4,7 +4,9 @@
          mpu         300×250
          halfpage    300×600 beside content on large screens, 300×250 below lg
          native      sponsored article, full width
-   The box keeps its size before the ad loads, so the page does not jump (CLS). #}
+   The box keeps its size before the ad loads, so the page does not jump (CLS).
+   ADS_MODE=direct: the campaigns sold directly (Contul meu → Reclame, src/Ads/AdServer.php). An empty
+   halfpage or mpu shows AgroNex's own "advertise here"; the other empty slots take no space. #}
 {% if ads_mode == 'placeholders' %}
   {% set label = 'text-[11px] font-bold uppercase tracking-wider' %}
   {% set box = 'w-full rounded-3xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center gap-1 text-slate-400' %}
@@ -14,4 +16,40 @@
     <span class="{{ label }}">Publicitate</span>
     <span class="text-xs">{{ sizes[slot] }}</span>
   </aside>
+{% endif %}
+{% if ads_mode == 'direct' %}
+  {% set ad = ad_pick(slot) %}
+  {% if ad and slot == 'native' %}
+    <aside aria-label="Articol sponsorizat" data-ad="{{ ad.id }}">
+      <a href="{{ path('ad_click', {id: ad.id}) }}" target="_blank" rel="sponsored noopener" class="group flex flex-col sm:flex-row gap-4 sm:gap-6 bg-white rounded-3xl border border-slate-200/80 shadow-soft p-4 sm:p-5 hover:border-harvest-300 transition">
+        <img src="{{ path('ad_image', {file: ad.image}) }}" alt="{{ ad.alt ?: ad.advertiser }}" width="{{ ad.image_w }}" height="{{ ad.image_h }}" loading="lazy" class="w-full sm:w-64 aspect-video object-cover rounded-2xl shrink-0">
+        <div class="flex flex-col justify-center gap-1.5 min-w-0">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-harvest-700">Articol sponsorizat · {{ ad.advertiser }}</span>
+          <span class="font-display font-bold text-lg sm:text-xl text-slate-900 group-hover:text-forest-700 transition">{{ ad.headline }}</span>
+          {% if ad.body %}<span class="text-sm text-slate-600">{{ ad.body }}</span>{% endif %}
+          <span class="inline-flex items-center gap-1 text-sm font-semibold text-forest-700 mt-1">Află mai multe {{ icon('arrow-up-right', 'w-4 h-4') }}</span>
+        </div>
+      </a>
+    </aside>
+  {% elseif ad %}
+    {% set widths = {billboard: 'max-w-[970px]', leaderboard: 'max-w-[728px]', mpu: 'max-w-[300px]', halfpage: 'max-w-[300px]'} %}
+    <aside class="{{ widths[slot] }} w-full mx-auto" aria-label="Publicitate" data-ad="{{ ad.id }}">
+      <p class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 text-center mb-1">Publicitate</p>
+      <a href="{{ path('ad_click', {id: ad.id}) }}" target="_blank" rel="sponsored noopener" class="block rounded-xl overflow-hidden" title="{{ ad.advertiser }}">
+        <picture>
+          {% if ad.mobile_image %}<source media="(max-width: {{ slot == 'halfpage' ? 1023 : 639 }}px)" srcset="{{ path('ad_image', {file: ad.mobile_image}) }}" width="{{ ad.mobile_w }}" height="{{ ad.mobile_h }}">{% endif %}
+          <img src="{{ path('ad_image', {file: ad.image}) }}" alt="{{ ad.alt ?: ad.advertiser }}" width="{{ ad.image_w }}" height="{{ ad.image_h }}" loading="lazy" class="block w-full h-auto">
+        </picture>
+      </a>
+    </aside>
+  {% elseif slot in ['halfpage', 'mpu'] %}
+    {# AgroNex's own ad, until the place is sold #}
+    <aside class="{{ slot == 'halfpage' ? 'lg:h-[600px]' : '' }} max-w-[300px] w-full mx-auto rounded-3xl bg-gradient-to-br from-forest-800 via-forest-700 to-forest-900 text-white p-6 flex flex-col justify-center gap-3 relative overflow-hidden" aria-label="Publicitate pe AgroNex" data-ad-house>
+      <span class="w-11 h-11 rounded-2xl bg-white/10 flex items-center justify-center text-harvest-400">{{ icon('megaphone', 'w-5 h-5') }}</span>
+      <span class="text-[11px] font-bold uppercase tracking-wider text-harvest-400">Spațiu publicitar disponibil</span>
+      <p class="font-display font-bold text-xl leading-snug">Promovează-ți afacerea în fața fermierilor</p>
+      <p class="text-sm text-forest-100">Semințe, utilaje, servicii, credite sau consultanță: reclama ta, pe paginile citite de fermierii din România.</p>
+      <a href="{{ path('advertise') }}" class="inline-flex items-center justify-center gap-2 bg-harvest-600 hover:bg-harvest-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl transition mt-1">Vezi formatele {{ icon('arrow-right', 'w-4 h-4') }}</a>
+    </aside>
+  {% endif %}
 {% endif %}

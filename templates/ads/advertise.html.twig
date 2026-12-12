@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+{# "Advertise on AgroNex": the formats on sale and how to book. No audience figures until they are measured. #}
+{% block title %}Publicitate pe AgroNex — reclame pentru fermieri{% endblock %}
+{% block description %}Promovează-ți produsele și serviciile agricole pe AgroNex: formate standard (billboard, leaderboard, half page, MPU, articol sponsorizat), pe paginile de APIA, fonduri europene, piață, evenimente și anunțuri.{% endblock %}
+{% block hero %}{% include 'parts/page_hero.html.twig' with {icon: 'megaphone', badge: 'Pentru firme din agricultură', title: 'Publicitate', highlight: 'pe AgroNex', text: 'Ajungi la fermierii care caută plăți APIA, finanțări europene, prețuri, târguri și anunțuri: reclama ta, pe paginile pe care le citesc când iau decizii.'} %}{% endblock %}
+{% block body %}
+{% set contact = operator.email ? 'mailto:' ~ operator.email ~ '?subject=' ~ ('Publicitate pe AgroNex')|url_encode : null %}
+<section class="space-y-8">
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+    {% for item in [
+      {icon: 'map-pin', title: 'Pe paginile potrivite', text: 'Alegi unde apare reclama: pe tot site-ul sau doar pe APIA, fonduri europene, piață, evenimente ori anunțurile fermierilor.'},
+      {icon: 'shield-check', title: 'Fără cookie-uri de urmărire', text: 'Bannerele sunt găzduite de AgroNex, marcate „Publicitate”, fără scripturi străine: se încarcă repede și nu deranjează vizitatorii.'},
+      {icon: 'bar-chart-3', title: 'Raport la final', text: 'Primești afișările și clicurile pe fiecare zi a campaniei, fără roboți și fără vizitele noastre.'}
+    ] %}
+      <article class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-6 space-y-2">
+        <span class="inline-flex w-11 h-11 rounded-2xl bg-forest-100 text-forest-700 items-center justify-center">{{ icon(item.icon, 'w-5 h-5') }}</span>
+        <h2 class="font-display font-bold text-lg text-slate-900">{{ item.title }}</h2>
+        <p class="text-sm text-slate-600">{{ item.text }}</p>
+      </article>
+    {% endfor %}
+  </div>
+
+  <div class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-5 sm:p-7">
+    <h2 class="font-display font-bold text-xl text-slate-900 mb-4">Formatele</h2>
+    <div class="divide-y divide-slate-100">
+      {% for key, f in ad_formats() %}
+        <div class="py-4 grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-6" data-format="{{ key }}">
+          <p class="md:col-span-3 font-semibold text-slate-900">{{ f.label }}</p>
+          <p class="md:col-span-4 text-sm text-slate-700">{{ ad_size(f.size) }}{% if f.mobile %}<span class="block text-slate-500">pe telefon: {{ ad_size(f.mobile) }}</span>{% endif %}</p>
+          <p class="md:col-span-5 text-sm text-slate-600">{{ f.where|slice(0, 1)|upper ~ f.where|slice(1) }}.</p>
+        </div>
+      {% endfor %}
+    </div>
+    <p class="text-sm text-slate-600 mt-4">Imaginile: JPG, PNG, GIF (și animat) sau WebP, cel mult 1 MB, de preferat sub 200 KB; în mărimea formatului sau dublă, pentru ecrane clare. Pentru articolul sponsorizat: o poză orizontală, un titlu de cel mult 90 de caractere și un text de cel mult 200. Mai multe reclame pe același format se rotesc.</p>
+  </div>
+
+  <div class="bg-forest-800 text-white rounded-3xl p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+    <div class="space-y-1">
+      <p class="font-display font-bold text-xl">Vrei o ofertă?</p>
+      <p class="text-forest-100 text-sm">Spune-ne ce promovezi, ce format și ce perioadă te interesează. Prețul îl stabilim împreună, după format și durată.</p>
+    </div>
+    {% if contact %}
+      <a href="{{ contact }}" class="inline-flex items-center justify-center gap-2 bg-harvest-600 hover:bg-harvest-700 text-white font-semibold px-5 py-3 rounded-xl transition shrink-0 break-all" data-contact>{{ icon('mail', 'w-4 h-4 shrink-0') }} {{ operator.email }}</a>
+    {% endif %}
+  </div>
+
+  <p class="text-xs text-slate-500">Reclamele trebuie să respecte legea și <a href="{{ path('terms') }}#publicitate" class="underline">termenii AgroNex</a>. Nu acceptăm reclame la produse interzise sau neautorizate (de exemplu, produse fitosanitare neomologate) și putem refuza orice reclamă înșelătoare.</p>
+</section>
+{% endblock %}

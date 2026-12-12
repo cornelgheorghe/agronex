@@ -33,10 +33,35 @@ Google: Core Web Vitals, CLS). Șablonul unui spațiu: `templates/_ad.html.twig`
 Ce se afișează depinde de `ADS_MODE`, în `.env.local` pe server:
 
 - `off` (implicit): niciun spațiu, pagina arată ca fără reclame;
-- `placeholders`: spații goale, marcate „Publicitate” și mărimea, ca să arăți unui client cum ar arăta.
+- `placeholders`: spații goale, marcate „Publicitate” și mărimea, ca să arăți unui client cum ar arăta;
+- `direct`: reclamele vândute direct, administrate din site (mai jos).
 
-Când alegem rețeaua (Google Ad Manager, AdSense sau vânzare directă), adăugăm un mod nou care pune codul ei în
-aceleași spații. Înainte de reclame personalizate e nevoie de un banner de consimțământ pentru cookie (GDPR, TCF v2.2).
+## Reclame vândute direct (`ADS_MODE=direct`)
+
+**Instalare (o singură dată):**
+1. phpMyAdmin → SQL → conținutul `infra/migrations/2026-12-14_ads.sql` (tabelele `ads` și `ad_stats`).
+2. cPanel → File Manager → `/home/fdjucanz/agronex/.env.local` → linia `ADS_MODE=direct` (în locul celei vechi, dacă
+   există). Nu e nevoie de deploy: valoarea se citește din `.env.local` la fiecare cerere.
+
+**Folosire:** Contul meu → **Reclame** (`/admin/reclame`, doar `ROLE_SUPER_ADMIN`):
+- **Campanie nouă**: numele campaniei, clientul, formatul, imaginea (și, opțional, varianta pentru telefon), linkul,
+  paginile (nimic bifat = toate), perioada (inclusiv ultima zi), ponderea și „Activă”.
+- Imaginile se verifică la încărcare: JPG, PNG, GIF sau WebP, cel mult 1 MB, în proporțiile formatului și cel puțin
+  la mărimea lui (dublul e binevenit). Stau în `~/agronex/var/data/uploads/ads/` (de inclus în backup) și sunt servite
+  prin `/reclama/<nume>`.
+- **Raport**: afișările și clicurile pe zile, cu buton de tipărire / salvare PDF, de trimis clientului.
+- Mai multe campanii pe același format și aceeași pagină se rotesc, după pondere; aceeași campanie nu apare de două
+  ori pe o pagină.
+
+**Cum se numără:** o afișare la fiecare pagină pe care apare reclama, un clic la fiecare trecere prin `/r/<id>` (linkul
+reclamei, marcat `rel="sponsored"`). Nu se numără roboții, previzualizările de linkuri, preîncărcările și
+administratorii site-ului (`ROLE_ADMIN` și `ROLE_SUPER_ADMIN`). Nu se păstrează nimic despre vizitatori, deci reclamele
+nu au nevoie de acordul pentru cookie-uri.
+
+**Spațiile goale:** `halfpage` și `mpu` arată reclama AgroNex „Promovează-ți afacerea”, cu link spre `/publicitate`
+(pagina de ofertă pentru clienți); `billboard`, `leaderboard` și `native` nu ocupă loc când nu au campanie.
+
+Pentru Google AdSense sau Ad Manager ar trebui un mod nou și un banner de consimțământ certificat de Google (TCF v2.2).
 
 ## SEO
 

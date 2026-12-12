@@ -205,6 +205,7 @@
       <div class="border-t border-forest-800 mt-8 pt-6 flex flex-col lg:flex-row items-center justify-between text-xs text-forest-300/70 gap-3 text-center lg:text-left">
         <p>© {{ 'now'|date('Y', 'Europe/Bucharest') }} AgroNex · agronex.ro. Informații din surse oficiale pentru sectorul agricol din România.</p>
         <nav class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1" aria-label="Informații legale">
+          <a href="{{ path('advertise') }}" class="hover:text-harvest-400 transition">Publicitate</a>
           <a href="{{ path('terms') }}" class="hover:text-harvest-400 transition">Termeni și condiții</a>
           <a href="{{ path('privacy') }}" class="hover:text-harvest-400 transition">Confidențialitate</a>
           <a href="{{ path('cookies') }}" class="hover:text-harvest-400 transition">Cookie-uri</a>

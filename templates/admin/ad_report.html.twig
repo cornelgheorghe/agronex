@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+{# A campaign's report. Needs: section, ad, days, totals #}
+{% block title %}Raport: {{ ad.name }} — AgroNex{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block hero %}{% include 'parts/page_hero.html.twig' with {icon: 'bar-chart-3', badge: 'Raport campanie', title: ad.name, text: ad.advertiser ~ ' · ' ~ (ad_formats()[ad.slot].label ?? ad.slot) ~ ' · ' ~ ad.starts_on|date('d.m.Y') ~ ' – ' ~ (ad.ends_on ? ad.ends_on|date('d.m.Y') : 'fără sfârșit')} %}{% endblock %}
+{% block body %}
+<section>
+  <div class="dashboard">
+    {% include 'parts/dashboard_nav.html.twig' %}
+    <div class="space-y-5 min-w-0">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4" data-totals>
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-5"><p class="text-xs font-bold uppercase text-slate-500">Afișări</p><p class="stat-big">{{ totals.impressions|ro_number }}</p></div>
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-5"><p class="text-xs font-bold uppercase text-slate-500">Clicuri</p><p class="stat-big">{{ totals.clicks|ro_number }}</p></div>
+        <div class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-5"><p class="text-xs font-bold uppercase text-slate-500">Rata de clic (CTR)</p><p class="stat-big">{{ totals.impressions > 0 ? (totals.clicks / totals.impressions * 100)|ro_number(2) ~ '%' : '–' }}</p></div>
+      </div>
+      <p class="text-sm text-slate-600">Se numără doar vizitatorii reali: nu și roboții, previzualizările de linkuri sau administratorii site-ului. Fără cookie-uri și fără date despre vizitatori.</p>
+
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-5 overflow-x-auto">
+        {% if days is empty %}
+          <p class="text-slate-600 text-center py-6" data-empty>Încă nicio afișare.</p>
+        {% else %}
+          <table class="w-full text-sm">
+            <thead><tr class="text-left text-xs uppercase text-slate-500"><th class="py-2">Ziua</th><th class="py-2 text-right">Afișări</th><th class="py-2 text-right">Clicuri</th><th class="py-2 text-right">CTR</th></tr></thead>
+            <tbody class="divide-y divide-slate-100">
+              {% for d in days %}
+                <tr data-day="{{ d.day }}"><td class="py-2">{{ d.day|date('d.m.Y') }}</td><td class="py-2 text-right">{{ d.impressions|ro_number }}</td><td class="py-2 text-right">{{ d.clicks|ro_number }}</td><td class="py-2 text-right">{{ d.impressions > 0 ? (d.clicks / d.impressions * 100)|ro_number(2) ~ '%' : '–' }}</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% endif %}
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="button button--ghost" data-print>{{ icon('printer', 'w-4 h-4') }} Tipărește sau salvează PDF</button>
+        <a href="{{ path('admin_ad_edit', {id: ad.id}) }}" class="button button--ghost">{{ icon('pencil', 'w-4 h-4') }} Modifică</a>
+        <a href="{{ path('admin_ads') }}" class="button button--ghost">Înapoi la reclame</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

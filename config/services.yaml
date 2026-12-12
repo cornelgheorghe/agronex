@@ -55,6 +55,11 @@ services:
         resource: '../src/Events/'
 
     # Market prices and regional weather (cron app:market:fetch) and the APIA campaign (config/apia.yaml)
+    # Ads sold directly (ADS_MODE=direct): docs/publicitate.md
+    App\Ads\:
+        resource: '../src/Ads/'
+        exclude: '../src/Ads/AdFormats.php'
+
     App\Market\:
         resource: '../src/Market/'
 

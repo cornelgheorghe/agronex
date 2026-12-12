@@ -354,6 +354,9 @@
     });
   });
 
+  /* ---------- Print buttons (ad reports) ---------- */
+  $$('[data-print]').forEach(function (btn) { btn.addEventListener('click', function () { window.print(); }); });
+
   /* ---------- Forms that delete something: ask first ---------- */
   $$('form[data-confirm]').forEach(function (form) {
     form.addEventListener('submit', function (e) { if (!window.confirm(form.dataset.confirm)) e.preventDefault(); });
