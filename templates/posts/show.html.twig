@@ -1,0 +1,129 @@
+{% extends 'base.html.twig' %}
+{# One post. Needs: kind, def, post, photos, live, expired, manage, more #}
+
+{% set is_ad = kind == 'anunt' %}
+{% set price = post|post_price %}
+{% set place = (post.locality ? post.locality ~ ', ' : '') ~ 'jud. ' ~ (post.county|county_name) %}
+{% set url = path(def.show_route, {id: post.id, slug: post.title|post_slug}) %}
+{% set mine = app.user and app.user.id == post.user_id %}
+
+{% block title %}{{ post.title }} — {{ place }} — {{ def.name }} AgroNex{% endblock %}
+{% block description %}{{ (is_ad and post.deal ? post_deals()[post.deal] ~ ': ' : '') ~ post.title ~ (price ? ', ' ~ price : '') ~ '. ' ~ place ~ '. ' ~ post.body|slice(0, 110) }}{% endblock %}
+{% block head %}
+  {% if photos is not empty %}<meta property="og:image" content="https://agronex.ro{{ path('post_photo', {name: photos[0].file}) }}">{% endif %}
+{% endblock %}
+
+{% block body %}
+  <div class="space-y-6">
+  <nav class="flex items-center gap-1.5 text-sm text-slate-500 flex-wrap" aria-label="Unde te afli">
+    <a href="{{ path(def.list_route) }}" class="hover:text-forest-700 font-medium">{{ def.name }}</a>
+    {{ icon('chevron-right', 'w-3.5 h-3.5') }}
+    <a href="{{ path(def.list_route, {zona: post.county|county_slug}) }}#lista" class="hover:text-forest-700">{{ post.county|county_name }}</a>
+    {{ icon('chevron-right', 'w-3.5 h-3.5') }}
+    <a href="{{ path(def.list_route, {categorie: post.category}) }}#lista" class="hover:text-forest-700">{{ post|post_category }}</a>
+  </nav>
+
+  {% if post.status == 'removed' %}
+    <p class="error" role="status" data-post-state="removed">{{ icon('eye-off', 'w-4 h-4 inline') }} Această postare a fost ascunsă de moderator și nu apare pe site. O vezi doar tu{{ mine ? '' : ' (moderator)' }}.</p>
+  {% elseif post.status == 'closed' %}
+    <p class="notice" role="status" data-post-state="closed">{{ is_ad ? 'Anunțul a fost închis de autor' : 'Informația a fost retrasă de autor' }} și nu mai apare în listă.</p>
+  {% elseif expired %}
+    <p class="notice" role="status" data-post-state="expired">Anunțul a expirat {{ post.expires_at|ro_date(true) }} și nu mai apare în listă.{% if mine %} Îl poți reînnoi din <a href="{{ path('my_posts', {segment: def.segment}) }}" class="underline font-semibold">Anunțurile mele</a>.{% endif %}</p>
+  {% endif %}
+
+  {% if manage %}
+    <div class="flex flex-wrap items-center gap-2 p-3 rounded-2xl bg-slate-50 border border-slate-200" data-manage>
+      {% if mine and post.status != 'removed' %}
+        <span class="text-sm font-semibold text-slate-700 mr-2">{{ is_ad ? 'Anunțul tău' : 'Postarea ta' }}:</span>
+        <a href="{{ path('post_edit', {segment: def.segment, id: post.id}) }}" class="button button--ghost">{{ icon('pencil', 'w-4 h-4') }} Modifică</a>
+        <a href="{{ path('my_posts', {segment: def.segment}) }}" class="button button--ghost">{{ icon('list', 'w-4 h-4') }} {{ def.mine }}</a>
+      {% endif %}
+      {% if is_granted('ROLE_ADMIN') %}
+        <span class="text-sm font-semibold text-slate-700 mx-2">Moderare:</span>
+        <form method="post" action="{{ path('admin_moderation_action', {id: post.id, action: post.status == 'removed' ? 'restabileste' : 'ascunde'}) }}">
+          <input type="hidden" name="_token" value="{{ csrf_token('moderate' ~ post.id) }}">
+          <input type="hidden" name="back" value="{{ url }}">
+          <button type="submit" class="button button--ghost">{{ icon(post.status == 'removed' ? 'rotate-ccw' : 'eye-off', 'w-4 h-4') }} {{ post.status == 'removed' ? 'Pune înapoi' : 'Ascunde' }}</button>
+        </form>
+      {% endif %}
+    </div>
+  {% endif %}
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <article class="lg:col-span-8 space-y-6 min-w-0" data-post-id="{{ post.id }}">
+      {% if photos is not empty %}
+        <div class="space-y-3" data-gallery>
+          <a href="{{ path('post_photo', {name: photos[0].file}) }}" class="block bg-slate-100 rounded-3xl overflow-hidden" data-gallery-main target="_blank" rel="noopener">
+            <img src="{{ path('post_photo', {name: photos[0].file}) }}" alt="{{ post.title }}" class="w-full max-h-[520px] object-contain mx-auto" data-gallery-image>
+          </a>
+          {% if photos|length > 1 %}
+            <div class="grid grid-cols-4 gap-3">
+              {% for ph in photos %}
+                <button type="button" class="block aspect-video rounded-xl overflow-hidden border-2 {{ loop.first ? 'border-forest-600' : 'border-transparent' }} hover:border-forest-400 bg-slate-100" data-gallery-thumb="{{ path('post_photo', {name: ph.file}) }}" aria-label="Poza {{ loop.index }}">
+                  <img src="{{ path('post_photo', {name: ph.file ~ '-t'}) }}" alt="" loading="lazy" class="w-full h-full object-cover">
+                </button>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-5 sm:p-7 space-y-4">
+        <div class="flex items-center gap-2 flex-wrap">
+          {% if is_ad and post.deal %}<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-forest-700 text-white">{{ post_deals()[post.deal] }}</span>{% endif %}
+          <a href="{{ path(def.list_route, {categorie: post.category}) }}#lista" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-forest-50 text-forest-800 hover:bg-forest-100">{{ post|post_category }}</a>
+        </div>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight">{{ post.title }}</h1>
+        {% if price %}<p class="font-display text-2xl font-extrabold text-harvest-700" data-price>{{ price }}</p>{% endif %}
+        <p class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
+          <span class="flex items-center gap-1.5">{{ icon('map-pin', 'w-4 h-4 text-forest-600') }} {{ place }}</span>
+          <span class="flex items-center gap-1.5">{{ icon('clock', 'w-4 h-4 text-forest-600') }} Publicat {{ post.created_at|ro_date(true) }}</span>
+          <span class="flex items-center gap-1.5">{{ icon('eye', 'w-4 h-4 text-forest-600') }} {{ post.views }} {{ post.views == 1 ? 'vizualizare' : 'vizualizări' }}</span>
+        </p>
+        <div class="border-t border-slate-100 pt-4 text-slate-700 leading-relaxed whitespace-pre-line break-words" data-post-body>{{ post.body }}</div>
+      </div>
+    </article>
+
+    <aside class="lg:col-span-4 space-y-6" aria-label="Contact">
+      <div class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-5 sm:p-6 space-y-4 lg:sticky lg:top-24" data-contact>
+        <div class="flex items-center gap-3">
+          <span class="w-12 h-12 rounded-2xl bg-forest-100 text-forest-700 flex items-center justify-center font-display font-bold text-lg">{{ (post.contact_name ?: 'F')|first|upper }}</span>
+          <div>
+            <p class="font-semibold text-slate-900">{{ post.contact_name ?: (is_ad ? 'Vânzător AgroNex' : 'Fermier AgroNex') }}</p>
+            <p class="text-xs text-slate-500">Membru AgroNex din {{ post.user_since|date('Y') }}</p>
+          </div>
+        </div>
+        {% if post.phone %}
+          <a href="tel:{{ post.phone }}" class="flex items-center justify-center gap-2 w-full bg-forest-700 hover:bg-forest-800 text-white font-bold px-4 py-3 rounded-xl transition" data-phone>{{ icon('phone', 'w-4 h-4') }} {{ post.phone }}</a>
+        {% endif %}
+        {% if post.show_email and post.user_email %}
+          {% if app.user %}
+            <a href="mailto:{{ post.user_email }}?subject={{ ('AgroNex: ' ~ post.title)|url_encode }}" class="flex items-center justify-center gap-2 w-full border border-slate-200 hover:bg-slate-50 text-slate-800 font-semibold px-4 py-3 rounded-xl transition break-all" data-email>{{ icon('mail', 'w-4 h-4 shrink-0') }} {{ post.user_email }}</a>
+          {% else %}
+            <a href="{{ path('login') }}" class="flex items-center justify-center gap-2 w-full border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold px-4 py-3 rounded-xl transition text-sm" data-email-login>{{ icon('mail', 'w-4 h-4') }} Intră în cont ca să vezi emailul</a>
+          {% endif %}
+        {% endif %}
+        {% if is_ad %}
+          <p class="text-xs text-slate-500 leading-relaxed">Spune că ai văzut anunțul pe AgroNex. Vezi marfa înainte să plătești și nu trimite bani în avans. AgroNex nu intermediază tranzacțiile.</p>
+        {% endif %}
+        {% if operator.email %}
+          <a href="mailto:{{ operator.email }}?subject={{ ('Raportare ' ~ def.one ~ ' #' ~ post.id)|url_encode }}&body={{ ('Postarea: https://agronex.ro' ~ url ~ '\n\nMotivul: ')|url_encode }}" class="flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-rose-700" data-report>{{ icon('flag', 'w-3.5 h-3.5') }} Raportează {{ is_ad ? 'anunțul' : 'postarea' }}</a>
+        {% endif %}
+      </div>
+      {% include '_ad.html.twig' with {slot: 'mpu'} %}
+    </aside>
+  </div>
+  </div>
+
+  {% if more is not empty %}
+    <section aria-labelledby="more-title">
+      <div class="flex items-end justify-between gap-4 mb-5">
+        <h2 id="more-title" class="font-display font-bold text-xl text-slate-900">{{ is_ad ? 'Alte anunțuri recente' : 'Alte informații recente' }}</h2>
+        <a href="{{ path(def.list_route) }}" class="text-sm font-semibold text-forest-700 hover:text-harvest-700 flex items-center gap-1">Vezi toate {{ icon('arrow-right', 'w-4 h-4') }}</a>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {% for p in more|slice(0, 4) %}{% include 'parts/post_card.html.twig' with {p: p, compact: not is_ad and not p.photo} %}{% endfor %}
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

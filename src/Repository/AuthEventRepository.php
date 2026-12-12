@@ -65,21 +65,6 @@ class AuthEventRepository
         }
     }
 
-    /** @return list<array<string, mixed>> the account's latest events, newest first */
-    public function forUser(int $userId, int $limit = 30): array
-    {
-        try {
-            return $this->db->fetchAllAssociative(
-                'SELECT event, method, detail, ip, user_agent, created_at FROM auth_events WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT '.max(1, min($limit, 200)),
-                [$userId]
-            );
-        } catch (DbalException $e) {
-            $this->logger?->warning('Security log unavailable: {reason}', ['reason' => $e->getMessage()]);
-
-            return [];
-        }
-    }
-
     /**
      * Events since a moment, newest first, with the account's email, for the administrator.
      *

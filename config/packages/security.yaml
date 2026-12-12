@@ -1,5 +1,9 @@
 security:
   # Sign-in with Google/Facebook (OAuthAuthenticator) or email + password (PasswordAuthenticator).
+  # ROLE_SUPER_ADMIN: the site owner (security log, and everything ROLE_ADMIN can do).
+  # ROLE_ADMIN: moderators of what users publish. Both set in users.roles: docs/autentificare.md.
+  role_hierarchy:
+    ROLE_SUPER_ADMIN: [ROLE_ADMIN]
   password_hashers:
     App\Security\User: auto
   providers:

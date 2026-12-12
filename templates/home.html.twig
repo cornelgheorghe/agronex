@@ -227,5 +227,52 @@
     </div>
   </section>
 
+  <!-- ==================== DE LA FERMIERI: ANUNȚURI ȘI FERMIER INFO ==================== -->
+  <section id="fermieri" class="scroll-mt-24" aria-labelledby="fermieri-title">
+    {% set kinds = post_kinds() %}
+    {% set aside %}
+      <div class="flex flex-wrap gap-2">
+        <a href="{{ path('post_new', {segment: kinds.anunt.segment}) }}" class="inline-flex items-center gap-2 bg-harvest-600 hover:bg-harvest-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl transition">{{ icon('plus', 'w-4 h-4') }} {{ kinds.anunt.new }}</a>
+        <a href="{{ path('post_new', {segment: kinds.info.segment}) }}" class="inline-flex items-center gap-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-sm font-semibold px-4 py-2.5 rounded-xl transition">{{ icon('lightbulb', 'w-4 h-4 text-forest-600') }} {{ kinds.info.new }}</a>
+      </div>
+    {% endset %}
+    {% include 'parts/section_head.html.twig' with {tone: 'harvest', label: 'De la fermieri, pe județe', title: 'Anunțuri fermieri & Fermier Info', heading_id: 'fermieri-title', text: 'Vânzări, cumpărări și servicii agricole, plus noutăți utile din zona ta, publicate de utilizatorii AgroNex.', aside: aside} %}
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-8 min-w-0">
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <h3 class="flex items-center gap-2 font-display font-bold text-lg text-slate-900">{{ icon('megaphone', 'w-5 h-5 text-harvest-600') }} Anunțuri recente</h3>
+          <a href="{{ path('ads') }}" class="text-sm font-semibold text-forest-700 hover:text-harvest-700 flex items-center gap-1">Toate anunțurile {{ icon('arrow-right', 'w-4 h-4') }}</a>
+        </div>
+        {% if latest_ads is empty %}
+          <div class="bg-white p-8 rounded-3xl text-center border border-slate-200 text-slate-600">Încă nu e niciun anunț. <a href="{{ path('post_new', {segment: kinds.anunt.segment}) }}" class="font-semibold text-forest-700 underline">Publică primul anunț gratuit</a>.</div>
+        {% else %}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            {% for p in latest_ads %}{% include 'parts/post_card.html.twig' with {p: p} %}{% endfor %}
+          </div>
+        {% endif %}
+      </div>
+      <div class="lg:col-span-4 min-w-0">
+        <div class="flex items-center justify-between gap-3 mb-4">
+          <h3 class="flex items-center gap-2 font-display font-bold text-lg text-slate-900">{{ icon('lightbulb', 'w-5 h-5 text-sky-600') }} Fermier Info</h3>
+          <a href="{{ path('info') }}" class="text-sm font-semibold text-forest-700 hover:text-harvest-700 flex items-center gap-1">Toate {{ icon('arrow-right', 'w-4 h-4') }}</a>
+        </div>
+        {% if latest_info is empty %}
+          <div class="bg-white p-6 rounded-3xl border border-slate-200 text-slate-600 text-sm">Știi ceva util pentru fermierii din județul tău: o boală apărută în culturi, un preț bun la colectare, o ședință APIA? <a href="{{ path('post_new', {segment: kinds.info.segment}) }}" class="font-semibold text-forest-700 underline">Spune-le</a>.</div>
+        {% else %}
+          <ul class="bg-white rounded-3xl shadow-soft border border-slate-200/80 divide-y divide-slate-100">
+            {% for p in latest_info %}
+              <li><a href="{{ path('info_show', {id: p.id, slug: p.title|post_slug}) }}" class="block p-4 hover:bg-slate-50 transition first:rounded-t-3xl last:rounded-b-3xl">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700">{{ p|post_category }}</span>
+                <span class="block font-semibold text-slate-900 leading-snug line-clamp-2 mt-0.5">{{ p.title }}</span>
+                <span class="flex items-center gap-1 text-xs text-slate-500 mt-1">{{ icon('map-pin', 'w-3.5 h-3.5 text-forest-600') }} {{ p.county|county_name }} · {{ p.created_at|ro_date }}</span>
+              </a></li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
   {% include '_ad.html.twig' with {slot: 'leaderboard'} %}
 {% endblock %}

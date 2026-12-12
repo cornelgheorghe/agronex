@@ -5,6 +5,7 @@ use App\Service\CommunityService;
 use App\Repository\EntryRepository;
 use App\Repository\NewsRepository;
 use App\Repository\FundingRepository;
+use App\Repository\PostRepository;
 use App\News\NewsFetcher;
 use App\Events\EventCalendar;
 use App\Apia\ApiaCampaign;
@@ -16,7 +17,9 @@ use Symfony\Component\HttpKernel\Exception\{HttpException,ServiceUnavailableHttp
 use Symfony\Component\Routing\Attribute\Route;
 class PortalController extends AbstractController {
  public function __construct(private CatalogService $catalog,private EntryRepository $repo,private CommunityService $community,private ?LoggerInterface $logger=null) {}
- #[Route('/',name:'home')] public function home(FundingRepository $funding,EventCalendar $calendar,ApiaCampaign $apia,MarketData $market): Response {
+ #[Route('/',name:'home')] public function home(FundingRepository $funding,EventCalendar $calendar,ApiaCampaign $apia,MarketData $market,PostRepository $posts): Response {
+  try { $ads=$posts->latest('anunt',4); $info=$posts->latest('info',4); }
+  catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('Posts unavailable: {reason}',['reason'=>$e->getMessage()]); $ads=[]; $info=[]; }
   try { $open=$funding->calls(FundingRepository::OPEN,200); $upcoming=$funding->calls(FundingRepository::UPCOMING,10); }
   catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('Funding calls unavailable: {reason}',['reason'=>$e->getMessage()]); $open=null; $upcoming=[]; }
   $soonLimit=date('Y-m-d H:i:s',strtotime('+30 days'));
@@ -31,6 +34,7 @@ class PortalController extends AbstractController {
    'wheat'=>$market->price('wheat'),'prices'=>$prices,'weather'=>$market->weather(),'rate'=>$market->rate(),
    'next_fair'=>$fairs[0]??($events['upcoming'][0]??null),
    'events'=>\array_slice($events['upcoming'],0,4),'events_total'=>$events['counts'][''],
+   'latest_ads'=>$ads,'latest_info'=>$info,
   ]);
  }
  #[Route('/apia',name:'apia')] public function apia(ApiaCampaign $apia,NewsRepository $news,NewsFetcher $fetcher): Response {
@@ -63,8 +67,7 @@ class PortalController extends AbstractController {
  }
  #[Route('/detalii/{kind}/{id}',name:'detail',requirements:['kind'=>'organizations|funding|events','id'=>'\d+'])] public function detail(string $kind,int $id,Request $r): Response { $item=$this->catalog->find($kind,$id)??throw $this->missing(); if($kind==='organizations')$this->repo->view($id); return $this->render('detail.html.twig',compact('item','kind')); }
  #[Route('/forum',name:'forum',methods:['GET','POST'])] public function forum(Request $r): Response { if($r->isMethod('POST')) { $this->denyAccessUnlessGranted('ROLE_USER'); $this->save($r,'forum'); return $this->redirectToRoute('forum'); } $topic=$r->query->getString('topic'); $entries=$this->repo->all('forum'); if($topic!=='')$entries=array_filter($entries,fn($e)=>$e['title']===$topic); return $this->render('forum.html.twig',['topics'=>CommunityService::TOPICS,'entries'=>$entries]); }
- #[Route('/dashboard/{section}',name:'dashboard',defaults:['section'=>'profile'],requirements:['section'=>'profile|messages|projects|services|events|stats'],methods:['GET','POST'])] public function dashboard(string $section,Request $r): Response { $owner=$this->getUser()->getUserIdentifier(); if($r->isMethod('POST')&&$section!=='stats'){ $this->save($r,$section); return $this->redirectToRoute('dashboard',['section'=>$section]); } return $this->render('dashboard.html.twig',['section'=>$section,'entries'=>$this->repo->all($section,$owner),'views'=>$this->repo->views(1)]); }
- #[Route('/inscriere/{id}',name:'enroll',methods:['POST'])] public function enroll(int $id,Request $r): Response { $this->denyAccessUnlessGranted('ROLE_USER'); if(!$this->isCsrfTokenValid('enroll'.$id,$r->request->getString('_token')))throw $this->createAccessDeniedException(); $item=$this->catalog->find('events',$id)??throw $this->missing(); $this->community->add('events',$this->getUser()->getUserIdentifier(),$item['name'],'Înscriere demonstrativă'); return $this->redirectToRoute('dashboard',['section'=>'events']); }
+ #[Route('/inscriere/{id}',name:'enroll',methods:['POST'])] public function enroll(int $id,Request $r): Response { $this->denyAccessUnlessGranted('ROLE_USER'); if(!$this->isCsrfTokenValid('enroll'.$id,$r->request->getString('_token')))throw $this->createAccessDeniedException(); $item=$this->catalog->find('events',$id)??throw $this->missing(); $this->community->add('events',$this->getUser()->getUserIdentifier(),$item['name'],'Înscriere demonstrativă'); return $this->redirectToRoute('dashboard'); }
  #[Route('/api/v1/{kind}',name:'api_catalog',requirements:['kind'=>'organizations|funding|events'],methods:['GET'])] public function api(string $kind): Response { $data=$this->catalog->list($kind); return $this->catalog->isUnavailable() ? $this->json(['error'=>'catalog_unavailable'],503,['Retry-After'=>'120']) : $this->json(['data'=>$data]); }
  /** Not found, or the catalog could not be asked: then 503, so the page is not reported as gone. */
  private function missing(): HttpException { return $this->catalog->isUnavailable() ? new ServiceUnavailableHttpException(120,'Catalogul nu este disponibil momentan.') : $this->createNotFoundException(); }

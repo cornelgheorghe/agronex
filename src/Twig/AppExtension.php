@@ -34,6 +34,19 @@ class AppExtension extends AbstractExtension
             new TwigFunction('call_card', self::callCard(...)),
             new TwigFunction('today_ro', self::todayRo(...)),
             new TwigFunction('ro_range', self::roRange(...)),
+            // "Anunțuri fermieri" and "Fermier Info" (src/Community)
+            new TwigFunction('post_kinds', static fn () => \App\Community\PostTypes::KINDS),
+            new TwigFunction('post_categories', static fn (string $kind) => \App\Community\PostTypes::CATEGORIES[$kind] ?? []),
+            new TwigFunction('post_deals', static fn () => \App\Community\PostTypes::DEALS),
+            new TwigFunction('post_units', static fn () => \App\Community\PostTypes::UNITS),
+            new TwigFunction('post_currencies', static fn () => \App\Community\PostTypes::CURRENCIES),
+            new TwigFunction('post_rules', static fn () => [
+                'max_photos' => \App\Community\PostTypes::MAX_PHOTOS, 'ad_days' => \App\Community\PostTypes::AD_DAYS,
+                'title_min' => \App\Community\PostTypes::TITLE_MIN, 'title_max' => \App\Community\PostTypes::TITLE_MAX,
+                'body_min' => \App\Community\PostTypes::BODY_MIN, 'body_max' => \App\Community\PostTypes::BODY_MAX,
+            ]),
+            new TwigFunction('regions', static fn () => \App\Community\Counties::REGIONS),
+            new TwigFunction('counties', \App\Community\Counties::all(...)),
         ];
     }
 
@@ -44,6 +57,11 @@ class AppExtension extends AbstractExtension
             new TwigFilter('device', \App\Repository\AuthEventRepository::device(...)),
             new TwigFilter('ro_long_date', self::roLongDate(...)),
             new TwigFilter('ro_month_tile', static fn ($v) => self::MONTHS_TILE[(int) self::date($v)->format('n') - 1]),
+            new TwigFilter('post_slug', \App\Community\PostTypes::slug(...)),
+            new TwigFilter('post_price', \App\Community\PostTypes::priceLabel(...)),
+            new TwigFilter('county_name', static fn (?string $code) => \App\Community\Counties::name($code) ?? ''),
+            new TwigFilter('county_slug', \App\Community\Counties::slug(...)),
+            new TwigFilter('post_category', static fn (array $post) => \App\Community\PostTypes::categoryLabel((string) $post['kind'], $post['category'] ?? null) ?? ''),
             new TwigFilter('ro_number', static fn ($v, int $decimals = 0) => number_format((float) $v, $decimals, ',', '.')),
         ];
     }

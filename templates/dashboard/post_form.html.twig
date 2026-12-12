@@ -1,0 +1,112 @@
+{% extends 'base.html.twig' %}
+{# Add or change a post. Needs: section, kind, def, post (null for new), values, photos, errors, user_email #}
+{% set is_ad = kind == 'anunt' %}
+{% set rules = post_rules() %}
+{% block title %}{{ post ? 'Modifică ' ~ def.one : def.new }} — AgroNex{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block hero %}{% include 'parts/page_hero.html.twig' with {icon: def.icon, badge: def.name, title: post ? 'Modifică ' ~ def.one : def.new, text: is_ad ? 'Gratuit. Anunțul apare imediat pe site și stă ' ~ rules.ad_days ~ ' de zile; îl poți reînnoi oricând.' : 'Apare imediat în Fermier Info, la județul ales.'} %}{% endblock %}
+{% block body %}
+<section>
+  <div class="dashboard">
+    {% include 'parts/dashboard_nav.html.twig' %}
+    <div class="min-w-0">
+      <form method="post" enctype="multipart/form-data" class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-5 sm:p-7 space-y-6" data-post-form novalidate>
+        {% include 'account/_errors.html.twig' %}
+
+        {% if is_ad %}
+          <fieldset>
+            <legend class="form-label">Ce vrei să faci?</legend>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">
+              {% for key, label in post_deals() %}
+                <label class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl border border-slate-200 cursor-pointer deal-option text-sm font-semibold text-slate-700">
+                  <input type="radio" name="deal" value="{{ key }}"{% if (values.deal ?? '') == key %} checked{% endif %} required> {{ label }}
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+        {% endif %}
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <label class="block">
+            <span class="form-label">Categoria</span>
+            <select name="category" class="field mt-1.5" required>
+              <option value="">Alege…</option>
+              {% for key, label in post_categories(kind) %}<option value="{{ key }}"{% if (values.category ?? '') == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+          </label>
+          <label class="block">
+            <span class="form-label">Județul</span>
+            <select name="county" class="field mt-1.5" required>
+              <option value="">Alege…</option>
+              {% for code, name in counties() %}<option value="{{ code }}"{% if (values.county ?? '') == code %} selected{% endif %}>{{ name }}</option>{% endfor %}
+            </select>
+          </label>
+        </div>
+
+        <label class="block">
+          <span class="form-label">Localitatea <span class="normal-case font-medium text-slate-400">(opțional)</span></span>
+          <input type="text" name="locality" value="{{ values.locality ?? '' }}" maxlength="100" placeholder="ex.: Turda" class="field mt-1.5">
+        </label>
+
+        <label class="block">
+          <span class="form-label">Titlul</span>
+          <input type="text" name="title" value="{{ values.title ?? '' }}" minlength="{{ rules.title_min }}" maxlength="{{ rules.title_max }}" required placeholder="{{ is_ad ? 'ex.: Vând porumb boabe, 20 tone' : 'ex.: Mană la vița de vie în zona Turda' }}" class="field mt-1.5">
+        </label>
+
+        <label class="block">
+          <span class="form-label">{{ is_ad ? 'Descrierea' : 'Informația' }}</span>
+          <textarea name="body" rows="7" minlength="{{ rules.body_min }}" maxlength="{{ rules.body_max }}" required placeholder="{{ is_ad ? 'Cantitate, calitate, stare, unde se poate vedea, transport…' : 'Ce s-a întâmplat, unde, când, ce recomanzi…' }}" class="field mt-1.5">{{ values.body ?? '' }}</textarea>
+          <small class="auth-hint">Între {{ rules.body_min }} și {{ rules.body_max }} de caractere. Linkurile nu devin clicabile.</small>
+        </label>
+
+        {% if is_ad %}
+          <fieldset class="grid grid-cols-2 sm:grid-cols-4 gap-3 items-end">
+            <legend class="form-label col-span-2 sm:col-span-4">Prețul <span class="normal-case font-medium text-slate-400">(opțional)</span></legend>
+            <label class="block col-span-2 sm:col-span-1"><span class="sr-only">Preț</span><input type="text" inputmode="decimal" name="price" value="{{ values.price is defined and values.price is not null ? values.price|replace({'.00': ''}) : '' }}" maxlength="15" placeholder="ex.: 1250" class="field mt-1.5"></label>
+            <label class="block"><span class="sr-only">Moneda</span><select name="currency" class="field">{% for key, label in post_currencies() %}<option value="{{ key }}"{% if (values.currency ?? 'RON') == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+            <label class="block"><span class="sr-only">Unitatea</span><select name="price_unit" class="field">{% for key, label in post_units() %}<option value="{{ key }}"{% if (values.price_unit ?? 'total') == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+            <label class="flex items-center gap-2 text-sm text-slate-700 py-3"><input type="checkbox" name="negotiable" value="1"{% if values.negotiable ?? false %} checked{% endif %}> Negociabil</label>
+          </fieldset>
+        {% endif %}
+
+        <fieldset class="space-y-2">
+          <legend class="form-label">Poze <span class="normal-case font-medium text-slate-400">(opțional, cel mult {{ rules.max_photos }})</span></legend>
+          {% if photos is not empty %}
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              {% for ph in photos %}
+                <label class="block rounded-2xl border border-slate-200 overflow-hidden cursor-pointer" data-existing-photo>
+                  <img src="{{ path('post_photo', {name: ph.file ~ '-t'}) }}" alt="Poza {{ loop.index }}" class="w-full aspect-video object-cover">
+                  <span class="flex items-center gap-2 px-3 py-2 text-xs font-semibold text-slate-700"><input type="checkbox" name="remove_photos[]" value="{{ ph.file }}"> Șterge poza</span>
+                </label>
+              {% endfor %}
+            </div>
+          {% endif %}
+          <input type="file" name="photos[]" accept="image/jpeg,image/png,image/webp,image/heic,image/*" multiple class="field" data-photo-input data-max="{{ rules.max_photos - photos|length }}">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" data-photo-preview></div>
+          <small class="auth-hint block" data-photo-hint>Pozele se micșorează în telefon sau calculator înainte de trimitere, iar locația GPS din ele se șterge.{% if errors is not empty %} <strong>Dacă ai ales poze, alege-le din nou.</strong>{% endif %}</small>
+        </fieldset>
+
+        <fieldset class="space-y-3 border-t border-slate-100 pt-5">
+          <legend class="form-label">Date de contact {{ is_ad ? '' : '(opțional)' }}</legend>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label class="block"><span class="text-sm text-slate-600">Numele afișat</span><input type="text" name="contact_name" value="{{ values.contact_name ?? '' }}" maxlength="80" placeholder="ex.: Ion Popescu" class="field mt-1.5"></label>
+            <label class="block"><span class="text-sm text-slate-600">Telefon</span><input type="tel" name="phone" value="{{ values.phone ?? '' }}" maxlength="20" placeholder="ex.: 0722 123 456" autocomplete="tel" class="field mt-1.5"></label>
+          </div>
+          {% if user_email %}
+            <label class="flex items-start gap-2 text-sm text-slate-700"><input type="checkbox" name="show_email" value="1" class="mt-1"{% if values.show_email ?? false %} checked{% endif %}> <span>Arată și emailul contului (<strong>{{ user_email }}</strong>) vizitatorilor autentificați.</span></label>
+          {% endif %}
+          <p class="auth-hint">Numele, telefonul și, dacă bifezi, emailul apar pe pagina {{ is_ad ? 'anunțului' : 'postării' }}, ca să te poată contacta cei interesați. Le ștergi oricând modificând sau ștergând {{ is_ad ? 'anunțul' : 'postarea' }}.</p>
+        </fieldset>
+
+        <p class="text-xs text-slate-500">Publicând, ești de acord cu <a href="{{ path('terms') }}#continut" class="font-semibold text-forest-700 underline">regulile pentru conținutul publicat</a>: fără produse interzise, fără înșelătorii, fără date ale altor persoane.</p>
+
+        <input type="hidden" name="_token" value="{{ csrf_token('post-form') }}">
+        <div class="flex flex-wrap gap-3">
+          <button type="submit" class="button" data-submit>{{ icon(post ? 'check' : 'send', 'w-4 h-4') }} {{ post ? 'Salvează modificările' : 'Publică' }}</button>
+          <a href="{{ path('my_posts', {segment: def.segment}) }}" class="button button--ghost">Renunță</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

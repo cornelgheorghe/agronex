@@ -24,7 +24,8 @@
    ```
 
    Șterge linkurile din emailuri și înscrierile neconfirmate mai vechi de 7 zile, încercările greșite de
-   autentificare mai vechi de o zi și jurnalul de securitate (`auth_events`) mai vechi de 90 de zile, cum promite politica.
+   autentificare mai vechi de o zi, jurnalul de securitate (`auth_events`) mai vechi de 90 de zile, anunțurile expirate
+   și postările închise sau ascunse de peste 6 luni și pozele rămase fără postare, cum promite politica.
 
 ## Ce mai trebuie verificat (o singură dată)
 
@@ -55,10 +56,16 @@ SELECT id, email, name, avatar_url, created_at, last_login_at FROM users WHERE i
 SELECT provider, email, created_at, last_login_at FROM user_identities WHERE user_id = 123;
 SELECT kind, title, body, created_at FROM entries WHERE owner = '123';
 SELECT event, method, detail, ip, user_agent, created_at FROM auth_events WHERE user_id = 123;
+SELECT id, kind, deal, category, county, locality, title, body, price, currency, price_unit, contact_name, phone, show_email, status, views, created_at, updated_at, expires_at FROM posts WHERE user_id = 123;
 ```
 
-**Ștergerea contului**: identitățile Google/Facebook, linkurile din emailuri și jurnalul de securitate al contului
-se șterg odată cu contul.
+Pozele postărilor sunt fișiere în `~/agronex/var/data/uploads/posts/`: numele lor sunt în
+`SELECT ph.file FROM post_photos ph JOIN posts p ON p.id = ph.post_id WHERE p.user_id = 123;` (fișierul `<nume>.jpg`,
+în dosarul cu primele două caractere ale numelui).
+
+**Ștergerea contului**: identitățile Google/Facebook, linkurile din emailuri, jurnalul de securitate și postările
+contului (anunțuri, Fermier Info, cu tot cu poze) se șterg odată cu contul; fișierele pozelor le șterge curățenia
+zilnică din noaptea următoare.
 
 ```sql
 DELETE FROM entries WHERE owner = '123';           -- sau, dacă vrea să rămână textele:

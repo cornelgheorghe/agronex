@@ -33,6 +33,7 @@ services:
 
     App\Service\:
         resource: '../src/Service/'
+        exclude: '../src/Service/PhotoException.php'
 
     App\Repository\:
         resource: '../src/Repository/'

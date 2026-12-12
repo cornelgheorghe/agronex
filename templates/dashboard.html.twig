@@ -1,4 +1,42 @@
 {% extends 'base.html.twig' %}
+{# The account overview. Needs: section, counts (kind => active posts) #}
 {% block title %}Contul meu — AgroNex{% endblock %}
-{% block hero %}{% include 'parts/page_hero.html.twig' with {icon: 'user-check', badge: 'Contul meu', title: 'Bun venit,', highlight: app.user.displayName ~ '!', text: 'Profilul organizației, mesajele, proiectele, serviciile și evenimentele tale.'} %}{% endblock %}
-{% block body %}<section><div class="dashboard">{% include 'parts/dashboard_nav.html.twig' %}<div>{% if section == 'stats' %}<article class="card"><p class="stat-big">{{ views }}</p><p>Vizualizări ale profilului organizației</p></article>{% else %}{% include 'form.html.twig' %}{% include 'entries.html.twig' %}{% endif %}</div></div></section>{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block hero %}{% include 'parts/page_hero.html.twig' with {icon: 'user-check', badge: 'Contul meu', title: 'Bun venit,', highlight: app.user.displayName ~ '!', text: 'De aici publici anunțuri de vânzare și cumpărare și informații utile pentru fermierii din zona ta.'} %}{% endblock %}
+{% block body %}
+<section>
+  <div class="dashboard">
+    {% include 'parts/dashboard_nav.html.twig' %}
+    <div class="space-y-6 min-w-0">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        {% for kind, def in post_kinds() %}
+          <article class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-6 flex flex-col gap-3" data-overview="{{ kind }}">
+            <div class="flex items-center gap-3">
+              <span class="w-11 h-11 rounded-2xl {{ kind == 'anunt' ? 'bg-harvest-100 text-harvest-700' : 'bg-sky-100 text-sky-700' }} flex items-center justify-center">{{ icon(def.icon, 'w-5 h-5') }}</span>
+              <div>
+                <h2 class="font-display font-bold text-lg text-slate-900">{{ def.name }}</h2>
+                <p class="text-sm text-slate-500">{{ counts[kind] }} {{ kind == 'anunt' ? (counts[kind] == 1 ? 'anunț activ' : 'anunțuri active') : (counts[kind] == 1 ? 'informație publicată' : 'informații publicate') }}</p>
+              </div>
+            </div>
+            <p class="text-sm text-slate-600 flex-1">{{ kind == 'anunt' ? 'Vinde sau cumpără produse, animale, utilaje, teren ori servicii. Anunțul stă pe site ' ~ post_rules().ad_days ~ ' de zile și îl poți reînnoi.' : 'Avertizări, prețuri locale, sfaturi, evenimente sau noutăți de la instituții din județul tău.' }}</p>
+            <div class="flex flex-wrap gap-2">
+              <a href="{{ path('post_new', {segment: def.segment}) }}" class="button">{{ icon('plus', 'w-4 h-4') }} {{ def.new }}</a>
+              <a href="{{ path('my_posts', {segment: def.segment}) }}" class="button button--ghost">{{ def.mine }}</a>
+              <a href="{{ path(def.list_route) }}" class="button button--ghost">Vezi pe site</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      <article class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-6">
+        <h2 class="font-display font-bold text-lg text-slate-900">Contul tău</h2>
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 text-sm">
+          <div><dt class="text-xs font-bold uppercase text-slate-500">Nume</dt><dd class="mt-1 text-slate-800">{{ app.user.name ?: '–' }}</dd></div>
+          <div><dt class="text-xs font-bold uppercase text-slate-500">Email</dt><dd class="mt-1 text-slate-800 break-all">{{ app.user.email ?: 'fără adresă de email' }}</dd></div>
+        </dl>
+        <p class="text-sm text-slate-500 mt-4">Vrei să-ți ștergi contul și tot ce ai publicat? Scrie-ne{% if operator.email %} la <a href="mailto:{{ operator.email }}" class="font-semibold text-forest-700 underline">{{ operator.email }}</a>{% endif %} de pe adresa contului. Detalii în <a href="{{ path('privacy') }}" class="font-semibold text-forest-700 underline">Politica de confidențialitate</a>.</p>
+      </article>
+    </div>
+  </div>
+</section>
+{% endblock %}

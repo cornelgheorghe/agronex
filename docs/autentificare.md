@@ -136,16 +136,18 @@ browserul și ora. Se păstrează 90 de zile (`app:privacy:cleanup`) și se ște
 
 **Instalare (o singură dată):** phpMyAdmin → SQL → conținutul `infra/migrations/2026-12-12d_auth_events.sql`.
 
-**Unde se vede:**
-- Fiecare utilizator: Contul meu → **Securitate** (`/dashboard/securitate`), ultimele 30 de evenimente ale contului.
-- Administratorul: **`/admin/securitate`**, toate conturile, cu filtre (perioadă, eveniment, email, IP) și adresele
-  cu cele mai multe încercări eșuate. Rolul de administrator se dă din phpMyAdmin, după ce ai intrat o dată în cont:
+**Unde se vede:** doar proprietarul site-ului (rolul `ROLE_SUPER_ADMIN`), la **`/admin/securitate`** (Contul meu →
+Jurnal de securitate): toate conturile, cu filtre (perioadă, eveniment, email, IP) și adresele cu cele mai multe
+încercări eșuate. Utilizatorii obișnuiți și moderatorii nu îl văd.
 
-  ```sql
-  UPDATE users SET roles = 'ROLE_USER,ROLE_ADMIN' WHERE email = 'adresa-ta@exemplu.ro';
-  ```
+**Rolurile** se dau din phpMyAdmin, după ce persoana a intrat o dată în cont, apoi ea iese din cont și intră din nou:
 
-  Ieși din cont și intră din nou, ca rolul să se aplice.
+| Rol | Ce poate | SQL |
+|---|---|---|
+| `ROLE_SUPER_ADMIN` | tot: jurnalul de securitate și moderarea postărilor | `UPDATE users SET roles = 'ROLE_USER,ROLE_SUPER_ADMIN' WHERE email = 'adresa-ta@exemplu.ro';` |
+| `ROLE_ADMIN` | doar moderarea postărilor (`/admin/moderare`) | `UPDATE users SET roles = 'ROLE_USER,ROLE_ADMIN' WHERE email = 'moderator@exemplu.ro';` |
+| `ROLE_USER` | cont obișnuit (implicit) | `UPDATE users SET roles = 'ROLE_USER' WHERE email = '...';` |
+
 - În terminal (cPanel → Terminal):
 
   ```

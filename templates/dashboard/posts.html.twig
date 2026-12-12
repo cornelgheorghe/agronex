@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+{# The author's own posts of one kind. Needs: section, kind, def, rows #}
+{% block title %}{{ def.mine }} — AgroNex{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block hero %}{% include 'parts/page_hero.html.twig' with {icon: def.icon, badge: 'Contul meu', title: def.mine} %}{% endblock %}
+{% block body %}
+<section>
+  <div class="dashboard">
+    {% include 'parts/dashboard_nav.html.twig' %}
+    <div class="space-y-5 min-w-0">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="text-sm text-slate-600">{{ rows|length }} {{ kind == 'anunt' ? (rows|length == 1 ? 'anunț' : 'anunțuri') : (rows|length == 1 ? 'postare' : 'postări') }}</p>
+        <a href="{{ path('post_new', {segment: def.segment}) }}" class="button">{{ icon('plus', 'w-4 h-4') }} {{ def.new }}</a>
+      </div>
+
+      {% if rows is empty %}
+        <div class="bg-white p-8 rounded-3xl text-center border border-slate-200 text-slate-600" data-empty>
+          {{ kind == 'anunt' ? 'Nu ai încă niciun anunț.' : 'Nu ai publicat încă nicio informație.' }}
+          <a href="{{ path('post_new', {segment: def.segment}) }}" class="font-semibold text-forest-700 underline">{{ def.new }}</a>
+        </div>
+      {% endif %}
+
+      <ul class="space-y-3">
+        {% for p in rows %}
+          {% set expired = p.expires_at and p.expires_at < 'now'|date('Y-m-d H:i:s') %}
+          {% set state = p.status == 'closed' ? 'closed' : (expired ? 'expired' : 'active') %}
+          {% set badge = {active: ['Pe site', 'bg-emerald-100 text-emerald-800'], closed: [kind == 'anunt' ? 'Închis' : 'Retras', 'bg-slate-100 text-slate-700'], expired: ['Expirat', 'bg-amber-100 text-amber-800']}[state] %}
+          <li class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-4 flex flex-col sm:flex-row gap-4" data-my-post="{{ p.id }}" data-state="{{ state }}">
+            <div class="w-full sm:w-36 aspect-video rounded-2xl overflow-hidden bg-slate-100 shrink-0 flex items-center justify-center text-forest-300">
+              {% if p.photo %}<img src="{{ path('post_photo', {name: p.photo ~ '-t'}) }}" alt="" loading="lazy" class="w-full h-full object-cover">{% else %}{{ icon(def.icon, 'w-8 h-8') }}{% endif %}
+            </div>
+            <div class="flex-1 min-w-0 space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-xs font-bold {{ badge[1] }}">{{ badge[0] }}</span>
+                <span class="text-xs text-slate-500">{{ p|post_category }} · {{ p.county|county_name }}</span>
+              </div>
+              <a href="{{ path(def.show_route, {id: p.id, slug: p.title|post_slug}) }}" class="block font-semibold text-slate-900 hover:text-forest-700 truncate">{{ p.title }}</a>
+              <p class="text-xs text-slate-500">Publicat {{ p.created_at|ro_date(true) }} · {{ p.views }} {{ p.views == 1 ? 'vizualizare' : 'vizualizări' }}{% if p.expires_at and state == 'active' %} · expiră {{ p.expires_at|ro_date(true) }}{% endif %}</p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <a href="{{ path('post_edit', {segment: def.segment, id: p.id}) }}" class="button button--ghost">{{ icon('pencil', 'w-4 h-4') }} Modifică</a>
+                {% set token = csrf_token('post' ~ p.id) %}
+                {% if state == 'active' %}
+                  <form method="post" action="{{ path('post_action', {segment: def.segment, id: p.id, action: 'inchide'}) }}"><input type="hidden" name="_token" value="{{ token }}"><button type="submit" class="button button--ghost">{{ icon('eye-off', 'w-4 h-4') }} {{ kind == 'anunt' ? 'Închide (vândut)' : 'Retrage' }}</button></form>
+                {% else %}
+                  <form method="post" action="{{ path('post_action', {segment: def.segment, id: p.id, action: 'redeschide'}) }}"><input type="hidden" name="_token" value="{{ token }}"><button type="submit" class="button button--ghost">{{ icon('rotate-ccw', 'w-4 h-4') }} {{ kind == 'anunt' ? 'Reînnoiește' : 'Publică din nou' }}</button></form>
+                {% endif %}
+                <form method="post" action="{{ path('post_action', {segment: def.segment, id: p.id, action: 'sterge'}) }}" data-confirm="Ștergi definitiv „{{ p.title }}”, cu tot cu poze?"><input type="hidden" name="_token" value="{{ token }}"><button type="submit" class="button button--ghost text-rose-700">{{ icon('trash-2', 'w-4 h-4') }} Șterge</button></form>
+              </div>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}

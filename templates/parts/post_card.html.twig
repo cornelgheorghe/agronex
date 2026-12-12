@@ -1,0 +1,33 @@
+{# One post in a list. Needs: p (a posts row with "photo"); optional: compact (no photo area) #}
+{% set def = post_kinds()[p.kind] %}
+{% set deal_tones = {vand: 'bg-emerald-100 text-emerald-800', cumpar: 'bg-sky-100 text-sky-800', ofer: 'bg-harvest-100 text-harvest-800', caut: 'bg-purple-100 text-purple-800'} %}
+{% set price = p|post_price %}
+<article class="bg-white rounded-3xl border border-slate-200/80 shadow-soft overflow-hidden hover:border-forest-300 transition" data-post="{{ p.id }}">
+  <a href="{{ path(def.show_route, {id: p.id, slug: p.title|post_slug}) }}" class="group flex flex-col h-full">
+  {% if not (compact|default(false)) %}
+    <div class="aspect-video bg-gradient-to-br from-forest-50 to-slate-100 relative overflow-hidden">
+      {% if p.photo %}
+        <img src="{{ path('post_photo', {name: p.photo ~ '-t'}) }}" alt="" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+      {% else %}
+        <div class="w-full h-full flex items-center justify-center text-forest-300">{{ icon(p.kind == 'anunt' ? 'tag' : 'lightbulb', 'w-10 h-10') }}</div>
+      {% endif %}
+      {% if p.deal %}<span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-xs font-bold shadow-sm {{ deal_tones[p.deal] ?? 'bg-white text-slate-700' }}">{{ post_deals()[p.deal] ?? '' }}</span>{% endif %}
+    </div>
+  {% endif %}
+  <div class="p-4 sm:p-5 flex flex-col gap-2 flex-1">
+    <div class="flex items-center gap-2 flex-wrap text-[11px] font-bold uppercase tracking-wider text-slate-500">
+      {% if compact|default(false) and p.deal %}<span class="px-2 py-0.5 rounded-md normal-case tracking-normal text-xs {{ deal_tones[p.deal] ?? '' }}">{{ post_deals()[p.deal] ?? '' }}</span>{% endif %}
+      <span class="text-forest-700">{{ p|post_category }}</span>
+    </div>
+    <h3 class="font-display font-bold text-slate-900 leading-snug line-clamp-2">
+      <span class="group-hover:text-forest-700 transition">{{ p.title }}</span>
+    </h3>
+    {% if p.kind == 'info' %}<p class="text-sm text-slate-600 line-clamp-3">{{ p.body }}</p>{% endif %}
+    {% if price %}<p class="font-display font-extrabold text-lg text-harvest-700">{{ price }}</p>{% endif %}
+    <p class="mt-auto pt-2 flex items-center justify-between gap-3 text-xs text-slate-500">
+      <span class="flex items-center gap-1 min-w-0">{{ icon('map-pin', 'w-3.5 h-3.5 shrink-0 text-forest-600') }}<span class="truncate">{{ p.locality ? p.locality ~ ', ' }}{{ p.county|county_name }}</span></span>
+      <time datetime="{{ p.created_at|date('Y-m-d') }}" class="shrink-0">{{ p.created_at|ro_date }}</time>
+    </p>
+  </div>
+  </a>
+</article>

@@ -1,5 +1,5 @@
 /* AgroNex: menu, eligibility window, APIA calculator, filters, regional weather,
-   "add to calendar" and notifications. No external scripts. */
+   "add to calendar", notifications and the photos of posts. No external scripts. */
 (function () {
   'use strict';
 
@@ -272,5 +272,90 @@
       var el = document.getElementById(btn.dataset.scrollTo);
       if (el) { e.preventDefault(); el.scrollIntoView({ behavior: 'smooth' }); history.replaceState(null, '', '#' + btn.dataset.scrollTo); }
     });
+  });
+
+  /* ---------- Post photos: made small here before sending (at most 1600 px, and a 480 px thumbnail),
+     so uploads are quick on a phone and the server needs no image library. Drawing on a canvas also
+     drops the photo's metadata, GPS position included. ---------- */
+  var shrink = function (file, side, quality) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var scale = Math.min(1, side / Math.max(img.naturalWidth, img.naturalHeight));
+        var canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(function (blob) { blob ? resolve(blob) : reject(new Error('encode')); }, 'image/jpeg', quality);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('decode')); };
+      img.src = url;
+    });
+  };
+  $$('[data-photo-input]').forEach(function (input) {
+    var form = input.form;
+    var preview = $('[data-photo-preview]', form);
+    var submit = $('[data-submit]', form);
+    var max = Math.max(0, parseInt(input.dataset.max, 10) || 0);
+    if (!window.DataTransfer || !HTMLCanvasElement.prototype.toBlob) return;
+    var thumbs = document.createElement('input');
+    thumbs.type = 'file'; thumbs.name = 'thumbs[]'; thumbs.multiple = true; thumbs.hidden = true;
+    input.after(thumbs);
+    if (max === 0) { input.disabled = true; }
+
+    input.addEventListener('change', function () {
+      var files = Array.prototype.slice.call(input.files);
+      if (files.length > max) {
+        showToast(max === 0 ? 'Ai deja numărul maxim de poze. Șterge una ca să adaugi alta.' : 'Poți adăuga cel mult ' + max + (max === 1 ? ' poză' : ' poze') + '. Le-am păstrat pe primele.');
+        files = files.slice(0, max);
+      }
+      var big = new DataTransfer(), small = new DataTransfer(), shown = [];
+      preview.innerHTML = '';
+      if (submit) { submit.disabled = true; submit.dataset.label = submit.dataset.label || submit.innerHTML; submit.textContent = 'Pregătesc pozele…'; }
+      files.reduce(function (chain, file, i) {
+        return chain.then(function () {
+          return shrink(file, 1600, 0.85).then(function (blob) {
+            return shrink(blob, 480, 0.8).then(function (thumb) {
+              big.items.add(new File([blob], 'poza-' + (i + 1) + '.jpg', { type: 'image/jpeg' }));
+              small.items.add(new File([thumb], 'poza-' + (i + 1) + '-mica.jpg', { type: 'image/jpeg' }));
+              shown.push(URL.createObjectURL(thumb));
+            });
+          }, function () {
+            showToast('Poza „' + file.name + '” nu poate fi citită aici. Alege o poză JPG.');
+          });
+        });
+      }, Promise.resolve()).then(function () {
+        input.files = big.files;
+        thumbs.files = small.files;
+        shown.forEach(function (src, i) {
+          var cell = document.createElement('div');
+          cell.className = 'rounded-2xl overflow-hidden border border-slate-200 bg-slate-100';
+          cell.innerHTML = '<img src="' + src + '" alt="Poza nouă ' + (i + 1) + '" class="w-full aspect-video object-cover">';
+          preview.appendChild(cell);
+        });
+      }).finally(function () {
+        if (submit) { submit.disabled = false; submit.innerHTML = submit.dataset.label; }
+      });
+    });
+  });
+
+  /* ---------- Post page: photo gallery ---------- */
+  $$('[data-gallery]').forEach(function (gallery) {
+    var main = $('[data-gallery-image]', gallery), link = $('[data-gallery-main]', gallery);
+    $$('[data-gallery-thumb]', gallery).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        main.src = btn.dataset.galleryThumb; link.href = btn.dataset.galleryThumb;
+        $$('[data-gallery-thumb]', gallery).forEach(function (b) { b.classList.toggle('border-forest-600', b === btn); b.classList.toggle('border-transparent', b !== btn); });
+      });
+    });
+  });
+
+  /* ---------- Forms that delete something: ask first ---------- */
+  $$('form[data-confirm]').forEach(function (form) {
+    form.addEventListener('submit', function (e) { if (!window.confirm(form.dataset.confirm)) e.preventDefault(); });
   });
 })();

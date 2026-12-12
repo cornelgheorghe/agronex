@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+{# Moderation of posts. Needs: section, rows, status, kind, statuses #}
+{% block title %}Moderare postări — AgroNex{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block hero %}{% include 'parts/page_hero.html.twig' with {icon: 'shield-check', badge: 'Administrare', title: 'Moderare', highlight: 'postări', text: 'Ultimele anunțuri și informații publicate de utilizatori. „Ascunde” scoate postarea de pe site (autorul o vede marcată), „Șterge” o elimină definitiv, cu poze.'} %}{% endblock %}
+{% block body %}
+<section>
+  <div class="dashboard">
+    {% include 'parts/dashboard_nav.html.twig' %}
+    <div class="space-y-5 min-w-0">
+      <form method="get" class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-4 grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+        <label class="block"><span class="form-label block mb-1.5">Secțiunea</span>
+          <select name="tip" class="field"><option value="">Toate</option>{% for key, def in post_kinds() %}<option value="{{ key }}"{% if kind == key %} selected{% endif %}>{{ def.name }}</option>{% endfor %}</select>
+        </label>
+        <label class="block"><span class="form-label block mb-1.5">Starea</span>
+          <select name="stare" class="field"><option value="">Toate</option>{% for key, label in statuses %}<option value="{{ key }}"{% if status == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+        </label>
+        <button type="submit" class="button">{{ icon('filter', 'w-4 h-4') }} Filtrează</button>
+      </form>
+
+      <p class="text-sm text-slate-600">{{ rows|length }} {{ rows|length == 1 ? 'postare' : 'postări' }} (cele mai noi 200)</p>
+      {% if rows is empty %}<div class="bg-white p-8 rounded-3xl text-center border border-slate-200 text-slate-600" data-empty>Nicio postare.</div>{% endif %}
+
+      <ul class="bg-white rounded-3xl border border-slate-200/80 shadow-soft divide-y divide-slate-100">
+        {% for p in rows %}
+          {% set def = post_kinds()[p.kind] %}
+          <li class="p-4 flex flex-col sm:flex-row gap-3 sm:items-center" data-moderation="{{ p.id }}" data-status="{{ p.status }}">
+            <div class="flex-1 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="px-2 py-0.5 rounded-md font-bold {{ p.status == 'active' ? 'bg-emerald-100 text-emerald-800' : (p.status == 'removed' ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-700') }}">{{ statuses[p.status] ?? p.status }}</span>
+                <span class="font-semibold text-slate-600">{{ def.name }}</span>
+                <span class="text-slate-500">{{ p|post_category }} · {{ p.county|county_name }} · {{ p.created_at|date('d.m.Y H:i') }}</span>
+              </div>
+              <a href="{{ path(def.show_route, {id: p.id, slug: p.title|post_slug}) }}" class="block font-semibold text-slate-900 hover:text-forest-700 truncate mt-1">{{ p.title }}</a>
+              <p class="text-xs text-slate-500 truncate">{{ p.user_email ?: 'cont fără email' }} (cont #{{ p.user_id }}){{ p.phone ? ' · ' ~ p.phone }}{{ p.photo ? ' · cu poze' }}</p>
+            </div>
+            <div class="flex flex-wrap gap-2 shrink-0">
+              {% set token = csrf_token('moderate' ~ p.id) %}
+              {% if p.status == 'removed' %}
+                <form method="post" action="{{ path('admin_moderation_action', {id: p.id, action: 'restabileste'}) }}"><input type="hidden" name="_token" value="{{ token }}"><input type="hidden" name="back" value="{{ app.request.requestUri }}"><button type="submit" class="button button--ghost">{{ icon('rotate-ccw', 'w-4 h-4') }} Pune înapoi</button></form>
+              {% else %}
+                <form method="post" action="{{ path('admin_moderation_action', {id: p.id, action: 'ascunde'}) }}"><input type="hidden" name="_token" value="{{ token }}"><input type="hidden" name="back" value="{{ app.request.requestUri }}"><button type="submit" class="button button--ghost">{{ icon('eye-off', 'w-4 h-4') }} Ascunde</button></form>
+              {% endif %}
+              <form method="post" action="{{ path('admin_moderation_action', {id: p.id, action: 'sterge'}) }}" data-confirm="Ștergi definitiv „{{ p.title }}”?"><input type="hidden" name="_token" value="{{ token }}"><input type="hidden" name="back" value="{{ app.request.requestUri }}"><button type="submit" class="button button--ghost text-rose-700">{{ icon('trash-2', 'w-4 h-4') }} Șterge</button></form>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}

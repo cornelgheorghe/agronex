@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+{# A post removed by a moderator (410). Needs: def, kind #}
+{% block title %}Postare indisponibilă — AgroNex{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block body %}
+  <section class="auth">
+    <div class="auth-card card text-center space-y-3">
+      <span class="inline-flex w-14 h-14 rounded-2xl bg-slate-100 text-slate-500 items-center justify-center">{{ icon('circle-slash', 'w-7 h-7') }}</span>
+      <h1>Postarea nu mai este disponibilă</h1>
+      <p class="auth-lead">A fost retrasă de pe AgroNex. Vezi celelalte postări din {{ def.name }}.</p>
+      <a href="{{ path(def.list_route) }}" class="button">{{ icon(def.icon, 'w-4 h-4') }} {{ def.name }}</a>
+    </div>
+  </section>
+{% endblock %}

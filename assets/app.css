@@ -155,3 +155,9 @@ svg.lucide { flex-shrink: 0; }
 .dashboard-nav a:hover { background: #f8fafc; color: #1B4332; }
 .dashboard-nav a.active { background: #F2F7F4; color: #143326; font-weight: 600; }
 .stat-big { font-family: 'Plus Jakarta Sans', Inter, sans-serif; font-weight: 800; font-size: 2.25rem; color: #143326; }
+
+/* Post form: the chosen "Vând / Cumpăr / Ofer / Caut" */
+.deal-option:has(input:checked) { background: #F2F7F4; border-color: #2D6A4F; color: #143326; }
+.deal-option input, .form-check { accent-color: #1B4332; }
+[data-post-form] input[type="checkbox"], [data-post-form] input[type="radio"] { accent-color: #1B4332; width: 1rem; height: 1rem; }
+.button:disabled { opacity: .6; cursor: wait; }

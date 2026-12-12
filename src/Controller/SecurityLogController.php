@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use App\Repository\AuthEventRepository;
-use App\Security\User;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -11,9 +10,9 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 /**
- * The security log, read in the browser: each account sees its own sign-ins (dashboard →
- * Securitate); the administrator (ROLE_ADMIN, set in the users table: docs/autentificare.md)
- * sees everyone's, with a summary of failed attempts.
+ * The security log, read in the browser: everyone's sign-ins, failed attempts and account
+ * changes, with a summary. Only for the site owner (ROLE_SUPER_ADMIN, set in the users table:
+ * docs/autentificare.md).
  */
 final class SecurityLogController extends AbstractController
 {
@@ -21,18 +20,8 @@ final class SecurityLogController extends AbstractController
     {
     }
 
-    #[Route('/dashboard/securitate', name: 'account_security', methods: ['GET'])]
-    #[IsGranted('ROLE_USER')]
-    public function account(): Response
-    {
-        $user = $this->getUser();
-        $events = $user instanceof User ? $this->log->forUser($user->getId(), 30) : [];
-
-        return $this->render('account/security.html.twig', ['section' => 'securitate', 'events' => $events]);
-    }
-
     #[Route('/admin/securitate', name: 'admin_security', methods: ['GET'])]
-    #[IsGranted('ROLE_ADMIN')]
+    #[IsGranted('ROLE_SUPER_ADMIN')]
     public function admin(Request $request): Response
     {
         $days = max(1, min($request->query->getInt('zile', 7), AuthEventRepository::KEEP_DAYS));

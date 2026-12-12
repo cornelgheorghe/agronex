@@ -1,0 +1,148 @@
+{% extends 'base.html.twig' %}
+{# The public list of "Anunțuri fermieri" or "Fermier Info". Needs: kind, def, rows, total, page, pages,
+   zone, zone_slug, category, deal, q, filtered, county_counts #}
+
+{% set is_ad = kind == 'anunt' %}
+{% set where = zone ? ' din ' ~ (zone.county ? 'județul ' ~ (zone.county|county_name) : 'regiunea ' ~ regions()[zone.region][0]) : '' %}
+{% set cat_label = category ? post_categories(kind)[category] : '' %}
+
+{% block title %}{{ is_ad ? 'Anunțuri agricole' : 'Fermier Info: informații agricole locale' }}{{ cat_label ? ' — ' ~ cat_label }}{{ where }} — AgroNex{% endblock %}
+{% block description %}{% if is_ad %}Anunțuri gratuite de la fermieri{{ where }}: vânzare și cumpărare de cereale, animale, utilaje agricole, teren, furaje și servicii agricole.{% else %}Informații utile de la fermieri{{ where }}: avertizări de boli și dăunători, prețuri locale, sfaturi, evenimente și noutăți de la instituții.{% endif %}{% endblock %}
+
+{% block hero %}
+  {% set all_total = county_counts|reduce((sum, n) => sum + n, 0) %}
+  {% set side %}
+    <div class="grid grid-cols-2 gap-3.5">
+      <div class="bg-white/10 backdrop-blur-md border border-white/15 p-4 rounded-2xl">
+        <span class="inline-flex p-2 rounded-xl bg-emerald-500/20 text-emerald-300">{{ icon(def.icon, 'w-5 h-5') }}</span>
+        <p class="text-xs text-forest-200 mt-2">{{ is_ad ? 'Anunțuri active' : 'Informații publicate' }}</p>
+        <p class="font-display text-xl font-bold text-white mt-0.5" data-total="{{ all_total }}">{{ all_total }}</p>
+      </div>
+      <div class="bg-white/10 backdrop-blur-md border border-white/15 p-4 rounded-2xl">
+        <span class="inline-flex p-2 rounded-xl bg-harvest-500/20 text-harvest-400">{{ icon('map-pin', 'w-5 h-5') }}</span>
+        <p class="text-xs text-forest-200 mt-2">Județe cu postări</p>
+        <p class="font-display text-xl font-bold text-white mt-0.5">{{ county_counts|length }} <span class="text-sm font-medium text-forest-200">din 42</span></p>
+      </div>
+      <a href="{{ path('post_new', {segment: def.segment}) }}" class="col-span-2 flex items-center justify-center gap-2 bg-harvest-600 hover:bg-harvest-700 text-white font-bold px-5 py-3.5 rounded-2xl shadow-sm transition">
+        {{ icon('plus', 'w-5 h-5') }} {{ def.new }} gratuit
+      </a>
+    </div>
+  {% endset %}
+  {% include 'parts/page_hero.html.twig' with is_ad
+    ? {icon: 'megaphone', badge: 'Gratuit • de la fermieri, pe județe', title: 'Anunțuri', highlight: 'fermieri', text: 'Vinde sau cumpără cereale, animale, utilaje, teren și servicii agricole, direct de la fermierii din zona ta. Cu un cont AgroNex publici în două minute.', side: side}
+    : {icon: 'lightbulb', badge: 'De la fermieri, pentru fermieri • pe județe', title: 'Fermier', highlight: 'Info', text: 'Ce se întâmplă în zona ta: avertizări de boli, dăunători și vreme, prețuri locale, sfaturi, evenimente și noutăți de la APIA, DAJ și primării, puse de fermieri.', side: side} %}
+{% endblock %}
+
+{% block body %}
+  {% include '_ad.html.twig' with {slot: 'leaderboard'} %}
+
+  <section id="lista" class="scroll-mt-24" aria-labelledby="list-title">
+    <form method="get" action="{{ path(def.list_route) }}#lista" class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 {{ is_ad ? 'lg:grid-cols-5' : 'lg:grid-cols-4' }} gap-3 items-end" role="search" aria-label="Filtrează {{ def.name|lower }}">
+      <label class="block">
+        <span class="form-label block mb-1.5">Zona</span>
+        <select name="zona" class="field">
+          <option value="">Toată țara</option>
+          {% for key, region in regions() %}
+            <optgroup label="{{ region[0] }}">
+              <option value="regiunea-{{ key }}"{% if zone_slug == 'regiunea-' ~ key %} selected{% endif %}>Toată regiunea {{ region[0]|split(' (')|first }}</option>
+              {% for code, name in region[1] %}
+                <option value="{{ code|county_slug }}"{% if zone and zone.county == code %} selected{% endif %}>{{ name }}{% if county_counts[code] is defined %} ({{ county_counts[code] }}){% endif %}</option>
+              {% endfor %}
+            </optgroup>
+          {% endfor %}
+        </select>
+      </label>
+      <label class="block">
+        <span class="form-label block mb-1.5">Categoria</span>
+        <select name="categorie" class="field">
+          <option value="">Toate categoriile</option>
+          {% for key, label in post_categories(kind) %}<option value="{{ key }}"{% if category == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+      </label>
+      {% if is_ad %}
+        <label class="block">
+          <span class="form-label block mb-1.5">Tipul</span>
+          <select name="tip" class="field">
+            <option value="">Toate</option>
+            {% for key, label in post_deals() %}<option value="{{ key }}"{% if deal == key %} selected{% endif %}>{{ label }}</option>{% endfor %}
+          </select>
+        </label>
+      {% endif %}
+      <label class="block">
+        <span class="form-label block mb-1.5">Caută</span>
+        <input type="search" name="q" value="{{ q }}" maxlength="80" placeholder="{{ is_ad ? 'ex.: grâu, tractor, viței' : 'ex.: mana, secetă, APIA' }}" class="field">
+      </label>
+      <div class="flex gap-2">
+        <button type="submit" class="button flex-1">{{ icon('filter', 'w-4 h-4') }} Filtrează</button>
+        {% if filtered %}<a href="{{ path(def.list_route) }}#lista" class="button button--ghost" title="Șterge filtrele" aria-label="Șterge filtrele">{{ icon('x', 'w-4 h-4') }}</a>{% endif %}
+      </div>
+    </form>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mt-8">
+      <div class="lg:col-span-9 min-w-0">
+        <h2 id="list-title" class="flex items-center gap-3 font-display font-bold text-lg sm:text-xl text-slate-900 mb-5">
+          <span class="w-9 h-9 rounded-xl bg-forest-100 text-forest-700 flex items-center justify-center shrink-0">{{ icon(def.icon, 'w-4 h-4') }}</span>
+          <span>{{ total }} {{ is_ad ? (total == 1 ? 'anunț' : 'anunțuri') : (total == 1 ? 'informație' : 'informații') }}{{ cat_label ? ' · ' ~ cat_label }}{{ where }}{% if q %} pentru „{{ q }}”{% endif %}</span>
+        </h2>
+
+        {% if rows is empty %}
+          <div class="bg-white p-8 sm:p-10 rounded-3xl text-center border border-slate-200 space-y-4" data-empty>
+            <span class="inline-flex w-14 h-14 rounded-2xl bg-forest-50 text-forest-600 items-center justify-center">{{ icon(def.icon, 'w-7 h-7') }}</span>
+            {% if filtered %}
+              <p class="text-slate-600">Nu am găsit nimic pentru filtrele alese. Încearcă o zonă mai largă sau altă categorie.</p>
+              <a href="{{ path(def.list_route) }}#lista" class="button button--ghost">Vezi tot</a>
+            {% else %}
+              <p class="text-slate-600">{{ is_ad ? 'Încă nu a publicat nimeni un anunț. Fii primul: e gratuit și durează două minute.' : 'Încă nu a publicat nimeni o informație. Știi ceva util pentru fermierii din zona ta? Spune-le!' }}</p>
+              <a href="{{ path('post_new', {segment: def.segment}) }}" class="button">{{ icon('plus', 'w-4 h-4') }} {{ def.new }}</a>
+            {% endif %}
+          </div>
+        {% else %}
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+            {% for p in rows %}
+              {% include 'parts/post_card.html.twig' with {p: p, compact: not is_ad and not p.photo} %}
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if pages > 1 %}
+          {% set params = {zona: zone_slug ?: null, categorie: category ?: null, tip: deal ?: null, q: q ?: null} %}
+          <nav class="flex items-center justify-center gap-2 mt-8" aria-label="Pagini">
+            {% if page > 1 %}<a href="{{ path(def.list_route, params|merge({pagina: page - 1 > 1 ? page - 1 : null})) }}#lista" class="button button--ghost" rel="prev">{{ icon('chevron-left', 'w-4 h-4') }} Înapoi</a>{% endif %}
+            <span class="text-sm text-slate-600 px-3">Pagina {{ page }} din {{ pages }}</span>
+            {% if page < pages %}<a href="{{ path(def.list_route, params|merge({pagina: page + 1})) }}#lista" class="button button--ghost" rel="next">Înainte {{ icon('chevron-right', 'w-4 h-4') }}</a>{% endif %}
+          </nav>
+        {% endif %}
+      </div>
+
+      <aside class="lg:col-span-3 space-y-6" aria-label="Despre {{ def.name }}">
+        <div class="bg-forest-800 text-white rounded-3xl p-5 space-y-3">
+          <p class="font-display font-bold text-lg">{{ is_ad ? 'Ai ceva de vândut?' : 'Știi ceva util?' }}</p>
+          <p class="text-sm text-forest-100">{{ is_ad ? 'Publică gratuit, cu până la ' ~ post_rules().max_photos ~ ' poze. Anunțul stă pe site ' ~ post_rules().ad_days ~ ' de zile și îl poți reînnoi oricând.' : 'O boală apărută în culturi, un preț bun la colectare, o ședință APIA: ajută fermierii din județul tău.' }}</p>
+          <a href="{{ path('post_new', {segment: def.segment}) }}" class="flex items-center justify-center gap-2 bg-harvest-600 hover:bg-harvest-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl transition">{{ icon('plus', 'w-4 h-4') }} {{ def.new }}</a>
+        </div>
+
+        {% if county_counts is not empty %}
+          <div class="bg-white rounded-3xl border border-slate-200/80 shadow-soft p-5">
+            <p class="font-display font-bold text-slate-900 mb-3">Pe județe</p>
+            <ul class="space-y-1 text-sm">
+              {% for code, n in county_counts|sort((a, b) => b <=> a)|slice(0, 12, true) %}
+                <li><a href="{{ path(def.list_route, {zona: code|county_slug}) }}#lista" class="flex items-center justify-between gap-2 px-2 py-1.5 rounded-lg hover:bg-forest-50 {{ zone and zone.county == code ? 'bg-forest-50 font-semibold text-forest-800' : 'text-slate-700' }}"><span>{{ code|county_name }}</span><span class="text-xs font-semibold text-slate-500">{{ n }}</span></a></li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+
+        <div class="bg-amber-50/70 border border-amber-200/60 rounded-3xl p-5 text-sm text-slate-700 space-y-2">
+          <p class="font-semibold text-slate-900 flex items-center gap-2">{{ icon('shield-check', 'w-4 h-4 text-harvest-600') }} Sfaturi de siguranță</p>
+          {% if is_ad %}
+            <p>Vezi marfa înainte să plătești și nu trimite bani în avans unor necunoscuți. AgroNex nu intermediază tranzacțiile.</p>
+          {% else %}
+            <p>Informațiile sunt puse de utilizatori. Pentru tratamente și termene oficiale, verifică și la DAJ, APIA sau la un specialist.</p>
+          {% endif %}
+        </div>
+
+        <div class="lg:sticky lg:top-24">{% include '_ad.html.twig' with {slot: 'halfpage'} %}</div>
+      </aside>
+    </div>
+  </section>
+{% endblock %}
