@@ -68,8 +68,8 @@
               <span class="p-2 rounded-xl bg-harvest-500/20 text-harvest-400">{{ icon('landmark', 'w-5 h-5') }}</span>
               {% if soon_count %}<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-harvest-500/20 text-harvest-200">{{ soon_count }} în 30 zile</span>{% endif %}
             </div>
-            <p class="text-xs text-forest-200">Apeluri de Finanțare Deschise</p>
-            <p class="font-display text-xl font-bold text-white mt-0.5">{{ open_count is null ? '–' : (open_count == 1 ? '1 apel' : open_count ~ ' apeluri') }}</p>
+            <p class="text-xs text-forest-200">Finanțări Deschise Acum</p>
+            <p class="font-display text-xl font-bold text-white mt-0.5">{{ open_count is null ? '–' : (open_count == 1 ? '1 finanțare' : open_count ~ ' finanțări') }}</p>
             <p class="text-xs text-forest-200 mt-1 flex items-center gap-1 group-hover:text-harvest-400">
               <span>Vezi ghidurile</span>
               {{ icon('chevron-right', 'w-3.5 h-3.5') }}
@@ -107,29 +107,27 @@
   </section>
 
   <!-- ==================== NAVIGARE RAPIDĂ PE MODULE ==================== -->
+  {# On phones a 2×2 grid of tiles (icon above, text on up to two lines); from sm up one row, as in the mockup. #}
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-7 relative z-20">
-    <nav class="bg-white rounded-2xl shadow-card border border-slate-200/80 p-2 flex items-center gap-2 overflow-x-auto no-scrollbar" aria-label="Module">
-      <a href="#apia" data-scroll-to="apia" class="flex-1 min-w-[155px] whitespace-nowrap flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl bg-forest-50 hover:bg-forest-100 text-forest-800 font-semibold text-sm transition">
-        {{ icon('coins', 'w-4 h-4 text-forest-700') }}
-        <span>Plăți & Calculator APIA</span>
-      </a>
-      <a href="#fonduri" data-scroll-to="fonduri" class="flex-1 min-w-[155px] whitespace-nowrap flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl hover:bg-slate-50 text-slate-700 font-semibold text-sm transition">
-        {{ icon('briefcase', 'w-4 h-4 text-harvest-600') }}
-        <span>Fonduri Europene</span>
-      </a>
-      <a href="#agricultura" data-scroll-to="agricultura" class="flex-1 min-w-[155px] whitespace-nowrap flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl hover:bg-slate-50 text-slate-700 font-semibold text-sm transition">
-        {{ icon('cloud-sun', 'w-4 h-4 text-sky-600') }}
-        <span>Prețuri & Agrometeo</span>
-      </a>
-      <a href="#evenimente" data-scroll-to="evenimente" class="flex-1 min-w-[155px] whitespace-nowrap flex items-center justify-center gap-2.5 py-3 px-4 rounded-xl hover:bg-slate-50 text-slate-700 font-semibold text-sm transition">
-        {{ icon('ticket', 'w-4 h-4 text-purple-600') }}
-        <span>Târguri & Evenimente</span>
-      </a>
+    <nav class="bg-white rounded-2xl shadow-card border border-slate-200/80 p-2 grid grid-cols-2 lg:grid-cols-4 gap-2" aria-label="Module">
+      {% for m in [
+        {href: 'apia', icon: 'coins', label: 'Plăți & Calculator APIA', tile: 'bg-forest-100 text-forest-700', item: 'bg-forest-50 hover:bg-forest-100 text-forest-800'},
+        {href: 'fonduri', icon: 'briefcase', label: 'Fonduri Europene', tile: 'bg-harvest-100 text-harvest-700', item: 'hover:bg-slate-50 text-slate-800'},
+        {href: 'agricultura', icon: 'cloud-sun', label: 'Prețuri & Agrometeo', tile: 'bg-sky-100 text-sky-700', item: 'hover:bg-slate-50 text-slate-800'},
+        {href: 'evenimente', icon: 'ticket', label: 'Târguri & Evenimente', tile: 'bg-purple-100 text-purple-700', item: 'hover:bg-slate-50 text-slate-800'}
+      ] %}
+        <a href="#{{ m.href }}" data-scroll-to="{{ m.href }}" class="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-3 min-h-[92px] sm:min-h-0 py-3 px-2 sm:px-4 rounded-xl text-center sm:text-left font-semibold text-[13px] sm:text-sm leading-snug transition {{ m.item }}">
+          <span class="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center {{ m.tile }}">{{ icon(m.icon, 'w-5 h-5') }}</span>
+          <span>{{ m.label }}</span>
+        </a>
+      {% endfor %}
     </nav>
   </div>
 {% endblock %}
 
 {% block body %}
+  {% include '_ad.html.twig' with {slot: 'billboard'} %}
+
   <!-- MODUL 1: PLĂȚI & SUBVENȚII APIA -->
   <section id="apia" class="scroll-mt-24" aria-labelledby="apia-title">
     {% set rate_box %}
@@ -145,6 +143,8 @@
     </div>
   </section>
 
+  {% include '_ad.html.twig' with {slot: 'native'} %}
+
   <!-- MODUL 2: FONDURI EUROPENE -->
   <section id="fonduri" class="scroll-mt-24" aria-labelledby="fonduri-title">
     {% set categories = {} %}
@@ -155,28 +155,28 @@
     {% set filters %}
       {% if categories|length > 1 %}
         <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 js-only" id="fundFilters" role="group" aria-label="Filtrează după program">
-          <button type="button" data-fund-filter="toate" aria-pressed="true" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-forest-700 text-white transition whitespace-nowrap">Toate Apelurile ({{ calls|length }})</button>
+          <button type="button" data-fund-filter="toate" aria-pressed="true" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-forest-700 text-white transition whitespace-nowrap">Toate ({{ calls|length }})</button>
           {% for key, cat in categories %}
             <button type="button" data-fund-filter="{{ key }}" aria-pressed="false" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 transition whitespace-nowrap">{{ cat.label }}</button>
           {% endfor %}
         </div>
       {% endif %}
     {% endset %}
-    {% include 'parts/section_head.html.twig' with {tone: 'harvest', label: 'Finanțări Nerambursabile', title: 'Fonduri Europene & Investiții Rurale', heading_id: 'fonduri-title', text: 'Apeluri deschise și în pregătire, preluate automat de pe oportunitati-ue.gov.ro. Filtrează după program.', aside: filters} %}
+    {% include 'parts/section_head.html.twig' with {tone: 'harvest', label: 'Finanțări Nerambursabile', title: 'Fonduri Europene & Investiții Rurale', heading_id: 'fonduri-title', text: 'Finanțări deschise și în pregătire, preluate automat de pe oportunitati-ue.gov.ro. Filtrează după program.', aside: filters} %}
 
     {% if open_count is null %}
-      <div class="bg-white p-8 rounded-3xl text-center text-slate-500 border border-slate-200">Apelurile de finanțare nu se pot încărca momentan. Revino în câteva minute.</div>
+      <div class="bg-white p-8 rounded-3xl text-center text-slate-500 border border-slate-200">Lista finanțărilor nu se poate încărca momentan. Revino în câteva minute.</div>
     {% elseif calls is empty %}
-      <div class="bg-white p-8 rounded-3xl text-center text-slate-500 border border-slate-200">Nu există acum apeluri de finanțare deschise pentru agricultură. Lista se actualizează automat în fiecare oră.</div>
+      <div class="bg-white p-8 rounded-3xl text-center text-slate-500 border border-slate-200">Nu există acum finanțări deschise pentru agricultură. Lista se actualizează automat în fiecare oră.</div>
     {% else %}
       <div id="fundsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
         {% for call in calls %}{% include 'parts/call_card.html.twig' %}{% endfor %}
       </div>
-      <p id="fundsEmpty" class="hidden col-span-full bg-white p-8 rounded-3xl text-center text-slate-500 border border-slate-200">Nu au fost găsite apeluri pentru criteriile selectate.</p>
+      <p id="fundsEmpty" class="hidden col-span-full bg-white p-8 rounded-3xl text-center text-slate-500 border border-slate-200">Nu am găsit finanțări pentru programul selectat.</p>
     {% endif %}
     <div class="mt-6 text-center">
       <a href="{{ path('funding') }}" class="inline-flex items-center gap-2 text-sm font-semibold text-forest-700 hover:text-harvest-700 transition">
-        <span>{{ calls_total > calls|length ? 'Vezi toate cele ' ~ calls_total ~ ' apeluri, programele și știrile' : 'Vezi programele de finanțare și știrile oficiale' }}</span>
+        <span>{{ calls_total > calls|length ? 'Vezi toate cele ' ~ calls_total ~ ' finanțări, programele și știrile' : 'Vezi programele de finanțare și știrile oficiale' }}</span>
         {{ icon('arrow-right', 'w-4 h-4') }}
       </a>
     </div>
@@ -192,6 +192,8 @@
       {% include 'parts/weather_widget.html.twig' %}
     </div>
   </section>
+
+  {% include '_ad.html.twig' with {slot: 'mpu_row'} %}
 
   <!-- MODUL 4: EVENIMENTE & TÂRGURI AGRICOLE -->
   <section id="evenimente" class="scroll-mt-24" aria-labelledby="evenimente-title">
@@ -211,4 +213,6 @@
       </a>
     </div>
   </section>
+
+  {% include '_ad.html.twig' with {slot: 'leaderboard'} %}
 {% endblock %}

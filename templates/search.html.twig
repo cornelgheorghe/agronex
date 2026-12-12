@@ -1,7 +1,7 @@
 {% extends 'base.html.twig' %}
 
 {% block title %}{{ query ? 'Căutare: ' ~ query ~ ' — AgroNex' : 'Căutare — AgroNex' }}{% endblock %}
-{% block description %}Caută în știrile oficiale, apelurile de finanțare, programele și evenimentele agricole de pe AgroNex.{% endblock %}
+{% block description %}Caută în știrile oficiale, finanțările deschise, programele și evenimentele agricole de pe AgroNex.{% endblock %}
 {% block head %}<meta name="robots" content="noindex, follow">{% endblock %}
 
 {% block hero %}
@@ -20,7 +20,7 @@
       <p class="text-forest-100 text-sm sm:text-base" role="status">
         {% if results is not null %}{{ total == 0 ? 'Niciun rezultat' : (total == 1 ? 'Un rezultat' : total ~ ' rezultate') }} pentru „{{ query }}”.
         {% elseif too_short %}Scrie cel puțin un cuvânt mai lung, de exemplu „subvenții” sau „porumb”.
-        {% else %}Caută în știrile oficiale, apelurile de finanțare, programele și evenimentele agricole.{% endif %}
+        {% else %}Caută în știrile oficiale, finanțările deschise, programele și evenimentele agricole.{% endif %}
       </p>
     </div>
   </section>
@@ -35,13 +35,14 @@
 {% endif %}
 
 {% if results is not null %}
+  {% include '_ad.html.twig' with {slot: 'leaderboard'} %}
   {% if total == 0 and not failed %}
     <div class="bg-white p-8 rounded-3xl text-center text-slate-500 border border-slate-200">Încearcă alte cuvinte sau mai puține, ori vezi direct <a class="font-semibold text-forest-700 underline" href="{{ path('funding') }}">finanțările</a> și <a class="font-semibold text-forest-700 underline" href="{{ path('events') }}">evenimentele</a>.</div>
   {% endif %}
 
   {% set state_chip = {open: ['Deschis', 'bg-emerald-100 text-emerald-700'], upcoming: ['În curând', 'bg-sky-100 text-sky-700'], closed: ['Închis', 'bg-slate-100 text-slate-600'], next: ['Urmează', 'bg-purple-100 text-purple-700'], past: ['A avut loc', 'bg-slate-100 text-slate-600']} %}
   {% set groups = [
-    {key: 'calls', title: 'Apeluri de finanțare', icon: 'euro'},
+    {key: 'calls', title: 'Finanțări nerambursabile', icon: 'euro'},
     {key: 'news', title: 'Știri oficiale', icon: 'newspaper'},
     {key: 'events', title: 'Evenimente', icon: 'calendar-days'},
     {key: 'programs', title: 'Programe de finanțare', icon: 'briefcase'}
@@ -82,5 +83,6 @@
       </section>
     {% endif %}
   {% endfor %}
+  {% if total > 0 %}{% include '_ad.html.twig' with {slot: 'mpu_row'} %}{% endif %}
 {% endif %}
 {% endblock %}

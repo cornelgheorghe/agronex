@@ -49,7 +49,7 @@ class PortalController extends AbstractController {
   try { $items=$news->latest($source!==''?[$source]:array_keys($labels),$allNews?40:11); $updated=$news->lastFetchedAt(); }
   catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('News unavailable: {reason}',['reason'=>$e->getMessage()]); $items=null; $updated=null; }
   $states=['deschise'=>FundingRepository::OPEN,'curand'=>FundingRepository::UPCOMING,'inchise'=>FundingRepository::CLOSED];
-  $tab=$r->query->getString('apeluri'); if(!isset($states[$tab]))$tab='deschise';
+  $tab=$r->query->getString('stare',$r->query->getString('apeluri')); if(!isset($states[$tab]))$tab='deschise';
   try { $counts=$funding->counts(); $calls=$funding->calls($states[$tab]); $programs=$funding->programs(); $fundingUpdated=$funding->lastFetchedAt(); $open=$funding->calls(FundingRepository::OPEN,200); }
   catch(\Doctrine\DBAL\Exception $e) { $this->logger?->error('Funding calls unavailable: {reason}',['reason'=>$e->getMessage()]); $counts=null; $calls=null; $programs=[]; $fundingUpdated=null; $open=[]; }
   $soonLimit=date('Y-m-d H:i:s',strtotime('+30 days'));

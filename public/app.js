@@ -115,11 +115,11 @@
         + '<span class="block text-[11px] text-slate-500">' + escapeHtml(m.call.program + ' · ' + m.call.status) + '</span></li>';
     }).join('');
     if (matches.length) {
-      $('#eligMatchTitle').textContent = matches.length === 1 ? 'Am găsit un apel care ți se potrivește' : 'Am găsit ' + matches.length + ' apeluri care ți se potrivesc';
-      $('#eligMatchDesc').innerHTML = 'Condițiile exacte de eligibilitate sunt în ghidul fiecărui apel. <a class="font-semibold text-forest-700 underline" href="' + escapeHtml(eligibility.funding) + '">Vezi toate apelurile</a>.';
+      $('#eligMatchTitle').textContent = matches.length === 1 ? 'Am găsit o finanțare care ți se potrivește' : 'Am găsit ' + matches.length + ' finanțări care ți se potrivesc';
+      $('#eligMatchDesc').innerHTML = 'Condițiile exacte de eligibilitate sunt în ghidul solicitantului al fiecărei finanțări. <a class="font-semibold text-forest-700 underline" href="' + escapeHtml(eligibility.funding) + '">Vezi toate finanțările</a>.';
     } else {
-      $('#eligMatchTitle').textContent = 'Niciun apel deschis nu se potrivește acum';
-      $('#eligMatchDesc').innerHTML = 'Lista se actualizează automat din oportunitati-ue.gov.ro. <a class="font-semibold text-forest-700 underline" href="' + escapeHtml(eligibility.funding) + '">Vezi toate apelurile deschise și în pregătire</a>.';
+      $('#eligMatchTitle').textContent = 'Nicio finanțare deschisă nu se potrivește acum';
+      $('#eligMatchDesc').innerHTML = 'Lista se actualizează automat din oportunitati-ue.gov.ro. <a class="font-semibold text-forest-700 underline" href="' + escapeHtml(eligibility.funding) + '">Vezi toate finanțările deschise și în pregătire</a>.';
     }
     $('#eligibilityResult').classList.remove('hidden');
   });

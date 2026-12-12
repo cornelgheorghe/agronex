@@ -19,6 +19,8 @@
 {% endblock %}
 
 {% block body %}
+  {% include '_ad.html.twig' with {slot: 'billboard'} %}
+
   <section id="apia" class="scroll-mt-24" aria-labelledby="calc-title">
     {% set rate_box %}
       <div class="flex items-center gap-2 text-xs sm:text-sm bg-white border border-slate-200 px-3.5 py-2 rounded-xl shadow-sm">
@@ -32,6 +34,8 @@
       {% include 'parts/apia_status.html.twig' %}
     </div>
   </section>
+
+  {% include '_ad.html.twig' with {slot: 'native'} %}
 
   <section aria-labelledby="cuantumuri-title">
     {% include 'parts/section_head.html.twig' with {tone: 'harvest', label: 'Cuantumuri ' ~ apia.campaign, title: 'Sumele pe hectar', heading_id: 'cuantumuri-title', text: 'Sumele estimate pentru plățile directe și avansul plătit din ' ~ (payments|first).from|ro_date(true) ~ '.'} %}
@@ -62,7 +66,7 @@
     </div>
   </section>
 
-  {% include '_ad.html.twig' with {slot: 'billboard'} %}
+  {% include '_ad.html.twig' with {slot: 'mpu_row'} %}
 
   <section id="anunturi" class="scroll-mt-24" aria-labelledby="anunturi-title">
     {% set link %}<a href="https://apia.org.ro/" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-700 hover:text-harvest-700">apia.org.ro {{ icon('arrow-up-right', 'w-4 h-4') }}</a>{% endset %}
@@ -75,4 +79,6 @@
       {% include 'parts/news_list.html.twig' with {items: news} %}
     {% endif %}
   </section>
+
+  {% include '_ad.html.twig' with {slot: 'leaderboard'} %}
 {% endblock %}

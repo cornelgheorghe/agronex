@@ -25,6 +25,8 @@
 {% endblock %}
 
 {% block body %}
+  {% include '_ad.html.twig' with {slot: 'billboard'} %}
+
   <section id="preturi" class="scroll-mt-24" aria-labelledby="preturi-title">
     {% include 'parts/section_head.html.twig' with {tone: 'sky', label: 'Cotații săptămânale', title: 'Cereale & Oleaginoase', heading_id: 'preturi-title', text: 'În port la Constanța (FOB) și la plecarea din siloz, pe regiuni.'} %}
     <div class="grid grid-cols-1 gap-6">
@@ -32,7 +34,7 @@
     </div>
   </section>
 
-  {% include '_ad.html.twig' with {slot: 'billboard'} %}
+  {% include '_ad.html.twig' with {slot: 'mpu_row'} %}
 
   <section id="meteo" class="scroll-mt-24" aria-labelledby="meteo-title">
     {% include 'parts/section_head.html.twig' with {label: 'Agrometeo', title: 'Vremea și solul pe regiuni', heading_id: 'meteo-title', text: 'Temperatura acum, precipitațiile și vântul prognozate pe 7 zile și umiditatea stratului de sol de 3–9 cm.'} %}
@@ -71,4 +73,6 @@
       <p class="text-[11px] text-slate-400 mt-4">Prognoza: Open-Meteo.com (CC BY 4.0){% if weather_saved %}, actualizată la {{ weather_saved|date('H:i', 'Europe/Bucharest') }}{% endif %}. Umiditatea solului este conținutul volumic de apă (%) la 3–9 cm adâncime.</p>
     {% endif %}
   </section>
+
+  {% include '_ad.html.twig' with {slot: 'leaderboard'} %}
 {% endblock %}

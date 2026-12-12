@@ -1,19 +1,19 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Fonduri europene și apeluri de finanțare pentru agricultură — AgroNex{% endblock %}
-{% block description %}Apeluri de finanțare deschise și în pregătire pentru fermieri, cu termene și bugete, programele PS PAC, PNDR și pescuit, plus știrile oficiale APIA, MADR și MIPE.{% endblock %}
+{% block title %}Fonduri europene și finanțări pentru agricultură — AgroNex{% endblock %}
+{% block description %}Finanțări nerambursabile deschise și în pregătire pentru fermieri, cu termene și bugete, programele PS PAC, PNDR și pescuit, plus știrile oficiale APIA, MADR și MIPE.{% endblock %}
 
 {% block hero %}
   {% set side %}
     {% if counts %}
       <div class="grid grid-cols-2 gap-3.5">
         {% for item in [
-          {key: 'deschise', label: 'Apeluri deschise', icon: 'landmark', tone: 'bg-emerald-500/20 text-emerald-300'},
+          {key: 'deschise', label: 'Finanțări deschise', icon: 'landmark', tone: 'bg-emerald-500/20 text-emerald-300'},
           {key: 'curand', label: 'În pregătire', icon: 'clock', tone: 'bg-harvest-500/20 text-harvest-400'},
           {key: 'inchise', label: 'Închise în ultimul an', icon: 'file-text', tone: 'bg-sky-500/20 text-sky-300'},
           {key: 'programe', label: 'Programe urmărite', icon: 'briefcase', tone: 'bg-purple-500/20 text-purple-300'}
         ] %}
-          <a href="{{ item.key == 'programe' ? '#programe' : path('funding', {apeluri: item.key == 'deschise' ? null : item.key}) ~ '#apeluri' }}" class="bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 p-4 rounded-2xl transition group">
+          <a href="{{ item.key == 'programe' ? '#programe' : path('funding', {stare: item.key == 'deschise' ? null : item.key}) ~ '#finantari' }}" class="bg-white/10 hover:bg-white/15 backdrop-blur-md border border-white/15 p-4 rounded-2xl transition group">
             <span class="inline-flex p-2 rounded-xl {{ item.tone }}">{{ icon(item.icon, 'w-5 h-5') }}</span>
             <p class="text-xs text-forest-200 mt-2">{{ item.label }}</p>
             <p class="font-display text-xl font-bold text-white mt-0.5">{{ item.key == 'programe' ? programs|length : counts[item.key] }}</p>
@@ -22,44 +22,46 @@
       </div>
     {% endif %}
   {% endset %}
-  {% include 'parts/page_hero.html.twig' with {icon: 'euro', badge: 'Finanțări nerambursabile • surse oficiale', title: 'Fonduri Europene', highlight: '& Investiții Rurale', text: 'Apelurile de finanțare pentru agricultură, pescuit și dezvoltare rurală de pe oportunitati-ue.gov.ro, cu termene și bugete, plus știrile oficiale. Actualizate în fiecare oră.', side: side} %}
+  {% include 'parts/page_hero.html.twig' with {icon: 'euro', badge: 'Finanțări nerambursabile • surse oficiale', title: 'Fonduri Europene', highlight: '& Investiții Rurale', text: 'Finanțările nerambursabile pentru agricultură, pescuit și dezvoltare rurală de pe oportunitati-ue.gov.ro, cu termene și bugete, plus știrile oficiale. Actualizate în fiecare oră.', side: side} %}
 {% endblock %}
 
 {% block body %}
+  {% include '_ad.html.twig' with {slot: 'billboard'} %}
+
   {% set tab_labels = {deschise: 'Deschise', curand: 'În pregătire', inchise: 'Închise'} %}
-  <section id="apeluri" class="scroll-mt-24" aria-labelledby="apeluri-title">
+  <section id="finantari" class="scroll-mt-24" aria-labelledby="finantari-title">
     {% set tabs_html %}
       {% if counts %}
-        <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" aria-label="Starea apelurilor">
+        <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" aria-label="Starea finanțărilor">
           {% for key in tabs %}
-            <a href="{{ path('funding', {apeluri: key == 'deschise' ? null : key, sursa: source ?: null}) }}#apeluri"{% if tab == key %} aria-current="page"{% endif %} class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap {{ tab == key ? 'bg-forest-700 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">{{ tab_labels[key] }} ({{ counts[key] }})</a>
+            <a href="{{ path('funding', {stare: key == 'deschise' ? null : key, sursa: source ?: null}) }}#finantari"{% if tab == key %} aria-current="page"{% endif %} class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap {{ tab == key ? 'bg-forest-700 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">{{ tab_labels[key] }} ({{ counts[key] }})</a>
           {% endfor %}
         </nav>
       {% endif %}
     {% endset %}
-    {% include 'parts/section_head.html.twig' with {tone: 'harvest', label: 'Apeluri de finanțare', title: tab == 'curand' ? 'Apeluri în pregătire' : (tab == 'inchise' ? 'Apeluri închise recent' : 'Apeluri deschise acum'), heading_id: 'apeluri-title', text: tab == 'deschise' ? 'Cele cu termenul cel mai apropiat sunt primele.' : (tab == 'curand' ? 'Apeluri anunțate, care nu s-au deschis încă.' : 'Apelurile închise în ultimele 12 luni.'), aside: tabs_html} %}
+    {% include 'parts/section_head.html.twig' with {tone: 'harvest', label: 'Finanțări nerambursabile', title: tab == 'curand' ? 'Finanțări în pregătire' : (tab == 'inchise' ? 'Finanțări închise recent' : 'Finanțări deschise acum'), heading_id: 'finantari-title', text: tab == 'deschise' ? 'Cele cu termenul cel mai apropiat sunt primele.' : (tab == 'curand' ? 'Finanțări anunțate, care nu s-au deschis încă.' : 'Finanțările închise în ultimele 12 luni.'), aside: tabs_html} %}
 
     {% if calls is null %}
-      <div class="bg-white p-8 rounded-3xl text-center text-slate-500 border border-slate-200">Apelurile de finanțare nu se pot încărca momentan. Revino în câteva minute.</div>
+      <div class="bg-white p-8 rounded-3xl text-center text-slate-500 border border-slate-200">Lista finanțărilor nu se poate încărca momentan. Revino în câteva minute.</div>
     {% elseif calls is empty %}
       <div class="bg-white p-8 rounded-3xl text-center text-slate-500 border border-slate-200">
-        {% if tab == 'deschise' %}Nu este niciun apel deschis în acest moment. Vezi <a class="font-semibold text-forest-700 underline" href="{{ path('funding', {apeluri: 'curand'}) }}#apeluri">apelurile în pregătire</a> sau <a class="font-semibold text-forest-700 underline" href="{{ path('funding', {apeluri: 'inchise'}) }}#apeluri">pe cele închise recent</a>.
-        {% elseif tab == 'curand' %}Nu este anunțat niciun apel nou deocamdată.
-        {% else %}Nu s-a închis niciun apel în ultimele 12 luni.{% endif %}
+        {% if tab == 'deschise' %}Nu este nicio finanțare deschisă în acest moment. Vezi <a class="font-semibold text-forest-700 underline" href="{{ path('funding', {stare: 'curand'}) }}#finantari">finanțările în pregătire</a> sau <a class="font-semibold text-forest-700 underline" href="{{ path('funding', {stare: 'inchise'}) }}#finantari">pe cele închise recent</a>.
+        {% elseif tab == 'curand' %}Nu este anunțată nicio finanțare nouă deocamdată.
+        {% else %}Nu s-a închis nicio finanțare în ultimele 12 luni.{% endif %}
       </div>
     {% else %}
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
         {% for call in calls %}{% include 'parts/call_card.html.twig' %}{% endfor %}
       </div>
     {% endif %}
-    <p class="text-[11px] text-slate-400 mt-4">Sursa: oportunitati-ue.gov.ro (Ministerul Investițiilor și Proiectelor Europene){% if funding_updated %} · actualizat {{ funding_updated|date('d.m.Y, H:i') }}{% endif %}. Condițiile exacte sunt în ghidul solicitantului al fiecărui apel.</p>
+    <p class="text-[11px] text-slate-400 mt-4">Sursa: oportunitati-ue.gov.ro (Ministerul Investițiilor și Proiectelor Europene){% if funding_updated %} · actualizat {{ funding_updated|date('d.m.Y, H:i') }}{% endif %}. Condițiile exacte sunt în ghidul solicitantului al fiecărei finanțări.</p>
   </section>
 
-  {% include '_ad.html.twig' with {slot: 'billboard'} %}
+  {% include '_ad.html.twig' with {slot: 'mpu_row'} %}
 
   {% if programs is not empty %}
     <section id="programe" class="scroll-mt-24" aria-labelledby="programe-title">
-      {% include 'parts/section_head.html.twig' with {label: 'Programe', title: 'Programe de finanțare pentru agricultură', heading_id: 'programe-title', text: 'Programele naționale și europene din care se lansează apelurile de mai sus.'} %}
+      {% include 'parts/section_head.html.twig' with {label: 'Programe', title: 'Programe de finanțare pentru agricultură', heading_id: 'programe-title', text: 'Programele naționale și europene din care se lansează finanțările de mai sus.'} %}
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
         {% for program in programs %}
           <article id="program-{{ loop.index }}" data-program class="scroll-mt-24 bg-white rounded-3xl p-6 shadow-soft border border-slate-200/80 hover:border-forest-300 transition flex flex-col justify-between">
@@ -67,9 +69,9 @@
               <div class="flex items-center justify-between gap-2 mb-3">
                 <span class="w-10 h-10 rounded-xl bg-forest-100 text-forest-700 flex items-center justify-center">{{ icon('briefcase', 'w-5 h-5') }}</span>
                 {% if program.open_calls > 0 %}
-                  <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">{{ program.open_calls }} {{ program.open_calls == 1 ? 'apel deschis' : 'apeluri deschise' }}</span>
+                  <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">{{ program.open_calls }} {{ program.open_calls == 1 ? 'finanțare deschisă' : 'finanțări deschise' }}</span>
                 {% elseif program.all_calls > 0 %}
-                  <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Niciun apel deschis acum</span>
+                  <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Nicio finanțare deschisă acum</span>
                 {% endif %}
               </div>
               <h3 class="font-display font-bold text-lg text-slate-900 mb-2">{{ program.title }}</h3>
@@ -88,12 +90,14 @@
     </section>
   {% endif %}
 
+  {% include '_ad.html.twig' with {slot: 'native'} %}
+
   <section id="stiri" class="scroll-mt-24" aria-labelledby="stiri-title">
     {% set source_html %}
       <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" aria-label="Sursa știrilor">
-        <a href="{{ path('funding', {apeluri: tab != 'deschise' ? tab : null}) }}#stiri"{% if source == '' %} aria-current="page"{% endif %} class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap {{ source == '' ? 'bg-forest-700 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">Toate</a>
+        <a href="{{ path('funding', {stare: tab != 'deschise' ? tab : null}) }}#stiri"{% if source == '' %} aria-current="page"{% endif %} class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap {{ source == '' ? 'bg-forest-700 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">Toate</a>
         {% for key, label in labels %}
-          <a href="{{ path('funding', {sursa: key, apeluri: tab != 'deschise' ? tab : null}) }}#stiri"{% if source == key %} aria-current="page"{% endif %} class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap {{ source == key ? 'bg-forest-700 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">{{ label }}</a>
+          <a href="{{ path('funding', {sursa: key, stare: tab != 'deschise' ? tab : null}) }}#stiri"{% if source == key %} aria-current="page"{% endif %} class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition whitespace-nowrap {{ source == key ? 'bg-forest-700 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }}">{{ label }}</a>
         {% endfor %}
       </nav>
     {% endset %}
@@ -105,9 +109,11 @@
     {% else %}
       {% include 'parts/news_list.html.twig' with {items: news} %}
       {% if more_news %}
-        <div class="mt-6 text-center"><a href="{{ path('funding', {stiri: 'toate', sursa: source ?: null, apeluri: tab != 'deschise' ? tab : null}) }}#stiri" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">Vezi mai multe știri {{ icon('arrow-right', 'w-4 h-4') }}</a></div>
+        <div class="mt-6 text-center"><a href="{{ path('funding', {stiri: 'toate', sursa: source ?: null, stare: tab != 'deschise' ? tab : null}) }}#stiri" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition">Vezi mai multe știri {{ icon('arrow-right', 'w-4 h-4') }}</a></div>
       {% endif %}
       <p class="text-[11px] text-slate-400 mt-4">Titlurile și rezumatele provin de pe site-urile oficiale; textul complet se deschide la sursă.{% if updated %} Actualizat: {{ updated|date('d.m.Y, H:i') }}.{% endif %}</p>
     {% endif %}
   </section>
+
+  {% include '_ad.html.twig' with {slot: 'leaderboard'} %}
 {% endblock %}

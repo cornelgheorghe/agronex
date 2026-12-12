@@ -30,6 +30,8 @@
 {% endblock %}
 
 {% block body %}
+  {% include '_ad.html.twig' with {slot: 'billboard'} %}
+
   <section id="calendar" class="scroll-mt-24" aria-labelledby="calendar-title">
     {% set filters_html %}
       <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" aria-label="Tipul evenimentelor">
@@ -62,11 +64,12 @@
             {% for event in month.events %}{% include 'parts/event_card.html.twig' %}{% endfor %}
           </div>
         </div>
+        {% if loop.index == 2 and not loop.last %}{% include '_ad.html.twig' with {slot: 'native'} %}{% endif %}
       {% endfor %}
     </div>
   </section>
 
-  {% include '_ad.html.twig' with {slot: 'billboard'} %}
+  {% include '_ad.html.twig' with {slot: 'mpu_row'} %}
 
   {% if recent is not empty %}
     <section aria-labelledby="recent-title">
@@ -89,4 +92,6 @@
     Sesiunile de informare vin din calendarul <a class="underline hover:text-forest-700" href="https://oportunitati-ue.gov.ro/evenimente/" target="_blank" rel="noopener">oportunitati-ue.gov.ro</a> (Ministerul Investițiilor și Proiectelor Europene){% if updated %}, actualizat la {{ updated|date('d.m.Y, H:i') }}{% endif %}.
     Verifică întotdeauna detaliile pe pagina evenimentului.
   </p>
+
+  {% include '_ad.html.twig' with {slot: 'leaderboard'} %}
 {% endblock %}

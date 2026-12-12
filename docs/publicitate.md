@@ -4,11 +4,26 @@
 
 Paginile au spații rezervate în mărimile standard IAB, pe care le cer agențiile și rețelele de publicitate:
 
-| Spațiu | Mărime | Unde |
-|---|---|---|
-| `billboard` | 970 × 250 (pe telefon 320 × 100) | sus, sub meniu |
-| `mpu` | 300 × 250 | coloana din dreapta (pe telefon, între secțiuni) |
-| `native` | articol sponsorizat | între programe și organizații |
+| Spațiu | Mărime |
+|---|---|
+| `billboard` | 970 × 250 (pe telefon 320 × 100) |
+| `leaderboard` | 728 × 90 (pe telefon 320 × 100) |
+| `mpu` | 300 × 250 |
+| `mpu_row` | trei MPU 300 × 250 alăturate (unul pe telefon, două pe tabletă) |
+| `native` | articol sponsorizat, pe toată lățimea |
+
+Unde sunt:
+
+| Pagina | Zone (de sus în jos) |
+|---|---|
+| Acasă | billboard sub bara de module · native după APIA · billboard după Fonduri · mpu_row după Piață · leaderboard la final |
+| /apia | billboard · native după calculator · mpu_row după cuantumuri · leaderboard la final |
+| /piata | billboard · mpu_row între prețuri și meteo · leaderboard la final |
+| /finantari | billboard · mpu_row după listă · native înainte de știri · leaderboard la final |
+| /evenimente | billboard · native după a doua lună · mpu_row după calendar · leaderboard la final |
+| /cautare | leaderboard deasupra rezultatelor · mpu_row după ele (doar când există rezultate) |
+
+Paginile de cont și cele legale (confidențialitate, cookie-uri) nu au reclame.
 
 Fiecare spațiu are mărimea rezervată dinainte, ca pagina să nu „sară” când se încarcă reclama (contează și pentru
 Google: Core Web Vitals, CLS). Șablonul unui spațiu: `templates/_ad.html.twig`.
@@ -33,8 +48,8 @@ aceleași spații. Înainte de reclame personalizate e nevoie de un banner de co
 Auditul SATI cere înscrierea la BRAT și un script de măsurare pe toate paginile; scriptul și sigla „Trafic auditat”
 se adaugă după înscriere, împreună cu bannerul de consimțământ.
 
-## Fontul titlurilor
+## Fonturi și stiluri
 
-Source Serif 4 (licență SIL OFL, `public/fonts/OFL-SourceSerif4.txt`), găzduit pe site, nu încărcat de la Google:
-doar literele folosite în română, 48 KB. Textul folosește fontul sistemului (fără descărcare).
-După o schimbare de aspect, rulează `python3 bin/build-css` și crește `assets_version` în `config/packages/twig.yaml`.
+Textul și titlurile folosesc Inter (licență SIL OFL, `public/fonts/OFL-Inter.txt`), găzduit pe site, nu încărcat de la
+Google. Stilurile sunt generate din șabloane cu `python3 bin/build-css` (în `public/app.css`); după o schimbare de aspect,
+rulează comanda și crește `assets_version` în `config/packages/twig.yaml`.
