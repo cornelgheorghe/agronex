@@ -8,7 +8,8 @@ use Doctrine\DBAL\Connection;
 /** News entries collected by app:news:fetch (table news_items). */
 class NewsRepository
 {
-    private const KEEP_DAYS = 400;
+    /** News older than this is deleted by prune() and not saved in the first place. */
+    public const KEEP_DAYS = 400;
 
     public function __construct(private Connection $db)
     {

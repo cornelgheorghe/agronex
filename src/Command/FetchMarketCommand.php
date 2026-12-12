@@ -20,7 +20,6 @@ class FetchMarketCommand extends Command
 
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        $failed = 0;
         foreach (['prices' => fn () => $this->fetcher->prices(), 'rate' => fn () => $this->fetcher->rate(), 'weather' => fn () => $this->fetcher->weather()] as $part => $read) {
             try {
                 $value = $read();
@@ -30,11 +29,12 @@ class FetchMarketCommand extends Command
                 $this->data->save([$part => $value]);
                 $output->writeln(sprintf('%s: saved', $part), OutputInterface::VERBOSITY_VERBOSE);
             } catch (\Throwable $e) {
-                ++$failed;
                 $output->writeln(sprintf('<error>%s: %s</error>', $part, $e->getMessage()));
             }
         }
 
-        return $failed === 3 ? Command::FAILURE : Command::SUCCESS;
+        // Always 0: a source that does not answer is already reported above. A non-zero code makes Symfony's
+        // console error listener call escapeshellarg(), which Hostico disables, and print a stack trace in the cron log.
+        return Command::SUCCESS;
     }
 }

@@ -31,8 +31,8 @@ class FetchFundingCommand extends Command
             $report['pending']
         ), OutputInterface::VERBOSITY_VERBOSE);
 
-        $listsFailed = \count(array_filter($report['errors'], static fn (string $e) => str_contains($e, ' list: ')));
-
-        return $listsFailed === 2 ? Command::FAILURE : Command::SUCCESS;
+        // Always 0: a source that does not answer is already reported above. A non-zero code makes Symfony's
+        // console error listener call escapeshellarg(), which Hostico disables, and print a stack trace in the cron log.
+        return Command::SUCCESS;
     }
 }

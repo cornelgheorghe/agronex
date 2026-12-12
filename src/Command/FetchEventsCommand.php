@@ -26,7 +26,9 @@ class FetchEventsCommand extends Command
         } catch (HttpException|\JsonException|\RuntimeException $e) {
             $output->writeln('<error>events: calendar: '.$e->getMessage().'</error>');
 
-            return Command::FAILURE;
+            // Always 0: a source that does not answer is already reported above. A non-zero code makes Symfony's
+            // console error listener call escapeshellarg(), which Hostico disables, and print a stack trace in the cron log.
+            return Command::SUCCESS;
         }
 
         foreach ($found as $event) {

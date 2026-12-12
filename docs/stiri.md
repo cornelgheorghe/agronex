@@ -40,7 +40,7 @@ totuși, prin portalul oportunitati-ue.gov.ro, cu link la pagina AFIR a fiecăru
    (O singură linie de cron, cu cele patru comenzi despărțite de `;`, ca fiecare să ruleze și dacă una dă eroare.)
 
    Dacă celelalte cron-uri folosesc altă cale de PHP (de exemplu `/opt/cpanel/ea-php83/root/usr/bin/php`), folosește-o
-   pe aceea: trebuie să fie PHP 8.3. Mediul (`APP_ENV=prod`) vine din `.env.local`, ca pentru site.
+   pe aceea: trebuie să fie PHP 8.4 (cerut de Symfony 8.1). Mediul (`APP_ENV=prod`) vine din `.env.local`, ca pentru site.
    Logul e scris direct în `var/` (folderul `var/log` nu există pe server; dacă folderul din redirecționare lipsește,
    comanda nici nu pornește).
 

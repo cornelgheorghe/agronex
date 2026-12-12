@@ -48,6 +48,9 @@ class NewsFetcher
     {
         $report = [];
         $tomorrow = new \DateTimeImmutable('+1 day');
+        // APIA's sitemap still lists announcements older than we keep: saving them only for prune() to delete
+        // them again made every run report them as new.
+        $oldest = new \DateTimeImmutable('-'.NewsRepository::KEEP_DAYS.' days');
         foreach ($this->sources as $key => $source) {
             if ($only !== [] && !\in_array($key, $only, true)) {
                 continue;
@@ -55,7 +58,7 @@ class NewsFetcher
             $new = 0;
             try {
                 foreach ($source->fetch($this->news->isKnown(...)) as $item) {
-                    if ($item->publishedAt <= $tomorrow && $this->news->save($item)) {
+                    if ($item->publishedAt <= $tomorrow && $item->publishedAt >= $oldest && $this->news->save($item)) {
                         ++$new;
                     }
                 }

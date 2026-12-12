@@ -27,16 +27,16 @@ class FetchNewsCommand extends Command
     {
         $report = $this->fetcher->run($input->getOption('source'));
 
-        $failed = 0;
         foreach ($report as $key => $result) {
             if ($result['error'] !== null) {
-                ++$failed;
                 $output->writeln(sprintf('<error>%s: %s</error>', $key, $result['error']));
             } else {
                 $output->writeln(sprintf('%s: %d new', $key, $result['new']), OutputInterface::VERBOSITY_VERBOSE);
             }
         }
 
-        return $report !== [] && $failed === \count($report) ? Command::FAILURE : Command::SUCCESS;
+        // Always 0: a source that does not answer is already reported above. A non-zero code makes Symfony's
+        // console error listener call escapeshellarg(), which Hostico disables, and print a stack trace in the cron log.
+        return Command::SUCCESS;
     }
 }
