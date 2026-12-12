@@ -1,0 +1,42 @@
+{# An event as a wide agenda row (events page): date tile, details, calendar button. Needs: event
+   The same data as parts/event_card.html.twig, which the homepage uses in a grid. #}
+{% set kinds = {targ: 'Târg & Expoziție', conferinta: 'Conferință', sesiune: 'Sesiune de Informare'} %}
+{% set place = event.attendance|default('onsite') == 'online' ? 'Online' : (event.place ?: 'Locul se anunță') %}
+<article data-event-kind="{{ event.kind }}" class="bg-white rounded-3xl p-5 sm:p-6 shadow-soft border border-slate-200/80 hover:shadow-card transition flex flex-col sm:flex-row gap-4 sm:gap-6">
+  <div class="flex sm:flex-col items-center sm:items-stretch gap-3 shrink-0">
+    <div class="w-16 sm:w-20 bg-forest-50 border border-forest-200 rounded-2xl py-2.5 text-center">
+      <span class="block font-display font-extrabold text-2xl sm:text-3xl text-forest-800 leading-none">{{ event.starts_at|date('d') }}</span>
+      <span class="block text-[11px] font-bold text-harvest-600 uppercase mt-1">{{ event.starts_at|ro_month_tile }}</span>
+    </div>
+    <div class="flex flex-wrap items-center gap-1.5 sm:hidden">
+      <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">{{ kinds[event.kind] ?? 'Eveniment' }}</span>
+    </div>
+  </div>
+
+  <div class="flex-1 min-w-0">
+    <div class="flex flex-wrap items-center gap-1.5 mb-2">
+      <span class="hidden sm:inline-block text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">{{ kinds[event.kind] ?? 'Eveniment' }}{% if event.attendance|default('') == 'hybrid' %} · și online{% endif %}</span>
+      {% if event.attendance|default('') == 'hybrid' %}<span class="sm:hidden text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-50 text-sky-700">și online</span>{% endif %}
+      {% if event.attendance|default('') == 'online' %}<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-sky-50 text-sky-700">Online</span>{% endif %}
+      {% if event.live|default(false) %}<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700">În desfășurare</span>
+      {% elseif not event.confirmed|default(true) %}<span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-harvest-100 text-harvest-700">Dată neconfirmată</span>{% endif %}
+    </div>
+    <h3 class="font-display font-bold text-lg text-slate-900 mb-1.5"><a href="{{ event.url }}" target="_blank" rel="noopener" class="hover:text-forest-700 transition">{{ event.title }}</a></h3>
+    <p class="text-xs font-semibold text-forest-700 flex items-start gap-1.5 mb-2">
+      {{ icon('map-pin', 'w-3.5 h-3.5 text-harvest-600 shrink-0 mt-px') }}
+      <span>{{ place }} · {{ ro_range(event.starts_at, event.ends_at, event.all_day|default(true)) }}</span>
+    </p>
+    <p class="text-sm text-slate-600 leading-relaxed line-clamp-2">{{ event.summary ?: (event.organizer ? 'Organizator: ' ~ event.organizer ~ '.' : 'Detalii pe pagina organizatorului.') }}</p>
+  </div>
+
+  <div class="sm:w-52 shrink-0 flex flex-col justify-center gap-2">
+    <button type="button" data-ics data-title="{{ event.title }}" data-start="{{ event.starts_at }}" data-end="{{ event.ends_at }}" data-all-day="{{ event.all_day|default(true) ? '1' : '0' }}" data-place="{{ place }}" data-url="{{ event.url }}" class="js-only w-full py-2.5 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 transition bg-slate-900 hover:bg-forest-700 text-white">
+      <span data-ics-icon="add">{{ icon('calendar-plus', 'w-4 h-4') }}</span>
+      <span data-ics-icon="done" hidden>{{ icon('check', 'w-4 h-4') }}</span>
+      <span data-ics-label class="whitespace-nowrap">Adaugă în Calendar</span>
+    </button>
+    <a href="{{ event.url }}" target="_blank" rel="noopener" class="w-full py-2.5 px-4 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 border border-slate-200 text-slate-700 hover:bg-slate-50 transition">
+      <span>Detalii</span>{{ icon('external-link', 'w-3.5 h-3.5') }}
+    </a>
+  </div>
+</article>

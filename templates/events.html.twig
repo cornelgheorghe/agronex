@@ -32,6 +32,8 @@
 {% block body %}
   {% include '_ad.html.twig' with {slot: 'billboard'} %}
 
+  {# An agenda: the events in wide rows on the left, a sidebar on the right (months, sources, a half-page ad
+     that stays in view). Months often hold a single event, so rows fill the width where a card grid could not. #}
   <section id="calendar" class="scroll-mt-24" aria-labelledby="calendar-title">
     {% set filters_html %}
       <nav class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" aria-label="Tipul evenimentelor">
@@ -42,56 +44,76 @@
     {% endset %}
     {% include 'parts/section_head.html.twig' with {tone: 'purple', label: 'Calendar Național', title: 'Evenimentele care urmează', heading_id: 'calendar-title', text: 'Apasă pe „Adaugă în Calendar” pentru a salva evenimentul în agenda ta.', aside: filters_html} %}
 
-    {% if portal_down %}
-      <p class="mb-6 flex items-start gap-2.5 p-4 rounded-2xl bg-amber-50/70 border border-amber-200/60 text-sm text-slate-800" role="status">{{ icon('circle-alert', 'w-5 h-5 text-harvest-600 shrink-0') }} Sesiunile de informare nu se pot încărca momentan. Te rugăm să revii în câteva minute.</p>
-    {% endif %}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-8 space-y-10 min-w-0">
+        {% if portal_down %}
+          <p class="flex items-start gap-2.5 p-4 rounded-2xl bg-amber-50/70 border border-amber-200/60 text-sm text-slate-800" role="status">{{ icon('circle-alert', 'w-5 h-5 text-harvest-600 shrink-0') }} Sesiunile de informare nu se pot încărca momentan. Te rugăm să revii în câteva minute.</p>
+        {% endif %}
 
-    {% if months is empty %}
-      <div class="bg-white p-8 rounded-3xl text-center text-slate-500 border border-slate-200">
-        {% if filter == 'sesiuni' %}Nu este anunțată nicio sesiune de informare despre finanțări agricole deocamdată. Lista se actualizează automat în fiecare oră.{% else %}Nu avem evenimente anunțate deocamdată.{% endif %}
-      </div>
-    {% endif %}
-
-    <div class="space-y-10">
-      {% for month in months %}
-        <div>
-          <h3 id="luna-{{ (month.events|first).starts_at|date('Y-m') }}" class="scroll-mt-24 flex items-center gap-3 font-display font-bold text-lg text-slate-900 mb-4">
-            <span class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">{{ icon('calendar', 'w-4 h-4') }}</span>
-            {{ month.label }}
-            <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">{{ month.events|length }}</span>
-          </h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            {% for event in month.events %}{% include 'parts/event_card.html.twig' %}{% endfor %}
+        {% if months is empty %}
+          <div class="bg-white p-8 rounded-3xl text-center text-slate-500 border border-slate-200">
+            {% if filter == 'sesiuni' %}Nu este anunțată nicio sesiune de informare despre finanțări agricole deocamdată. Lista se actualizează automat în fiecare oră.{% else %}Nu avem evenimente anunțate deocamdată.{% endif %}
           </div>
+        {% endif %}
+
+        {% for month in months %}
+          <div>
+            <h3 id="luna-{{ (month.events|first).starts_at|date('Y-m') }}" class="scroll-mt-24 flex items-center gap-3 font-display font-bold text-lg text-slate-900 mb-4">
+              <span class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">{{ icon('calendar', 'w-4 h-4') }}</span>
+              {{ month.label }}
+              <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">{{ month.events|length }}</span>
+            </h3>
+            <div class="space-y-4">
+              {% for event in month.events %}{% include 'parts/event_row.html.twig' %}{% endfor %}
+            </div>
+          </div>
+          {% if loop.index == 2 and not loop.last %}{% include '_ad.html.twig' with {slot: 'native'} %}{% endif %}
+        {% endfor %}
+
+        {% if recent is not empty %}
+          <section aria-labelledby="recent-title">
+            <h2 id="recent-title" class="flex items-center gap-3 font-display font-bold text-xl text-slate-900 mb-4">
+              <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center">{{ icon('clock', 'w-4 h-4') }}</span>
+              Au avut loc recent
+            </h2>
+            {% set kinds = {targ: 'Târg & Expoziție', conferinta: 'Conferință', sesiune: 'Sesiune de Informare'} %}
+            <div class="bg-white rounded-3xl shadow-soft border border-slate-200/80 divide-y divide-slate-100">
+              {% for e in recent %}
+                <div data-past-event class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-5 hover:bg-slate-50/80 transition first:rounded-t-3xl last:rounded-b-3xl">
+                  <span class="text-xs font-semibold text-slate-500 sm:w-40 shrink-0">{{ ro_range(e.starts_at, e.ends_at, e.all_day) }}</span>
+                  <a href="{{ e.url }}" target="_blank" rel="noopener" class="font-semibold text-slate-800 hover:text-forest-700 transition flex-1">{{ e.title }}</a>
+                  <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 self-start sm:self-center whitespace-nowrap">{{ kinds[e.kind] }}</span>
+                </div>
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
+      </div>
+
+      <aside class="lg:col-span-4 space-y-6" aria-label="Despre calendar">
+        {% if months|length > 1 %}
+          <nav class="hidden lg:block bg-white rounded-3xl p-6 shadow-soft border border-slate-200/80" aria-label="Luni">
+            <h2 class="font-display font-bold text-slate-900 mb-3">Pe luni</h2>
+            <ul class="space-y-1">
+              {% for month in months %}
+                <li><a href="#luna-{{ (month.events|first).starts_at|date('Y-m') }}" class="flex items-center justify-between gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-forest-50 hover:text-forest-800 transition">
+                  <span>{{ month.label }}</span>
+                  <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">{{ month.events|length }}</span>
+                </a></li>
+              {% endfor %}
+            </ul>
+          </nav>
+        {% endif %}
+
+        <div class="bg-forest-50 border border-forest-200/70 rounded-3xl p-6 text-sm text-slate-700 leading-relaxed space-y-3">
+          <h2 class="flex items-center gap-2 font-display font-bold text-forest-800">{{ icon('info', 'w-4 h-4') }} De unde vin evenimentele</h2>
+          <p>Târgurile și conferințele sunt adăugate de echipa AgroNex, cu datele verificate pe site-urile organizatorilor.</p>
+          <p>Sesiunile de informare vin din calendarul <a class="font-semibold text-forest-700 underline" href="https://oportunitati-ue.gov.ro/evenimente/" target="_blank" rel="noopener">oportunitati-ue.gov.ro</a> (Ministerul Investițiilor și Proiectelor Europene){% if updated %}, actualizat la {{ updated|date('d.m.Y, H:i') }}{% endif %}.</p>
+          <p class="text-xs text-slate-500">Verifică întotdeauna detaliile pe pagina evenimentului.</p>
         </div>
-        {% if loop.index == 2 and not loop.last %}{% include '_ad.html.twig' with {slot: 'native'} %}{% endif %}
-      {% endfor %}
+
+        <div class="lg:sticky lg:top-28">{% include '_ad.html.twig' with {slot: 'halfpage'} %}</div>
+      </aside>
     </div>
   </section>
-
-  {% include '_ad.html.twig' with {slot: 'mpu_row'} %}
-
-  {% if recent is not empty %}
-    <section aria-labelledby="recent-title">
-      {% include 'parts/section_head.html.twig' with {label: 'Arhivă', title: 'Au avut loc recent', heading_id: 'recent-title'} %}
-      {% set kinds = {targ: 'Târg & Expoziție', conferinta: 'Conferință', sesiune: 'Sesiune de Informare'} %}
-      <div class="bg-white rounded-3xl shadow-soft border border-slate-200/80 divide-y divide-slate-100">
-        {% for e in recent %}
-          <div data-past-event class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-5 hover:bg-slate-50/80 transition first:rounded-t-3xl last:rounded-b-3xl">
-            <span class="text-xs font-semibold text-slate-500 sm:w-44 shrink-0">{{ ro_range(e.starts_at, e.ends_at, e.all_day) }}</span>
-            <a href="{{ e.url }}" target="_blank" rel="noopener" class="font-semibold text-slate-800 hover:text-forest-700 transition flex-1">{{ e.title }}</a>
-            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 self-start sm:self-center">{{ kinds[e.kind] }}</span>
-          </div>
-        {% endfor %}
-      </div>
-    </section>
-  {% endif %}
-
-  <p class="text-[11px] text-slate-400 leading-relaxed">
-    Târgurile și conferințele sunt adăugate de echipa AgroNex, cu datele verificate pe site-urile organizatorilor.
-    Sesiunile de informare vin din calendarul <a class="underline hover:text-forest-700" href="https://oportunitati-ue.gov.ro/evenimente/" target="_blank" rel="noopener">oportunitati-ue.gov.ro</a> (Ministerul Investițiilor și Proiectelor Europene){% if updated %}, actualizat la {{ updated|date('d.m.Y, H:i') }}{% endif %}.
-    Verifică întotdeauna detaliile pe pagina evenimentului.
-  </p>
-
-  {% include '_ad.html.twig' with {slot: 'leaderboard'} %}
 {% endblock %}

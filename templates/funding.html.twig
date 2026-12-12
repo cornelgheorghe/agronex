@@ -57,7 +57,7 @@
     <p class="text-[11px] text-slate-400 mt-4">Sursa: oportunitati-ue.gov.ro (Ministerul Investițiilor și Proiectelor Europene){% if funding_updated %} · actualizat {{ funding_updated|date('d.m.Y, H:i') }}{% endif %}. Condițiile exacte sunt în ghidul solicitantului al fiecărei finanțări.</p>
   </section>
 
-  {% include '_ad.html.twig' with {slot: 'mpu_row'} %}
+  {% include '_ad.html.twig' with {slot: 'leaderboard'} %}
 
   {% if programs is not empty %}
     <section id="programe" class="scroll-mt-24" aria-labelledby="programe-title">

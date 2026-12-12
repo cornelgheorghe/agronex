@@ -3,27 +3,15 @@
          leaderboard 728×90, 320×100 on phones
          mpu         300×250
          halfpage    300×600 beside content on large screens, 300×250 below lg
-         mpu_row     three 300×250 side by side (one on phones, two on tablets)
          native      sponsored article, full width
    The box keeps its size before the ad loads, so the page does not jump (CLS). #}
 {% if ads_mode == 'placeholders' %}
   {% set label = 'text-[11px] font-bold uppercase tracking-wider' %}
   {% set box = 'w-full rounded-3xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center gap-1 text-slate-400' %}
-  {% if slot == 'mpu_row' %}
-    <aside class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 justify-items-center" aria-label="Publicitate">
-      {% for i in 1..3 %}
-        <div class="{{ box }} h-[250px] max-w-[300px]{{ i == 2 ? ' hidden sm:flex' : (i == 3 ? ' hidden lg:flex' : '') }}">
-          <span class="{{ label }}">Publicitate</span>
-          <span class="text-xs">MPU 300 × 250</span>
-        </div>
-      {% endfor %}
-    </aside>
-  {% else %}
-    {% set sizes = {billboard: 'Billboard 970 × 250 · pe telefon 320 × 100', leaderboard: 'Leaderboard 728 × 90 · pe telefon 320 × 100', mpu: 'MPU 300 × 250', halfpage: 'Half page 300 × 600 · pe telefon 300 × 250', native: 'Articol sponsorizat'} %}
-    {% set boxes = {billboard: 'h-[100px] sm:h-[250px] max-w-[970px] mx-auto', leaderboard: 'h-[100px] sm:h-[90px] max-w-[728px] mx-auto', mpu: 'h-[250px] max-w-[300px] mx-auto', halfpage: 'h-[250px] lg:h-[600px] max-w-[300px] mx-auto', native: 'h-40'} %}
-    <aside class="{{ boxes[slot] }} {{ box }}" aria-label="Publicitate">
-      <span class="{{ label }}">Publicitate</span>
-      <span class="text-xs">{{ sizes[slot] }}</span>
-    </aside>
-  {% endif %}
+  {% set sizes = {billboard: 'Billboard 970 × 250 · pe telefon 320 × 100', leaderboard: 'Leaderboard 728 × 90 · pe telefon 320 × 100', mpu: 'MPU 300 × 250', halfpage: 'Half page 300 × 600 · pe telefon 300 × 250', native: 'Articol sponsorizat'} %}
+  {% set boxes = {billboard: 'h-[100px] sm:h-[250px] max-w-[970px] mx-auto', leaderboard: 'h-[100px] sm:h-[90px] max-w-[728px] mx-auto', mpu: 'h-[250px] max-w-[300px] mx-auto', halfpage: 'h-[250px] lg:h-[600px] max-w-[300px] mx-auto', native: 'h-40'} %}
+  <aside class="{{ boxes[slot] }} {{ box }}" aria-label="Publicitate">
+    <span class="{{ label }}">Publicitate</span>
+    <span class="text-xs">{{ sizes[slot] }}</span>
+  </aside>
 {% endif %}

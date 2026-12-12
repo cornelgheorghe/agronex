@@ -10,7 +10,6 @@ Paginile au spații rezervate în mărimile standard IAB, pe care le cer agenți
 | `leaderboard` | 728 × 90 (pe telefon 320 × 100) |
 | `mpu` | 300 × 250 |
 | `halfpage` | 300 × 600, lângă conținut, rămâne pe ecran la derulare (pe telefon 300 × 250, sub conținut) |
-| `mpu_row` | trei MPU 300 × 250 alăturate (unul pe telefon, două pe tabletă) |
 | `native` | articol sponsorizat, pe toată lățimea |
 
 Unde sunt:
@@ -18,13 +17,13 @@ Unde sunt:
 | Pagina | Zone (de sus în jos) |
 |---|---|
 | Acasă | billboard sub bara de module · native după APIA · billboard după Fonduri · leaderboard după Piață · halfpage lângă evenimente (4 evenimente pe două coloane) · leaderboard la final |
-| /apia | billboard · native după calculator · mpu_row după cuantumuri · leaderboard la final |
-| /piata | billboard · mpu_row între prețuri și meteo · leaderboard la final |
-| /finantari | billboard · mpu_row după listă · native înainte de știri · leaderboard la final |
-| /evenimente | billboard · native după a doua lună · mpu_row după calendar · leaderboard la final |
-| /cautare | leaderboard deasupra rezultatelor · mpu_row după ele (doar când există rezultate) |
+| /apia | billboard · native după calculator · leaderboard după cuantumuri · leaderboard la final |
+| /piata | billboard · leaderboard între prețuri și meteo · leaderboard la final |
+| /finantari | billboard · leaderboard după listă · native înainte de știri · leaderboard la final |
+| /evenimente | billboard · halfpage în coloana din dreapta, lângă agendă · native după a doua lună |
+| /cautare | leaderboard deasupra rezultatelor · leaderboard după ele (doar când există rezultate) |
 
-Paginile de cont și cele legale (confidențialitate, cookie-uri) nu au reclame.
+Reclamele stau câte una pe rând, niciodată mai multe alăturate. Paginile de cont și cele legale (confidențialitate, cookie-uri) nu au reclame.
 
 Fiecare spațiu are mărimea rezervată dinainte, ca pagina să nu „sară” când se încarcă reclama (contează și pentru
 Google: Core Web Vitals, CLS). Șablonul unui spațiu: `templates/_ad.html.twig`.
