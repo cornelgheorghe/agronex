@@ -47,24 +47,30 @@ class ArticleImporter
         return $this->articles->create($values, $tags);
     }
 
+    /** @var list<string> the releases the last backfill() could not make into articles, with the reason */
+    public array $errors = [];
+
+    /** @var array{found: int, same_title: int} what the last backfill() saw: releases without an article, and those skipped as already published under another link */
+    public array $seen = ['found' => 0, 'same_title' => 0];
+
     /**
      * Articles for the news entries that have none yet, reading their full text again.
      *
      * @return int articles created
      */
-    /** @var list<string> the releases the last backfill() could not make into articles, with the reason */
-    public array $errors = [];
-
     public function backfill(int $limit = 5, int $days = 120): int
     {
         $this->errors = [];
+        $this->seen = ['found' => 0, 'same_title' => 0];
         $created = 0;
         $reads = 0;
         foreach ($this->articles->missingFromNews($days, $limit * 6) as $row) {
             if ($reads >= $limit) {
                 break;
             }
+            ++$this->seen['found'];
             if ($this->articles->titleKnown(Topics::titleKey((string) $row['title']))) {
+                ++$this->seen['same_title'];
                 continue;
             }
             $body = null;
@@ -73,6 +79,7 @@ class ArticleImporter
                 try {
                     $body = $this->fullText[$row['source']]->body((string) $row['url']);
                 } catch (\Throwable $e) {
+                    $this->errors[] = $row['url'].': textul nu s-a putut citi ('.$e->getMessage().')';
                     $this->logger?->warning('Full text of {url} not read: {reason}', ['url' => $row['url'], 'reason' => $e->getMessage()]);
                     continue;
                 }

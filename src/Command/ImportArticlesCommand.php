@@ -31,6 +31,8 @@ class ImportArticlesCommand extends Command
     {
         try {
             $created = $this->importer->backfill(max(1, (int) $input->getOption('limit')), max(1, (int) $input->getOption('days')));
+            $seen = $this->importer->seen;
+            $output->writeln(sprintf('Comunicate din ultimele %d zile verificate, fără articol: %d (din care %d au deja articol sub alt link, cu același titlu).', (int) $input->getOption('days'), $seen['found'], $seen['same_title']));
             $output->writeln(sprintf('%d articole create.', $created));
             foreach ($this->importer->errors as $error) {
                 $output->writeln('Nu s-a putut crea: '.$error);
