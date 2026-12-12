@@ -121,7 +121,9 @@
       $('#eligMatchTitle').textContent = 'Nicio finanțare deschisă nu se potrivește acum';
       $('#eligMatchDesc').innerHTML = 'Lista se actualizează automat din oportunitati-ue.gov.ro. <a class="font-semibold text-forest-700 underline" href="' + escapeHtml(eligibility.funding) + '">Vezi toate finanțările deschise și în pregătire</a>.';
     }
-    $('#eligibilityResult').classList.remove('hidden');
+    var result = $('#eligibilityResult');
+    result.classList.remove('hidden');
+    result.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
 
   /* ---------- APIA calculator ---------- */

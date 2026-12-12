@@ -102,10 +102,14 @@
         <div class="flex items-center gap-2 sm:gap-3">
           <a href="{{ path('search') }}" class="hidden xl:inline-flex p-2.5 rounded-xl border border-slate-200 bg-slate-100/80 text-slate-500 hover:text-forest-700 hover:bg-white hover:border-forest-600 transition" title="Caută pe AgroNex" aria-label="Caută pe AgroNex">{{ icon('search', 'w-4 h-4') }}</a>
 
-          <a href="{{ path('funding') }}#finantari" data-eligibility-open class="inline-flex items-center gap-2 whitespace-nowrap bg-harvest-600 hover:bg-harvest-700 text-white font-semibold text-xs sm:text-sm px-3 sm:px-4 py-2.5 rounded-xl shadow-sm transition active:scale-[0.98]">
-            {{ icon('circle-check', 'w-4 h-4 hidden sm:block') }}
-            <span class="hidden sm:inline">Verifică Eligibilitatea</span>
-            <span class="sm:hidden">Eligibilitate</span>
+          {# Opens the 4-question finder (_eligibility.html.twig); without JavaScript, the funding list. #}
+          <a href="{{ path('funding') }}#finantari" data-eligibility-open title="Răspunde la 4 întrebări despre fermă și vezi ce finanțări deschise ți se potrivesc" class="inline-flex items-center gap-2 whitespace-nowrap bg-harvest-600 hover:bg-harvest-700 text-white rounded-xl shadow-sm transition active:scale-[0.98] px-3 py-2.5 sm:pl-1.5 sm:pr-3.5 sm:py-1.5">
+            <span class="hidden sm:flex w-8 h-8 rounded-lg bg-white/20 items-center justify-center shrink-0">{{ icon('sparkles', 'w-4 h-4') }}</span>
+            <span class="sm:hidden text-xs font-semibold"><span class="cta-narrow">Finanțări</span><span class="cta-wide">Găsește finanțări</span></span>
+            <span class="hidden sm:flex flex-col text-left leading-tight">
+              <span class="text-sm font-bold">Găsește finanțări</span>
+              <span class="text-[11px] font-medium text-harvest-100">potrivite fermei tale</span>
+            </span>
           </a>
 
           <a href="{{ path(app.user ? 'dashboard' : 'login') }}" class="hidden sm:inline-flex items-center gap-2 whitespace-nowrap bg-forest-50 hover:bg-forest-100 text-forest-800 border border-forest-200 font-semibold text-sm px-3.5 py-2.5 rounded-xl transition" title="{{ app.user ? 'Contul meu' : 'Intră în cont' }}">
@@ -188,7 +192,7 @@
             <li><a href="https://oportunitati-ue.gov.ro/" target="_blank" rel="noopener" class="flex items-center gap-2 hover:text-harvest-400 transition">{{ icon('globe', 'w-4 h-4 text-harvest-500') }} oportunitati-ue.gov.ro</a></li>
             {% if operator.email %}<li><a href="mailto:{{ operator.email }}" class="flex items-center gap-2 hover:text-harvest-400 transition">{{ icon('mail', 'w-4 h-4 text-harvest-500') }} {{ operator.email }}</a></li>{% endif %}
             <li class="pt-2">
-              <a href="{{ path('funding') }}#finantari" data-eligibility-open class="inline-block text-xs font-semibold bg-forest-700 hover:bg-forest-600 text-white px-3.5 py-2 rounded-xl transition">Verifică Eligibilitatea</a>
+              <a href="{{ path('funding') }}#finantari" data-eligibility-open class="inline-flex items-center gap-1.5 text-xs font-semibold bg-forest-700 hover:bg-forest-600 text-white px-3.5 py-2 rounded-xl transition">{{ icon('sparkles', 'w-3.5 h-3.5') }} Găsește finanțări potrivite</a>
             </li>
           </ul>
         </div>

@@ -84,6 +84,10 @@ svg.lucide { flex-shrink: 0; }
 [hidden] { display: none !important; }
 
 /* ---------------- Account pages and simple pages, in the mockup's components ---------------- */
+/* Header button label on phones: "Finanțări" below 360px, where "Găsește finanțări" would push the menu off screen. */
+.cta-wide { display: none; }
+@media (min-width: 360px) { .cta-narrow { display: none; } .cta-wide { display: inline; } }
+
 .auth { display: flex; justify-content: center; }
 .auth-card, .card { background: #fff; border: 1px solid rgb(226 232 240 / .8); border-radius: 1.5rem; box-shadow: 0 4px 20px -2px rgba(27, 67, 50, .06); }
 .auth-card { width: 100%; max-width: 32rem; padding: 1.5rem; }

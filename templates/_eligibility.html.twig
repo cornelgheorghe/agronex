@@ -1,4 +1,4 @@
-{# "Verifică eligibilitatea": matches the visitor's answers against the open and coming
+{# "Găsește finanțări potrivite fermei tale": matches the visitor's answers against the open and coming
    calls (oportunitati-ue.gov.ro) in the browser. It suggests calls; the eligibility
    itself is decided by each call's guide, and the window says so. #}
 <div id="eligibilityModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="eligibilityTitle">
@@ -9,17 +9,19 @@
 
     <div class="flex items-center gap-3 mb-4 pr-10">
       <div class="w-11 h-11 rounded-2xl bg-harvest-100 text-harvest-700 flex items-center justify-center shrink-0">
-        {{ icon('clipboard-check', 'w-6 h-6') }}
+        {{ icon('sparkles', 'w-6 h-6') }}
       </div>
       <div>
-        <h3 id="eligibilityTitle" class="font-display font-bold text-xl text-slate-900">Verificare Rapidă Eligibilitate</h3>
-        <p class="text-xs text-slate-500">Află în 30 de secunde ce finanțări deschise ți se potrivesc</p>
+        <h3 id="eligibilityTitle" class="font-display font-bold text-xl text-slate-900">Ce finanțări ți se potrivesc?</h3>
+        <p class="text-xs text-slate-500">4 întrebări despre fermă, cam 30 de secunde</p>
       </div>
     </div>
+    {% set n = site.eligibilityCalls|length %}
+    <p class="text-sm text-slate-600 leading-relaxed">Comparăm răspunsurile tale cu {{ n == 1 ? 'finanțarea nerambursabilă deschisă sau anunțată' : (n ? 'cele ' ~ n ~ ' finanțări nerambursabile deschise sau anunțate' : 'finanțările nerambursabile deschise sau anunțate') }} pentru agricultură și îți arătăm care se potrivesc profilului tău.</p>
 
     <form id="eligibilityForm" class="space-y-4 mt-5">
       <div>
-        <label for="eligEntity" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Forma de organizare a fermei</label>
+        <label for="eligEntity" class="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-1.5"><span class="w-5 h-5 rounded-full bg-forest-700 text-white text-[11px] font-bold flex items-center justify-center shrink-0">1</span>Cum este organizată ferma?</label>
         <select id="eligEntity" class="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-forest-600 bg-white">
           <option value="pfa">PFA / Întreprindere Individuală (II) / IF</option>
           <option value="srl">SRL Agricol / Societate Agricolă</option>
@@ -28,16 +30,16 @@
         </select>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="space-y-4">
         <div>
-          <label for="eligAge" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Vârsta administratorului</label>
+          <label for="eligAge" class="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-1.5"><span class="w-5 h-5 rounded-full bg-forest-700 text-white text-[11px] font-bold flex items-center justify-center shrink-0">2</span>Ce vârstă ai?</label>
           <select id="eligAge" class="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-forest-600 bg-white">
-            <option value="under40">Sub 40 de ani (Tânăr fermier)</option>
+            <option value="under40">Până în 40 de ani (tânăr fermier)</option>
             <option value="over40">Peste 40 de ani</option>
           </select>
         </div>
         <div>
-          <label for="eligSector" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Sectorul fermei</label>
+          <label for="eligSector" class="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-1.5"><span class="w-5 h-5 rounded-full bg-forest-700 text-white text-[11px] font-bold flex items-center justify-center shrink-0">3</span>Ce faci în fermă?</label>
           <select id="eligSector" class="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-forest-600 bg-white">
             <option value="vegetal">Culturi vegetale</option>
             <option value="zootehnie">Zootehnie</option>
@@ -49,7 +51,7 @@
       </div>
 
       <div>
-        <label for="eligGoal" class="block text-xs font-bold uppercase text-slate-600 mb-1.5">Obiectivul principal</label>
+        <label for="eligGoal" class="flex items-center gap-2 text-sm font-semibold text-slate-800 mb-1.5"><span class="w-5 h-5 rounded-full bg-forest-700 text-white text-[11px] font-bold flex items-center justify-center shrink-0">4</span>Pentru ce ai nevoie de bani?</label>
         <select id="eligGoal" class="w-full p-3 rounded-xl border border-slate-200 text-sm font-medium focus:outline-none focus:border-forest-600 bg-white">
           <option value="sprijin">Ajutoare și scheme de sprijin pentru activitatea curentă</option>
           <option value="instalare">Instalare tânăr fermier / Preluare fermă</option>
@@ -70,8 +72,9 @@
 
       <div class="pt-2 flex items-center justify-end gap-3">
         <button type="button" data-eligibility-close class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Închide</button>
-        <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-forest-700 hover:bg-forest-800 text-white shadow-md transition">Caută finanțările potrivite</button>
+        <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold bg-forest-700 hover:bg-forest-800 text-white shadow-md transition">Arată-mi finanțările {{ icon('arrow-right', 'w-4 h-4') }}</button>
       </div>
+      <p class="flex items-start gap-1.5 text-[11px] text-slate-500 leading-relaxed">{{ icon('lock', 'w-3.5 h-3.5 shrink-0 mt-px') }} Răspunsurile rămân în browserul tău, nu le salvăm. Rezultatul este orientativ: condițiile exacte sunt în ghidul fiecărei finanțări.</p>
     </form>
   </div>
 </div>
