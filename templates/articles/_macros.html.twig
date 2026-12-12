@@ -42,13 +42,55 @@
   </a>
 {% endmacro %}
 
+{# A small drawing of the category, 72 × 56, for the compact lines (the wide illustration does not read at that size). #}
+{% macro thumb(category) %}
+  {%- set gold = category in ['plati-apia', 'culturi', 'piata'] -%}
+  <svg viewBox="0 0 72 56" class="block w-full h-full" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <rect width="72" height="56" fill="{{ gold ? '#FFFBEB' : '#ECFDF5' }}"/>
+    {%- if category != 'fonduri-europene' %}<circle cx="58" cy="13" r="6" fill="#FBBF24"/>{% endif %}
+    <path d="M0 38 Q20 30 40 36 T72 31 V56 H0 Z" fill="{{ gold ? '#F59E0B' : '#3F8F6B' }}"/>
+    <path d="M0 45 Q36 38 72 45 V56 H0 Z" fill="{{ gold ? '#D97706' : '#23634B' }}"/>
+    {%- if category == 'plati-apia' %}
+    <rect x="12" y="22" width="8" height="20" rx="1.5" fill="#CBD5E1"/><path d="M12 23 Q16 17 20 23 Z" fill="#94A3B8"/>
+    <rect x="22" y="18" width="9" height="24" rx="1.5" fill="#E2E8F0"/><path d="M22 19 Q26.5 12 31 19 Z" fill="#94A3B8"/>
+    <circle cx="47" cy="31" r="9" fill="#FBBF24" stroke="#B45309" stroke-width="1.5"/>
+    <text x="47" y="35" text-anchor="middle" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#92400E">€</text>
+    {%- elseif category == 'fonduri-europene' %}
+    <circle cx="54" cy="15" r="9" fill="#1E3A8A"/>
+    {%- for p in [[60,15],[59.2,18],[57,20.2],[54,21],[51,20.2],[48.8,18],[48,15],[48.8,12],[51,9.8],[54,9],[57,9.8],[59.2,12]] %}<circle cx="{{ p[0] }}" cy="{{ p[1] }}" r="0.9" fill="#FACC15"/>{% endfor %}
+    <path d="M10 44 Q21 24 32 44 Z" fill="#E0F2FE" stroke="#0E7490" stroke-width="1.2"/><path d="M17 44 Q21 30 25 44" fill="none" stroke="#0E7490" stroke-width="1"/>
+    {%- elseif category == 'zootehnie' %}
+    <path d="M9 27 L19 19 L29 27 Z" fill="#7F1D1D"/><rect x="11" y="26" width="16" height="16" fill="#B91C1C"/><rect x="16" y="32" width="6" height="10" fill="#FEF2F2"/>
+    <rect x="39" y="38" width="1.6" height="6" fill="#334155"/><rect x="51" y="38" width="1.6" height="6" fill="#334155"/>
+    <ellipse cx="46" cy="36" rx="9" ry="5" fill="#FFFFFF" stroke="#334155" stroke-width="0.8"/><circle cx="43" cy="35" r="1.8" fill="#334155"/><circle cx="48" cy="37" r="1.4" fill="#334155"/>
+    <circle cx="56.5" cy="33" r="3.4" fill="#FFFFFF" stroke="#334155" stroke-width="0.8"/><circle cx="58.5" cy="34.5" r="1" fill="#F9A8D4"/>
+    {%- elseif category == 'culturi' %}
+    {%- for x in [20, 32, 44] %}
+    <path d="M{{ x }} 46 V22" stroke="#92400E" stroke-width="1.6" stroke-linecap="round"/>
+    {%- for y in [24, 29, 34] %}<ellipse cx="{{ x - 3 }}" cy="{{ y }}" rx="1.8" ry="3.4" transform="rotate(-25 {{ x - 3 }} {{ y }})" fill="#F59E0B"/><ellipse cx="{{ x + 3 }}" cy="{{ y }}" rx="1.8" ry="3.4" transform="rotate(25 {{ x + 3 }} {{ y }})" fill="#FBBF24"/>{% endfor %}
+    {%- endfor %}
+    {%- elseif category == 'piata' %}
+    <rect x="12" y="30" width="8" height="13" rx="1" fill="#2F7A5A"/><rect x="24" y="24" width="8" height="19" rx="1" fill="#23634B"/><rect x="36" y="18" width="8" height="25" rx="1" fill="#184532"/>
+    <path d="M10 24 L22 17 L33 20 L48 8" fill="none" stroke="#E07A16" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M42 8 H48 V14" fill="none" stroke="#E07A16" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+    {%- elseif category == 'legislatie' %}
+    <rect x="18" y="8" width="26" height="34" rx="2" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.2"/>
+    {%- for y in [15, 20, 25, 30] %}<rect x="22" y="{{ y }}" width="{{ y == 30 ? 10 : 18 }}" height="1.8" rx="0.9" fill="#94A3B8"/>{% endfor %}
+    <circle cx="41" cy="37" r="6.5" fill="#D97706"/><circle cx="41" cy="37" r="3.5" fill="none" stroke="#FEF3C7" stroke-width="1"/>
+    {%- else %}
+    <path d="M12 23 L32 13 L52 23 Z" fill="#475569"/><rect x="13" y="23" width="38" height="3" fill="#64748B"/>
+    {%- for x in [16, 24, 32, 40] %}<rect x="{{ x + 1 }}" y="26" width="4" height="13" fill="#E2E8F0"/>{% endfor %}
+    <rect x="11" y="39" width="42" height="4" fill="#64748B"/>
+    {%- endif %}
+  </svg>
+{%- endmacro %}
+
 {# A compact line: small picture and title (sidebar, home). #}
 {% macro line(item) %}
   <a href="{{ path('article_show', {id: item.id, slug: item.slug}) }}" class="flex items-start gap-3 group" data-article-line="{{ item.id }}">
-    <img src="{{ path('article_illustration', {category: item.category}) }}" alt="" width="1200" height="500" loading="lazy" class="w-20 h-14 rounded-xl object-cover shrink-0 border border-slate-100">
-    <span class="min-w-0">
+    <span class="w-[72px] h-14 rounded-xl overflow-hidden shrink-0 border border-slate-100">{{ _self.thumb(item.category) }}</span>
+    <span class="min-w-0 flex-1">
       <span class="block text-[10px] font-bold uppercase tracking-wider text-forest-700">{{ (article_categories()[item.category] ?? {short: ''}).short }}</span>
-      <span class="block font-display font-bold text-[13px] text-slate-800 group-hover:text-forest-700 leading-snug line-clamp-3 mt-0.5">{{ item.title }}</span>
+      <span class="font-display font-bold text-[13px] text-slate-800 group-hover:text-forest-700 leading-snug line-clamp-3 mt-0.5">{{ item.title }}</span>
     </span>
   </a>
 {% endmacro %}

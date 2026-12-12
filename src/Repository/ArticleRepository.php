@@ -124,15 +124,19 @@ class ArticleRepository
              JOIN article_tags at2 ON at2.article_id = a.id
              JOIN article_tags at1 ON at1.tag_id = at2.tag_id AND at1.article_id = ?
              WHERE a.id <> ? AND a.status = \'published\'
-             GROUP BY a.id ORDER BY shared DESC, a.published_at DESC LIMIT '.(int) $limit,
-            [$article['id'], $article['id']]
+             GROUP BY a.id ORDER BY shared DESC, a.category = ? DESC, a.published_at DESC LIMIT '.(int) $limit,
+            [$article['id'], $article['id'], $article['category']]
         );
-        if (\count($rows) < $limit) {
+        // Not enough with shared tags: the same category, then the latest, so the box is always full.
+        foreach (['a.category = ?' => [$article['category']], '1 = 1' => []] as $where => $params) {
+            if (\count($rows) >= $limit) {
+                break;
+            }
             $ids = array_merge([(int) $article['id']], array_map(static fn (array $r) => (int) $r['id'], $rows));
             $rows = array_merge($rows, $this->db->fetchAllAssociative(
-                'SELECT '.self::CARD.' FROM articles a WHERE a.status = \'published\' AND a.category = ? AND a.id NOT IN (?) ORDER BY a.published_at DESC LIMIT '.($limit - \count($rows)),
-                [$article['category'], $ids],
-                [\Doctrine\DBAL\ParameterType::STRING, ArrayParameterType::INTEGER]
+                'SELECT '.self::CARD.' FROM articles a WHERE a.status = \'published\' AND '.$where.' AND a.id NOT IN (?) ORDER BY a.published_at DESC LIMIT '.($limit - \count($rows)),
+                [...$params, $ids],
+                [...array_fill(0, \count($params), \Doctrine\DBAL\ParameterType::STRING), ArrayParameterType::INTEGER]
             ));
         }
 
