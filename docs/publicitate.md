@@ -22,6 +22,8 @@ Unde sunt:
 | /finantari | billboard · leaderboard după listă · native înainte de știri · leaderboard la final |
 | /evenimente | billboard · halfpage în coloana din dreapta, lângă agendă · native după a doua lună |
 | /cautare | leaderboard deasupra rezultatelor · leaderboard după ele (doar când există rezultate) |
+| /anunturi, /fermier-info | leaderboard deasupra filtrelor · halfpage în coloana din dreapta |
+| pagina unui anunț sau a unei informații | mpu sub caseta de contact |
 
 Reclamele stau câte una pe rând, niciodată mai multe alăturate. Paginile de cont și cele legale (confidențialitate, cookie-uri) nu au reclame.
 
