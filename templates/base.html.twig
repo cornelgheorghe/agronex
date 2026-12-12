@@ -39,22 +39,24 @@
   <!-- ==================== BANDA DE STATUS ==================== -->
   <div class="bg-forest-900 text-white text-xs sm:text-sm py-2 px-4 border-b border-forest-800">
     <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar w-full sm:w-auto whitespace-nowrap">
+      {# On phones the headline wraps to two lines (no sideways scrolling); from sm up, one line cut with "…". #}
+      <div class="flex items-start sm:items-center gap-2 w-full min-w-0">
         {% if ticker %}
           {% set fresh = ticker.published_at|date('Y-m-d') == 'now'|date('Y-m-d', 'Europe/Bucharest') %}
-          <span class="inline-flex items-center gap-1.5 bg-forest-700/80 text-emerald-300 px-2.5 py-0.5 rounded-full font-medium">
+          <span class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 bg-forest-700/80 text-emerald-300 px-2.5 py-0.5 rounded-full font-medium">
             <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
-            {{ fresh ? 'ACTUALIZAT AZI' : 'ULTIMA ȘTIRE · ' ~ ticker.published_at|ro_date|upper }}
+            <span class="sm:hidden">{{ fresh ? 'AZI' : ticker.published_at|ro_date|upper }}</span>
+            <span class="hidden sm:inline">{{ fresh ? 'ACTUALIZAT AZI' : 'ULTIMA ȘTIRE · ' ~ ticker.published_at|ro_date|upper }}</span>
           </span>
-          <a href="{{ ticker.url }}" target="_blank" rel="noopener" class="text-forest-100 hover:text-white transition">
+          <a href="{{ ticker.url }}" target="_blank" rel="noopener" title="{{ ticker.title }}" class="min-w-0 leading-snug line-clamp-2 sm:line-clamp-1 text-forest-100 hover:text-white transition">
             <strong class="text-white">{{ ticker.source }}:</strong> {{ ticker.title }}
           </a>
         {% else %}
-          <span class="inline-flex items-center gap-1.5 bg-forest-700/80 text-emerald-300 px-2.5 py-0.5 rounded-full font-medium">
+          <span class="shrink-0 whitespace-nowrap inline-flex items-center gap-1.5 bg-forest-700/80 text-emerald-300 px-2.5 py-0.5 rounded-full font-medium">
             <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
             SURSE OFICIALE
           </span>
-          <span class="text-forest-100"><strong class="text-white">AgroNex:</strong> știri APIA și MADR, finanțări nerambursabile și evenimente, actualizate automat.</span>
+          <span class="min-w-0 leading-snug line-clamp-2 sm:line-clamp-1 text-forest-100"><strong class="text-white">AgroNex:</strong> știri APIA și MADR, finanțări nerambursabile și evenimente, actualizate automat.</span>
         {% endif %}
       </div>
       {% if open_count %}
