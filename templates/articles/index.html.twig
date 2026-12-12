@@ -14,7 +14,8 @@
 
 {% block body %}
 <section class="space-y-8">
-  <nav class="flex gap-2 overflow-x-auto no-scrollbar pb-1" aria-label="Categorii">
+  {# Phones scroll the row sideways; from sm up the buttons wrap, so every category shows without scrolling. #}
+  <nav class="flex gap-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap" aria-label="Categorii">
     <a href="{{ path('articles') }}" class="shrink-0 px-4 py-2 rounded-xl text-sm font-semibold border transition {{ not category and not tag ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-slate-700 border-slate-200 hover:border-forest-300' }}"{% if not category and not tag %} aria-current="page"{% endif %}>Toate{% if all %} <span class="opacity-70">{{ all }}</span>{% endif %}</a>
     {% for key, def in article_categories() %}
       <a href="{{ path('article_category', {category: key}) }}" class="shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold border transition {{ category == key ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-slate-700 border-slate-200 hover:border-forest-300' }}"{% if category == key %} aria-current="page"{% endif %}>{{ icon(def.icon, 'w-4 h-4') }} {{ def.name }}{% if counts[key] ?? 0 %} <span class="opacity-70">{{ counts[key] }}</span>{% endif %}</a>
