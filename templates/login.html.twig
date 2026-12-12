@@ -8,11 +8,6 @@
     <div class="eyebrow">Contul tău AgroNex</div>
     <h1>Intră în cont</h1>
 
-    {% if providers is not empty %}
-      {% include '_sso_buttons.html.twig' %}
-      <div class="auth-divider"><span>sau cu email și parolă</span></div>
-    {% endif %}
-
     <form method="post" action="{{ path('login') }}" class="auth-form">
       <label for="login-email">Email</label>
       <input id="login-email" type="email" name="email" value="{{ last_username }}" autocomplete="email" maxlength="190" required {{ last_username ? '' : 'autofocus' }}>
@@ -27,8 +22,13 @@
       <button type="submit">Intră în cont</button>
     </form>
 
+    {% if providers is not empty %}
+      <div class="auth-divider"><span>sau</span></div>
+      {% include '_sso_buttons.html.twig' %}
+    {% endif %}
+
     <p class="auth-switch">Nu ai cont? <a href="{{ path('register') }}">Creează cont gratuit</a></p>
-    {% if providers is not empty %}<p class="auth-note">Când intri cu Google sau Facebook, primim de la ei numele, emailul și poza de profil. Detalii în <a href="{{ path('privacy') }}">Politica de confidențialitate</a>. Intrând în cont, accepți <a href="{{ path('terms') }}">Termenii și condițiile</a>.</p>{% endif %}
+    {% if providers is not empty %}<p class="auth-note">Când intri cu {{ providers|join(" sau ") }}, primim {{ providers|length > 1 ? "de la ei" : "de la el" }} numele, emailul și poza de profil. Detalii în <a href="{{ path('privacy') }}">Politica de confidențialitate</a>. Intrând în cont, accepți <a href="{{ path('terms') }}">Termenii și condițiile</a>.</p>{% endif %}
   </div>
 </section>
 {% endblock %}

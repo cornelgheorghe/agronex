@@ -119,6 +119,7 @@ svg.lucide { flex-shrink: 0; }
 .auth-divider { display: flex; align-items: center; gap: .75rem; margin: 1.25rem 0 .25rem; font-size: .75rem; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
 .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: #e2e8f0; }
 .sso-list { display: grid; gap: .6rem; margin-top: 1.25rem; }
+.auth-divider + .sso-list { margin-top: .9rem; }
 .sso { display: flex; align-items: center; justify-content: center; gap: .6rem; padding: .7rem 1rem; border-radius: .75rem; border: 1px solid #e2e8f0; font-weight: 600; font-size: .9rem; color: #1e293b; background: #fff; transition: background-color .15s, border-color .15s; }
 .sso:hover { background: #F2F7F4; border-color: #93BBA5; }
 .sso--facebook { background: #1877F2; border-color: #1877F2; color: #fff; }

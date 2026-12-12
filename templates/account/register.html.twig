@@ -9,11 +9,6 @@
     <h1>Creează-ți contul</h1>
     <p class="auth-lead">Gratuit. Primești acces la comunitate, alerte pentru finanțări și termene.</p>
 
-    {% if providers is not empty %}
-      {% include '_sso_buttons.html.twig' %}
-      <div class="auth-divider"><span>sau cu email și parolă</span></div>
-    {% endif %}
-
     {% include 'account/_errors.html.twig' %}
 
     <form method="post" action="{{ path('register') }}" class="auth-form" novalidate>
@@ -30,6 +25,11 @@
       <input type="hidden" name="_token" value="{{ csrf_token('register') }}">
       <button type="submit">Creează contul</button>
     </form>
+
+    {% if providers is not empty %}
+      <div class="auth-divider"><span>sau</span></div>
+      {% include '_sso_buttons.html.twig' %}
+    {% endif %}
 
     <p class="auth-note">După ce trimiți formularul, primești un email cu un link de confirmare. Contul devine activ după ce apeși pe link.</p>
     <p class="auth-note">Creând contul, accepți <a href="{{ path('terms') }}">Termenii și condițiile</a>. Datele contului le prelucrăm cum scrie în <a href="{{ path('privacy') }}">Politica de confidențialitate</a>.</p>
