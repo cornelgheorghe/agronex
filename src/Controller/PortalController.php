@@ -30,7 +30,7 @@ class PortalController extends AbstractController {
    'calls'=>\array_slice([...($open??[]),...$upcoming],0,4),'calls_total'=>\count($open??[])+\count($upcoming),
    'wheat'=>$market->price('wheat'),'prices'=>$prices,'weather'=>$market->weather(),'rate'=>$market->rate(),
    'next_fair'=>$fairs[0]??($events['upcoming'][0]??null),
-   'events'=>\array_slice($events['upcoming'],0,3),'events_total'=>$events['counts'][''],
+   'events'=>\array_slice($events['upcoming'],0,4),'events_total'=>$events['counts'][''],
   ]);
  }
  #[Route('/apia',name:'apia')] public function apia(ApiaCampaign $apia,NewsRepository $news,NewsFetcher $fetcher): Response {

@@ -9,6 +9,7 @@ Paginile au spații rezervate în mărimile standard IAB, pe care le cer agenți
 | `billboard` | 970 × 250 (pe telefon 320 × 100) |
 | `leaderboard` | 728 × 90 (pe telefon 320 × 100) |
 | `mpu` | 300 × 250 |
+| `halfpage` | 300 × 600, lângă conținut, rămâne pe ecran la derulare (pe telefon 300 × 250, sub conținut) |
 | `mpu_row` | trei MPU 300 × 250 alăturate (unul pe telefon, două pe tabletă) |
 | `native` | articol sponsorizat, pe toată lățimea |
 
@@ -16,7 +17,7 @@ Unde sunt:
 
 | Pagina | Zone (de sus în jos) |
 |---|---|
-| Acasă | billboard sub bara de module · native după APIA · billboard după Fonduri · mpu_row după Piață · leaderboard la final |
+| Acasă | billboard sub bara de module · native după APIA · billboard după Fonduri · leaderboard după Piață · halfpage lângă evenimente (4 evenimente pe două coloane) · leaderboard la final |
 | /apia | billboard · native după calculator · mpu_row după cuantumuri · leaderboard la final |
 | /piata | billboard · mpu_row între prețuri și meteo · leaderboard la final |
 | /finantari | billboard · mpu_row după listă · native înainte de știri · leaderboard la final |
