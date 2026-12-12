@@ -309,6 +309,7 @@ svg.lucide { flex-shrink: 0; }
 .h-9{height:2.25rem}
 .h-\[100px\]{height:100px}
 .h-\[250px\]{height:250px}
+.h-\[75px\]{height:75px}
 .h-full{height:100%}
 .h-auto{height:auto}
 .max-h-24{max-height:6rem}
@@ -324,6 +325,7 @@ svg.lucide { flex-shrink: 0; }
 .w-14{width:3.5rem}
 .w-16{width:4rem}
 .w-2{width:0.5rem}
+.w-24{width:6rem}
 .w-3{width:0.75rem}
 .w-3\.5{width:0.875rem}
 .w-4{width:1rem}
@@ -332,7 +334,6 @@ svg.lucide { flex-shrink: 0; }
 .w-7{width:1.75rem}
 .w-8{width:2rem}
 .w-9{width:2.25rem}
-.w-\[72px\]{width:72px}
 .w-full{width:100%}
 .min-w-0{min-width:0px}
 .max-w-2xl{max-width:42rem}
@@ -389,7 +390,6 @@ svg.lucide { flex-shrink: 0; }
 .space-y-2 > :not([hidden]) ~ :not([hidden]){margin-top:0.5rem}
 .space-y-2\.5 > :not([hidden]) ~ :not([hidden]){margin-top:0.625rem}
 .space-y-3 > :not([hidden]) ~ :not([hidden]){margin-top:0.75rem}
-.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){margin-top:0.875rem}
 .space-y-4 > :not([hidden]) ~ :not([hidden]){margin-top:1rem}
 .space-y-5 > :not([hidden]) ~ :not([hidden]){margin-top:1.25rem}
 .space-y-6 > :not([hidden]) ~ :not([hidden]){margin-top:1.5rem}
@@ -649,7 +649,9 @@ svg.lucide { flex-shrink: 0; }
 .transition{transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}
 .duration-300{transition-duration:300ms}
 .first\:rounded-t-3xl:first-child{border-top-left-radius:1.5rem;border-top-right-radius:1.5rem}
+.first\:pt-0:first-child{padding-top:0px}
 .last\:rounded-b-3xl:last-child{border-bottom-left-radius:1.5rem;border-bottom-right-radius:1.5rem}
+.last\:pb-0:last-child{padding-bottom:0px}
 .hover\:border-forest-300:hover{border-color:rgb(147 187 165)}
 .hover\:border-forest-400:hover{border-color:rgb(94 148 121)}
 .hover\:border-forest-600:hover{border-color:rgb(35 83 62)}

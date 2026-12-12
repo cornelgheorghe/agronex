@@ -86,8 +86,8 @@
 
 {# A compact line: small picture and title (sidebar, home). #}
 {% macro line(item) %}
-  <a href="{{ path('article_show', {id: item.id, slug: item.slug}) }}" class="flex items-start gap-3 group" data-article-line="{{ item.id }}">
-    <span class="w-[72px] h-14 rounded-xl overflow-hidden shrink-0 border border-slate-100">{{ _self.thumb(item.category) }}</span>
+  <a href="{{ path('article_show', {id: item.id, slug: item.slug}) }}" class="flex items-start gap-4 group py-4 first:pt-0 last:pb-0" data-article-line="{{ item.id }}">
+    <span class="w-24 h-[75px] rounded-xl overflow-hidden shrink-0 border border-slate-100">{{ _self.thumb(item.category) }}</span>
     <span class="min-w-0 flex-1">
       <span class="block text-[10px] font-bold uppercase tracking-wider text-forest-700">{{ (article_categories()[item.category] ?? {short: ''}).short }}</span>
       <span class="font-display font-bold text-[13px] text-slate-800 group-hover:text-forest-700 leading-snug line-clamp-3 mt-0.5">{{ item.title }}</span>
